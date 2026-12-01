@@ -1221,16 +1221,11 @@ async function syncCloudReviews(includeShops){
       AREA_ORDER.forEach(k=>{
         const extra = d.extraShopsByArea[k]||[];
         if(!extra.length) return;
-        const base = AREAS[k].shops;
-        const idxMap = {};
-        base.forEach((s,idx)=>{ idxMap[s.n]=idx; });
-        extra.forEach(es=>{
-          if(idxMap[es.n]!=null){
-            if(es.d!=null) base[idxMap[es.n]].d = es.d;
-            if(es.a!=null) base[idxMap[es.n]].a = es.a;
-          }else{
-            base.push(es);
-          }
+        const oldMap = {};
+        AREAS[k].shops.forEach(s=>{ oldMap[s.n]=s; });
+        AREAS[k].shops = extra.map(es=>{
+          const prev = oldMap[es.n];
+          return (prev && prev.e) ? Object.assign({e:prev.e}, es) : es;
         });
       });
     }
