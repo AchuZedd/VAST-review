@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/vast-dianping-h5.html" }
+  ]
+}
