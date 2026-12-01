@@ -2,6 +2,7 @@ import {
   detectGeoAreaFromCF,
   exchangeCodeForUser,
   getConfig,
+  getMissingEnvVars,
   getRequestUser,
   isCloudConfigured,
   jsonResponse,
@@ -12,6 +13,7 @@ export async function onRequest(context) {
   const { request, env } = context;
   const cfg = getConfig(env);
   const enabled = isCloudConfigured(cfg);
+  const missingVars = getMissingEnvVars(cfg);
 
   if (request.method === "GET") {
     const user = enabled ? await getRequestUser(request, cfg) : null;
@@ -19,6 +21,7 @@ export async function onRequest(context) {
     return jsonResponse({
       ok: true,
       enabled,
+      missingVars,
       allowGuestReview: cfg.allowGuestReview,
       appId: cfg.appId || "",
       authorizeBase: `${cfg.feishuBase}/open-apis/authen/v1/authorize`,

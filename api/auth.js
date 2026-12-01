@@ -3,6 +3,7 @@ import {
   exchangeCodeForUser,
   FEISHU_BASE,
   getConfig,
+  getMissingEnvVars,
   getRequestUser,
   isCloudConfigured,
   signSession,
@@ -11,6 +12,7 @@ import {
 export default async function handler(req, res) {
   const cfg = getConfig();
   const enabled = isCloudConfigured(cfg);
+  const missingVars = getMissingEnvVars(cfg);
 
   if (req.method === "GET") {
     const user = enabled ? getRequestUser(req, cfg) : null;
@@ -18,6 +20,7 @@ export default async function handler(req, res) {
     return res.status(200).json({
       ok: true,
       enabled,
+      missingVars,
       allowGuestReview: cfg.allowGuestReview,
       appId: cfg.appId || "",
       authorizeBase: `${FEISHU_BASE}/open-apis/authen/v1/authorize`,

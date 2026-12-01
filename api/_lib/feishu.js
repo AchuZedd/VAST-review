@@ -38,8 +38,17 @@ export function getConfig() {
     bitableAppToken: (process.env.BITABLE_APP_TOKEN || "").trim(),
     reviewsTableId: (process.env.BITABLE_REVIEWS_TABLE_ID || "").trim(),
     shopsTableId: (process.env.BITABLE_SHOPS_TABLE_ID || "").trim(),
-    allowGuestReview: process.env.ALLOW_GUEST_REVIEW === "true",
+    allowGuestReview: process.env.FORCE_FEISHU_LOGIN !== "true",
   };
+}
+
+export function getMissingEnvVars(cfg = getConfig()) {
+  const missing = [];
+  if (!cfg.appId) missing.push("FEISHU_APP_ID");
+  if (!cfg.appSecret) missing.push("FEISHU_APP_SECRET");
+  if (!cfg.bitableAppToken) missing.push("BITABLE_APP_TOKEN");
+  if (!cfg.reviewsTableId) missing.push("BITABLE_REVIEWS_TABLE_ID");
+  return missing;
 }
 
 export function isCloudConfigured(cfg = getConfig()) {

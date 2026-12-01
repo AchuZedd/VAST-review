@@ -232,11 +232,13 @@
   .switch.on{background:var(--brand)}
   .switch.on::after{left:22px}
 
-  textarea{
+  textarea,input.nick-in{
     width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-family:inherit;font-size:13px;
-    color:var(--ink);background:#fff;resize:none;height:74px;line-height:1.6;
+    color:var(--ink);background:#fff;resize:none;line-height:1.6;
   }
-  textarea:focus{outline:none;border-color:#FFC29F}
+  textarea{height:74px}
+  input.nick-in{margin-bottom:9px;padding:9px 12px}
+  textarea:focus,input.nick-in:focus{outline:none;border-color:#FFC29F}
   .form-note{font-size:11px;color:#A99C90;margin:7px 2px 15px;line-height:1.6}
 
   .revlist{margin-top:18px}
@@ -371,9 +373,8 @@
       </div>
       <div class="card" style="background:#FDF6F0">
         <h3 style="font-size:12.5px;color:#7B7168">关于这个页面</h3>
-        <span class="sub" style="margin:8px 0 0;color:#9A8D81">
+        <span class="sub" id="aboutCardSub" style="margin:8px 0 0;color:#9A8D81">
           已覆盖杭州（联慧科创）、上海（静安中心）、深圳（清华研究院）、北京（清华同方）四大工区周边餐饮，点右上角即可切换工区。
-          当前为本地存储模式，接上飞书免登与多维表格后即可升级为全员实时共享评价。
         </span>
       </div>
     </section>
@@ -937,14 +938,14 @@ const AVOID_MATCH = {
 };
 
 /* ====== 状态 ====== */
-const LS_AREA = "vastdp_area_v1", LS_TASTE = "vastdp_taste_v1", LS_TOKEN = "vastdp_auth_token_v1";
+const LS_AREA = "vastdp_area_v1", LS_TASTE = "vastdp_taste_v1", LS_TOKEN = "vastdp_auth_token_v1", LS_NICK = "vastdp_nick_v1";
 const SS_DRAFT = "vastdp_rev_draft_v1", SS_AUTO_AUTH = "vastdp_auto_auth_v1", SS_MANUAL_AREA = "vastdp_manual_area_v1", SS_GEO_CACHE = "vastdp_geo_cache_v1";
 let state = {
   area:"hz", tab:"eat", scene:"all", price:9999, dist:99999, rank:"dist",
   taste:{avoid:[],budget:80},
   reviews:{}, current:null, sheetShop:null,
-  cloudEnabled:false, allowGuestReview:false, appId:"", authorizeBase:"https://open.feishu.cn/open-apis/authen/v1/authorize",
-  user:null, authToken:"", cloudReviewsByArea:null
+  cloudEnabled:false, missingVars:[], allowGuestReview:true, appId:"", authorizeBase:"https://open.feishu.cn/open-apis/authen/v1/authorize",
+  user:null, nick:"", authToken:"", cloudReviewsByArea:null
 };
 let form = {taste:0,value:0,speed:0,env:0,again:false,text:"",photos:[]};
 
@@ -1057,6 +1058,7 @@ function loadReviews(){
 function load(){
   state.area = detectInitialArea();
   try{ state.authToken = localStorage.getItem(LS_TOKEN)||""; }catch(e){}
+  try{ state.nick = localStorage.getItem(LS_NICK)||""; }catch(e){}
   loadReviews();
   try{
     const t = JSON.parse(localStorage.getItem(LS_TASTE)||"null");
@@ -1155,11 +1157,14 @@ async function initCloudAndAuth(){
     if(!r.ok) return;
     const d = await r.json();
     state.cloudEnabled = Boolean(d.enabled);
+    state.missingVars = Array.isArray(d.missingVars) ? d.missingVars : [];
     state.allowGuestReview = Boolean(d.allowGuestReview);
     state.appId = d.appId || "";
     if(d.authorizeBase) state.authorizeBase = d.authorizeBase;
     if(d.user) state.user = d.user;
     if(d.geoArea && AREAS[d.geoArea]) serverGeoArea = d.geoArea;
+    updateSyncBadge();
+    renderMe();
   }catch(e){ return; }
 
   // 按 IP 所在省市自动匹配工区（若开了海外分流代理导致服务端未命中中国四地，自动走国内直连接口兜底识别）
@@ -1499,25 +1504,36 @@ function renderRank(){
 /* ====== 我的 ====== */
 function renderMe(){
   const acct = document.getElementById("acctCard");
+  const aboutSub = document.getElementById("aboutCardSub");
+  if(aboutSub){
+    aboutSub.textContent = state.cloudEnabled
+      ? "已接入飞书多维表格云端数据库：全公司同事提交的评分、评语与菜品实拍图均实时写入多维表格，所有同事打开都能看到全部评价！"
+      : "已覆盖杭州（联慧科创）、上海（静安中心）、深圳（清华研究院）、北京（清华同方）四大工区周边餐饮。在 Cloudflare 保存环境变量并重新部署一次后即刻激活多维表格全员共享。";
+  }
   if(acct){
     if(state.cloudEnabled && state.user){
       const av = state.user.avatar
         ? `<img class="acct-av" src="${esc(state.user.avatar)}" alt="${esc(state.user.name)}">`
         : `<span class="acct-av">${esc(state.user.name.slice(-2))}</span>`;
       acct.innerHTML = `<div class="acct-row">
-        <div class="acct-user">${av}<div class="acct-meta"><b>${esc(state.user.name)}</b><span>飞书已登录 · 评价实时同步多维表格</span></div></div>
+        <div class="acct-user">${av}<div class="acct-meta"><b>${esc(state.user.name)}</b><span>☁️ 飞书多维表格全员共享已开启</span></div></div>
         <button type="button" class="btn btn-ghost btn-sm" id="logoutBtn">退出</button>
       </div>`;
       document.getElementById("logoutBtn").onclick = logoutFeishu;
     }else if(state.cloudEnabled){
       acct.innerHTML = `<div class="acct-row">
-        <div class="acct-user"><span class="acct-av">飞</span><div class="acct-meta"><b>飞书实名点评</b><span>登录后以你的飞书昵称发布全员共享评价</span></div></div>
-        <button type="button" class="btn btn-primary btn-sm" id="loginBtn">飞书登录</button>
+        <div class="acct-user"><span class="acct-av" style="background:#E6F7EF;color:#2FA36B">☁️</span><div class="acct-meta"><b>多维表格全员共享已开启</b><span>所有同事评价实时互通，也可绑定飞书实名</span></div></div>
+        ${state.appId ? `<button type="button" class="btn btn-primary btn-sm" id="loginBtn">飞书登录</button>` : ""}
       </div>`;
-      document.getElementById("loginBtn").onclick = ()=>startFeishuLogin(false);
+      const lb = document.getElementById("loginBtn");
+      if(lb) lb.onclick = ()=>startFeishuLogin(false);
+    }else if(state.missingVars && state.missingVars.length){
+      acct.innerHTML = `<div class="acct-row">
+        <div class="acct-user"><span class="acct-av">⚙️</span><div class="acct-meta"><b>云端多维表格待激活</b><span>Cloudflare 尚未读取到变量：${esc(state.missingVars.join("、"))}（在设置里保存变量后点一次重新部署即生效）</span></div></div>
+      </div>`;
     }else{
       acct.innerHTML = `<div class="acct-row">
-        <div class="acct-user"><span class="acct-av">本</span><div class="acct-meta"><b>本地存储模式</b><span>部署 Vercel 并填入飞书环境变量后开启全员共享</span></div></div>
+        <div class="acct-user"><span class="acct-av">本</span><div class="acct-meta"><b>本地预览模式</b><span>部署到线上并配置飞书多维表格变量后开启全员共享</span></div></div>
       </div>`;
     }
   }
@@ -1541,6 +1557,8 @@ function renderMe(){
     if(state.cloudEnabled){
       if(state.user && ((r.openId && r.openId===state.user.openId) || r.by===state.user.name)){
         mine.push(Object.assign({shop:n},r));
+      }else if(!state.user && state.nick && r.by===state.nick){
+        mine.push(Object.assign({shop:n},r));
       }
     }else{
       mine.push(Object.assign({shop:n},r));
@@ -1550,7 +1568,7 @@ function renderMe(){
   const wrap = document.getElementById("myRevs");
   document.getElementById("myRevSub").textContent = mine.length
     ? `在${curArea().label}已经评了 ${mine.length} 条。`
-    : (state.cloudEnabled && !state.user ? "先点上方『飞书登录』，吃完顺手评一句。" : "还没评过。吃完顺手评一句，榜单才立得起来。");
+    : "还没评过。吃完顺手评一句，全公司同事都能看到！";
   wrap.innerHTML = mine.map(r=>`
     <div class="revitem">
       <div class="h"><b>${esc(r.shop)}</b><em>${((r.taste+r.value+r.speed+r.env)/4).toFixed(1)} 分</em></div>
@@ -1580,6 +1598,7 @@ function openSheet(shop){
       <span class="lb">还会再来吗</span>
       <button class="switch" id="againSw"></button>
     </div>
+    ${(state.cloudEnabled && !state.user) ? `<input type="text" class="nick-in" id="revNick" maxlength="20" placeholder="你的署名 / 花名（选填，不填默认显示『热心同事』）" value="${esc(state.nick)}">` : ""}
     <textarea id="revText" placeholder="一句话：点什么、好不好吃、值不值 / 排不排队"></textarea>
     <input type="file" id="picInput" accept="image/*" multiple hidden>
     <button class="pickbtn" id="pickBtn"><span>📷</span><span>拍照 / 选图，最多 3 张（选填）</span></button>
@@ -1702,6 +1721,12 @@ async function submitRev(){
     btn.style.opacity = ".6";
     btn.textContent = form.photos.length ? "正在上传图片并写入多维表格…" : "正在同步到飞书多维表格…";
     try{
+      const nickEl = document.getElementById("revNick");
+      const guestName = nickEl ? (nickEl.value.trim() || "热心同事") : "热心同事";
+      if(nickEl && nickEl.value.trim()){
+        state.nick = nickEl.value.trim();
+        try{ localStorage.setItem(LS_NICK, state.nick); }catch(e){}
+      }
       const headers = {"Content-Type":"application/json"};
       if(state.authToken) headers["Authorization"] = "Bearer " + state.authToken;
       const r = await fetch("/api/reviews", {
@@ -1716,6 +1741,7 @@ async function submitRev(){
           env: form.env,
           again: form.again,
           text,
+          guestName,
           photos: form.photos.slice(0,3)
         })
       });

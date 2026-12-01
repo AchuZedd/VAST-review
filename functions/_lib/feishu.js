@@ -56,8 +56,18 @@ export function getConfig(env = {}) {
     bitableAppToken: String(env.BITABLE_APP_TOKEN || "").trim(),
     reviewsTableId: String(env.BITABLE_REVIEWS_TABLE_ID || "").trim(),
     shopsTableId: String(env.BITABLE_SHOPS_TABLE_ID || "").trim(),
-    allowGuestReview: String(env.ALLOW_GUEST_REVIEW || "") === "true",
+    // 默认允许未走飞书 OAuth 的浏览器访客也能填写昵称把评价写入多维表格（全员可见）；如需强制实名可设 FORCE_FEISHU_LOGIN=true
+    allowGuestReview: String(env.FORCE_FEISHU_LOGIN || "") !== "true",
   };
+}
+
+export function getMissingEnvVars(cfg) {
+  const missing = [];
+  if (!cfg.appId) missing.push("FEISHU_APP_ID");
+  if (!cfg.appSecret) missing.push("FEISHU_APP_SECRET");
+  if (!cfg.bitableAppToken) missing.push("BITABLE_APP_TOKEN");
+  if (!cfg.reviewsTableId) missing.push("BITABLE_REVIEWS_TABLE_ID");
+  return missing;
 }
 
 export function isCloudConfigured(cfg) {
