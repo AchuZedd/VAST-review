@@ -207,6 +207,9 @@ def update_html_shops_var(html_path: Path, var_name: str, shops_h5: list[dict]) 
 
     updated = pattern.sub(lambda _: new_block, content, count=1)
     html_path.write_text(updated, encoding="utf-8")
+    index_copy = html_path.parent / "index.html"
+    if index_copy.exists() and html_path.name == "vast-dianping-h5.html":
+        index_copy.write_text(updated, encoding="utf-8")
 
 
 def fetch_single_office(key: str, address: str, city: str, radius: int, out_json: Path) -> list[dict]:
