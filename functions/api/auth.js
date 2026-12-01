@@ -1,4 +1,5 @@
 import {
+  detectGeoAreaFromCF,
   exchangeCodeForUser,
   getConfig,
   getRequestUser,
@@ -14,6 +15,7 @@ export async function onRequest(context) {
 
   if (request.method === "GET") {
     const user = enabled ? await getRequestUser(request, cfg) : null;
+    const { geoArea, country: geoCountry } = detectGeoAreaFromCF(request);
     return jsonResponse({
       ok: true,
       enabled,
@@ -21,6 +23,8 @@ export async function onRequest(context) {
       appId: cfg.appId || "",
       authorizeBase: `${cfg.feishuBase}/open-apis/authen/v1/authorize`,
       user,
+      geoArea,
+      geoCountry,
     });
   }
 

@@ -25,6 +25,28 @@ function base64ToBytes(b64) {
 let cachedTenantToken = { token: "", expireAt: 0 };
 let cachedAppToken = { token: "", expireAt: 0 };
 
+export function detectGeoAreaFromCF(request) {
+  const cf = request?.cf || {};
+  const country = String(cf.country || "").toUpperCase();
+  const regionCode = String(cf.regionCode || "").toUpperCase();
+  const region = String(cf.region || "").toLowerCase();
+  const city = String(cf.city || "").toLowerCase();
+
+  if (regionCode === "ZJ" || regionCode === "33" || region.includes("zhejiang") || region.includes("浙江") || city.includes("hangzhou") || city.includes("杭州")) {
+    return { geoArea: "hz", country };
+  }
+  if (regionCode === "SH" || regionCode === "31" || region.includes("shanghai") || region.includes("上海") || city.includes("shanghai")) {
+    return { geoArea: "sh", country };
+  }
+  if (regionCode === "GD" || regionCode === "44" || region.includes("guangdong") || region.includes("广东") || city.includes("shenzhen") || city.includes("深圳")) {
+    return { geoArea: "sz", country };
+  }
+  if (regionCode === "BJ" || regionCode === "11" || region.includes("beijing") || region.includes("北京") || city.includes("beijing")) {
+    return { geoArea: "bj", country };
+  }
+  return { geoArea: null, country };
+}
+
 export function getConfig(env = {}) {
   const feishuBase = String(env.FEISHU_OPEN_BASE || "https://open.feishu.cn").replace(/\/+$/, "");
   return {

@@ -1,4 +1,5 @@
 import {
+  detectGeoAreaFromReq,
   exchangeCodeForUser,
   FEISHU_BASE,
   getConfig,
@@ -13,6 +14,7 @@ export default async function handler(req, res) {
 
   if (req.method === "GET") {
     const user = enabled ? getRequestUser(req, cfg) : null;
+    const { geoArea, country: geoCountry } = detectGeoAreaFromReq(req);
     return res.status(200).json({
       ok: true,
       enabled,
@@ -20,6 +22,8 @@ export default async function handler(req, res) {
       appId: cfg.appId || "",
       authorizeBase: `${FEISHU_BASE}/open-apis/authen/v1/authorize`,
       user,
+      geoArea,
+      geoCountry,
     });
   }
 

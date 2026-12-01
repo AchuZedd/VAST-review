@@ -5,6 +5,32 @@ const FEISHU_BASE = (process.env.FEISHU_OPEN_BASE || "https://open.feishu.cn").r
 let cachedTenantToken = { token: "", expireAt: 0 };
 let cachedAppToken = { token: "", expireAt: 0 };
 
+export function detectGeoAreaFromReq(req) {
+  const h = req?.headers || {};
+  const country = String(h["x-vercel-ip-country"] || h["cf-ipcountry"] || "").toUpperCase();
+  const regionCode = String(h["x-vercel-ip-country-region"] || "").toUpperCase();
+  let city = "";
+  try {
+    city = decodeURIComponent(String(h["x-vercel-ip-city"] || "")).toLowerCase();
+  } catch {
+    city = String(h["x-vercel-ip-city"] || "").toLowerCase();
+  }
+
+  if (regionCode === "ZJ" || regionCode === "33" || city.includes("hangzhou") || city.includes("杭州")) {
+    return { geoArea: "hz", country };
+  }
+  if (regionCode === "SH" || regionCode === "31" || city.includes("shanghai") || city.includes("上海")) {
+    return { geoArea: "sh", country };
+  }
+  if (regionCode === "GD" || regionCode === "44" || city.includes("shenzhen") || city.includes("深圳") || city.includes("guangzhou")) {
+    return { geoArea: "sz", country };
+  }
+  if (regionCode === "BJ" || regionCode === "11" || city.includes("beijing") || city.includes("北京")) {
+    return { geoArea: "bj", country };
+  }
+  return { geoArea: null, country };
+}
+
 export function getConfig() {
   return {
     appId: (process.env.FEISHU_APP_ID || "").trim(),
