@@ -1,0 +1,7 @@
+# 抓取产物
+shops-poi.json
+shops-poi.csv
+
+# 系统
+.DS_Store
+Thumbs.db

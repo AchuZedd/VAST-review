@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF7F2">
+<title>VAST 点评 · 北京</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bg:#FFF7F2; --card:#fff; --ink:#211A14; --sub:#8C8178; --line:#F1E5DA;
+    --brand:#FF6B2C; --brand-dark:#E9551A; --brand-soft:#FFEDE2; --green:#2FA36B;
+    --shadow:0 6px 24px rgba(96,58,32,.08);
+  }
+  html,body{height:100%}
+  body{
+    background:#F3EAE2; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    color:var(--ink); display:flex; justify-content:center; -webkit-font-smoothing:antialiased;
+  }
+  .app{width:100%;max-width:480px;min-height:100vh;background:var(--bg);position:relative;display:flex;flex-direction:column;overflow:hidden}
+
+  /* ===== 顶栏 ===== */
+  .topbar{
+    position:sticky; top:0; z-index:20; background:rgba(255,247,242,.92);
+    backdrop-filter:saturate(180%) blur(12px); border-bottom:1px solid var(--line);
+    padding:14px 18px 12px;
+  }
+  .brandrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .brand{display:flex;align-items:center;gap:8px;min-width:0}
+  .logo{
+    width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#FF8A4C,#FF5A1F);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:700;
+    box-shadow:0 4px 10px rgba(255,90,31,.28);flex:none;
+  }
+  .brand h1{font-size:17px;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+  .area-pill{
+    display:inline-flex;align-items:center;gap:5px;background:var(--brand-soft);color:var(--brand-dark);
+    font-size:12px;font-weight:600;padding:5px 10px;border-radius:20px;white-space:nowrap;flex:none;
+  }
+  .area-pill i{width:5px;height:5px;border-radius:50%;background:var(--brand);display:block}
+  .stats{display:flex;gap:14px;margin-top:8px;color:var(--sub);font-size:11.5px}
+  .stats b{color:var(--ink);font-weight:600}
+
+  /* ===== 视图 ===== */
+  main{flex:1;padding:16px 16px 96px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .view{display:none;animation:fade .22s ease}
+  .view.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ===== 筛选 ===== */
+  .filter-label{font-size:11.5px;color:var(--sub);margin:0 0 7px 2px;font-weight:500}
+  .chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;margin-bottom:13px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:none;border:1px solid var(--line);background:#fff;color:#5B5148;font-size:12.5px;
+    padding:7px 13px;border-radius:18px;cursor:pointer;transition:.18s;white-space:nowrap;font-family:inherit;
+  }
+  .chip.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+
+  /* ===== 摇卡片 ===== */
+  .rollcard{
+    background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:26px 20px;text-align:center;
+    border:1px solid rgba(255,255,255,.7);position:relative;overflow:hidden;
+  }
+  .rollcard::after{
+    content:"";position:absolute;inset:auto -40% -70% -40%;height:160px;
+    background:radial-gradient(circle,rgba(255,107,44,.10),transparent 70%);pointer-events:none;
+  }
+  .dice{
+    width:62px;height:62px;border-radius:20px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#FFEFE4,#FFE0CC);font-size:29px;box-shadow:inset 0 0 0 1px rgba(255,107,44,.12);
+  }
+  .dice.spin{animation:spin .55s cubic-bezier(.3,1.4,.5,1)}
+  @keyframes spin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.12)}100%{transform:rotate(360deg) scale(1)}}
+  .rollcard h2{font-size:19px;font-weight:700;margin-bottom:6px}
+  .rollcard p.hint{font-size:12.5px;color:var(--sub);line-height:1.6;margin-bottom:18px;padding:0 6px}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;font-family:inherit;
+    font-size:14.5px;font-weight:600;border-radius:14px;padding:13px 20px;cursor:pointer;transition:.16s;
+  }
+  .btn:active{transform:scale(.975)}
+  .btn-primary{background:linear-gradient(135deg,#FF7A3D,#FF5A1F);color:#fff;box-shadow:0 8px 18px rgba(255,90,31,.28);width:100%}
+  .btn-ghost{background:#F7F1EC;color:#5B5148}
+  .btn-line{background:#fff;color:#5B5148;border:1px solid var(--line)}
+
+  /* ===== 结果卡 ===== */
+  .result{text-align:left;animation:pop .3s cubic-bezier(.2,.9,.3,1.2)}
+  @keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+  .r-top{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .pill{font-size:11px;font-weight:600;padding:4px 9px;border-radius:8px;background:var(--brand-soft);color:var(--brand-dark)}
+  .pill.gray{background:#F3EFEB;color:#7B7168}
+  .r-name{font-size:21px;font-weight:700;line-height:1.35;margin-bottom:9px;letter-spacing:-.2px}
+  .r-meta{display:flex;flex-wrap:wrap;gap:14px;color:var(--sub);font-size:12.5px;margin-bottom:11px}
+  .r-meta b{color:var(--ink);font-weight:600;font-size:13.5px}
+  .ktags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  .ktag{font-size:11px;color:#7A6E63;background:#F7F1EC;padding:4px 8px;border-radius:7px}
+  .quote{
+    background:#FCF7F2;border-left:3px solid #FFC6A5;border-radius:0 10px 10px 0;padding:11px 13px;
+    font-size:12.5px;color:#5B5148;line-height:1.65;margin-bottom:15px;
+  }
+  .quote em{color:var(--sub);font-style:normal}
+  .r-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .r-actions .btn{width:100%;font-size:13.5px;padding:12px 10px}
+  .r-actions .full{grid-column:1/-1}
+
+  /* ===== 榜单 ===== */
+  .seg{display:flex;background:#F3EDE7;border-radius:12px;padding:3px;margin-bottom:16px}
+  .seg button{
+    flex:1;border:none;background:transparent;font-family:inherit;font-size:13px;font-weight:600;color:#8C8178;
+    padding:9px 0;border-radius:9px;cursor:pointer;transition:.16s;
+  }
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(96,58,32,.08)}
+  .ranklist{display:flex;flex-direction:column;gap:9px}
+  .ritem{
+    display:flex;align-items:center;gap:12px;background:#fff;border-radius:15px;padding:13px 14px;
+    box-shadow:0 2px 10px rgba(96,58,32,.05);cursor:pointer;border:1px solid rgba(255,255,255,.7);
+  }
+  .ritem:active{background:#FDF9F6}
+  .rank{
+    width:24px;height:24px;border-radius:8px;background:#F5EFE9;color:#9A8D81;font-size:12px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .rank.top{background:linear-gradient(135deg,#FFB07A,#FF6B2C);color:#fff}
+  .ritem .info{flex:1;min-width:0}
+  .ritem .n{font-size:14px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+  .ritem .m{font-size:11.5px;color:var(--sub);display:block}
+  .ritem .side{text-align:right;flex:none}
+  .ritem .side .v{font-size:13px;font-weight:700;color:var(--brand-dark);display:block}
+  .ritem .side .s{font-size:10.5px;color:#A99C90;display:block;margin-top:2px}
+
+  .empty{
+    background:#fff;border-radius:18px;padding:34px 22px;text-align:center;box-shadow:0 2px 10px rgba(96,58,32,.05);
+  }
+  .empty .ic{font-size:30px;margin-bottom:10px;opacity:.85}
+  .empty h3{font-size:14.5px;font-weight:600;margin-bottom:6px}
+  .empty p{font-size:12px;color:var(--sub);line-height:1.7}
+
+  /* ===== 我的 ===== */
+  .card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 2px 10px rgba(96,58,32,.05);margin-bottom:13px}
+  .card h3{font-size:14px;font-weight:700;margin-bottom:4px}
+  .card .sub{font-size:11.5px;color:var(--sub);margin-bottom:12px;display:block;line-height:1.6}
+  .taste-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .taste-chips .chip{font-size:12px;padding:7px 12px}
+  .taste-chips .chip.on{background:#FFF0E7;border-color:#FFC29F;color:var(--brand-dark)}
+  .slider-row{display:flex;align-items:center;gap:12px;margin-top:6px}
+  .slider-row input[type=range]{flex:1;accent-color:var(--brand);height:4px}
+  .slider-row b{font-size:15px;font-weight:700;color:var(--brand-dark);min-width:56px;text-align:right}
+  .myrev{display:flex;flex-direction:column;gap:10px}
+  .revitem{background:#FCF8F4;border-radius:12px;padding:11px 12px}
+  .revitem .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
+  .revitem .h b{font-size:12.5px;font-weight:600}
+  .revitem .h em{font-style:normal;font-size:11px;color:var(--brand-dark);font-weight:600}
+  .revitem p{font-size:12px;color:#5B5148;line-height:1.6}
+
+  /* ===== 底部 tab ===== */
+  .tabbar{
+    position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:rgba(255,255,255,.95);
+    backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:30;
+  }
+  .tabbar button{
+    flex:1;border:none;background:none;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;
+    color:#A99C90;font-size:10.5px;cursor:pointer;padding:2px 0;
+  }
+  .tabbar button.on{color:var(--brand-dark)}
+  .tabbar svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ===== 详情 sheet ===== */
+  .mask{
+    position:fixed;inset:0;background:rgba(33,26,20,.42);z-index:40;opacity:0;pointer-events:none;transition:.22s;
+    display:flex;align-items:flex-end;justify-content:center;
+  }
+  .mask.on{opacity:1;pointer-events:auto}
+  .sheet{
+    width:100%;max-width:480px;max-height:88vh;background:var(--bg);border-radius:22px 22px 0 0;
+    transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.9,.3,1);display:flex;flex-direction:column;
+  }
+  .mask.on .sheet{transform:none}
+  .sheet-head{
+    padding:16px 18px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;
+    align-items:flex-start;gap:12px;background:var(--bg);border-radius:22px 22px 0 0;position:sticky;top:0;
+  }
+  .sheet-head h2{font-size:17px;font-weight:700;line-height:1.4}
+  .sheet-head p{font-size:11.5px;color:var(--sub);margin-top:4px}
+  .close{border:none;background:#F2ECE6;width:28px;height:28px;border-radius:50%;font-size:15px;color:#7B7168;cursor:pointer;flex:none}
+  .sheet-body{padding:16px 18px 26px;overflow-y:auto}
+
+  .rate-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px dashed var(--line)}
+  .rate-row:last-of-type{border-bottom:none}
+  .rate-row .lb{font-size:13px;font-weight:500}
+  .stars{display:flex;gap:3px}
+  .stars button{border:none;background:none;font-size:21px;line-height:1;color:#E6DCD3;cursor:pointer;padding:0 1px;transition:.12s}
+  .stars button.on{color:#FFB340}
+  .stars button:active{transform:scale(1.18)}
+
+  .switch-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0}
+  .switch-row .lb{font-size:13px;font-weight:500}
+  .switch{width:44px;height:25px;border-radius:20px;background:#E6DCD3;position:relative;border:none;cursor:pointer;transition:.2s;padding:0}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.14)}
+  .switch.on{background:var(--brand)}
+  .switch.on::after{left:22px}
+
+  textarea{
+    width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-family:inherit;font-size:13px;
+    color:var(--ink);background:#fff;resize:none;height:74px;line-height:1.6;
+  }
+  textarea:focus{outline:none;border-color:#FFC29F}
+  .form-note{font-size:11px;color:#A99C90;margin:7px 2px 15px;line-height:1.6}
+
+  .revlist{margin-top:18px}
+  .revlist h4{font-size:12.5px;color:var(--sub);font-weight:600;margin-bottom:9px}
+  /* ===== 摇一摇 ===== */
+  .shake-row{display:flex;align-items:center;gap:9px;margin-top:13px;padding:0 2px}
+  .shake-row .shake-hint{font-size:11px;color:#A99C90;line-height:1.5;flex:1}
+  .chip.act{background:#FFF0E7;border-color:#FFC29F;color:var(--brand-dark);font-weight:600}
+
+  /* ===== 图片点评 ===== */
+  .pickbtn{
+    width:100%;border:1px dashed #FFC29F;background:#FFF9F5;color:var(--brand-dark);border-radius:13px;
+    padding:13px 14px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;display:flex;
+    align-items:center;justify-content:center;gap:7px;
+  }
+  .pickbtn:active{background:#FFF0E7}
+  .pickbtn span{font-size:15px}
+  .thumbs{display:flex;flex-wrap:wrap;gap:9px;margin:11px 0 0}
+  .thumb-wrap{position:relative;width:74px;height:74px;border-radius:11px;overflow:visible}
+  .thumb-wrap img{width:74px;height:74px;object-fit:cover;border-radius:11px;display:block;background:#F2ECE6}
+  .thumb-del{
+    position:absolute;top:-6px;right:-6px;width:21px;height:21px;border-radius:50%;background:rgba(33,26,20,.82);
+    color:#fff;border:2px solid #fff;font-size:11px;line-height:1;cursor:pointer;padding:0;
+  }
+  .photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}
+  .photo-grid img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:9px;display:block;background:#F2ECE6;cursor:pointer}
+  .r-photo{width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:12px;display:block;background:#F2ECE6}
+  .lb{position:fixed;inset:0;background:rgba(12,8,6,.94);z-index:80;display:none;align-items:center;justify-content:center;padding:18px}
+  .lb.on{display:flex}
+  .lb img{max-width:100%;max-height:100%;border-radius:10px;display:block}
+  .lb-hint{position:absolute;bottom:26px;left:0;right:0;text-align:center;color:rgba(255,255,255,.6);font-size:11.5px}
+
+  .toast{
+    position:fixed;left:50%;bottom:100px;transform:translate(-50%,10px);background:rgba(33,26,20,.9);color:#fff;
+    font-size:12.5px;padding:10px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.24s;z-index:60;white-space:nowrap;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brandrow">
+      <div class="brand">
+        <span class="logo">V</span>
+        <h1>VAST 点评</h1>
+      </div>
+      <span class="area-pill"><i></i><span>北京 · 清华同方</span></span>
+    </div>
+    <div class="stats">
+      <span>在库 <b id="statShops">38</b> 家</span>
+      <span>评价 <b id="statRevs">0</b> 条</span>
+      <span>步行 15 分钟内</span>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ===== 视图：吃啥 ===== -->
+    <section class="view on" id="view-eat">
+      <p class="filter-label">场景</p>
+      <div class="chips" id="chipScene">
+        <button class="chip on" data-k="scene" data-v="all">不限</button>
+        <button class="chip" data-k="scene" data-v="堂食">堂食</button>
+        <button class="chip" data-k="scene" data-v="外卖">外卖</button>
+        <button class="chip" data-k="scene" data-v="轻食">轻食</button>
+      </div>
+      <p class="filter-label">人均</p>
+      <div class="chips" id="chipPrice">
+        <button class="chip on" data-k="price" data-v="9999">不限</button>
+        <button class="chip" data-k="price" data-v="30">30 元内</button>
+        <button class="chip" data-k="price" data-v="50">50 元内</button>
+        <button class="chip" data-k="price" data-v="80">80 元内</button>
+      </div>
+      <p class="filter-label">距离</p>
+      <div class="chips" id="chipDist">
+        <button class="chip on" data-k="dist" data-v="99999">不限</button>
+        <button class="chip" data-k="dist" data-v="300">300 米</button>
+        <button class="chip" data-k="dist" data-v="500">500 米</button>
+        <button class="chip" data-k="dist" data-v="800">800 米</button>
+      </div>
+
+      <div class="rollcard" id="rollCard">
+        <div class="dice" id="dice">🎲</div>
+        <h2 id="rollTitle">今天吃啥</h2>
+        <p class="hint" id="rollHint">按你的口味和预算，从库里摇一家。吃完回来评一句、拍张照，后面的人靠这个避开雷。</p>
+        <button class="btn btn-primary" id="rollBtn">摇一家</button>
+      </div>
+
+      <div class="shake-row">
+        <button class="chip" id="shakeBtn">📳 摇一摇 · 未开</button>
+        <span class="shake-hint" id="shakeHint">手机上开启后，直接晃一下手机就换一家</span>
+      </div>
+    </section>
+
+    <!-- ===== 视图：榜单 ===== -->
+    <section class="view" id="view-rank">
+      <div class="seg" id="segRank">
+        <button class="on" data-v="dist">距离榜</button>
+        <button data-v="score">评分榜</button>
+        <button data-v="cat">分类看</button>
+      </div>
+      <div id="rankBody"></div>
+    </section>
+
+    <!-- ===== 视图：我的 ===== -->
+    <section class="view" id="view-me">
+      <div class="card">
+        <h3>我不吃什么</h3>
+        <span class="sub">选中之后，摇的时候直接排掉，不会推给你。</span>
+        <div class="taste-chips" id="avoidChips"></div>
+      </div>
+      <div class="card">
+        <h3>人均上限</h3>
+        <span class="sub">摇的时候按这个卡预算，超了的不出。</span>
+        <div class="slider-row">
+          <input type="range" id="budget" min="15" max="200" step="5" value="80">
+          <b id="budgetVal">¥80</b>
+        </div>
+      </div>
+      <div class="card">
+        <h3>我的评价</h3>
+        <span class="sub" id="myRevSub">还没评过。吃完顺手评一句，榜单才立得起来。</span>
+        <div class="myrev" id="myRevs"></div>
+      </div>
+      <div class="card" style="background:#FDF6F0">
+        <h3 style="font-size:12.5px;color:#7B7168">关于这个页面</h3>
+        <span class="sub" style="margin:8px 0 0;color:#9A8D81">
+          现在跑的是本地版：店铺数据内联在页面里，评价和照片存在你手机浏览器本地，换设备看不到。
+          接上多维表格和飞书登录后，这些会变成全员共享的真实数据。
+        </span>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button class="on" data-tab="eat">
+      <svg viewBox="0 0 24 24"><path d="M4 11h16a8 8 0 0 1-16 0Z"/><path d="M9 7c0-1 1-1.5 1-2.5M13 7c0-1 1-1.5 1-2.5"/></svg>
+      <span>吃啥</span>
+    </button>
+    <button data-tab="rank">
+      <svg viewBox="0 0 24 24"><path d="M6 20v-6M12 20V5M18 20v-9"/></svg>
+      <span>榜单</span>
+    </button>
+    <button data-tab="me">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.4 3.1-5.6 7-5.6s7 2.2 7 5.6"/></svg>
+      <span>我的</span>
+    </button>
+  </nav>
+
+  <!-- ===== 详情 / 评价 ===== -->
+  <div class="mask" id="mask">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div>
+          <h2 id="sheetName">店名</h2>
+          <p id="sheetMeta">距离 · 人均 · 品类</p>
+        </div>
+        <button class="close" id="sheetClose">✕</button>
+      </div>
+      <div class="sheet-body" id="sheetBody"></div>
+    </div>
+  </div>
+
+  <div class="lb" id="lb"><img id="lbImg" alt="评价大图"><p class="lb-hint">点任意位置关闭</p></div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ====== 数据：北京 · 清华同方科技广场周边（楼宇周边 POI + 公开点评） ====== */
+const SHOPS = [
+ {n:"逗思都吃韩国料理(五道口店)",d:52,a:75,c:["韩餐"],s:["堂食"],t:["适合聚餐"]},
+ {n:"江南赋(同方店)",d:64,a:261,c:["中餐"],s:["堂食"],t:["适合聚餐","有包间"]},
+ {n:"淮扬雅宴·淮扬菜·烤鸭(清华同方店)",d:94,a:null,c:["中餐"],s:["堂食"],t:["适合聚餐","有包间"]},
+ {n:"明忆·川菜馆",d:101,a:null,c:["川湘"],s:["堂食"],t:["辣"]},
+ {n:"小小食光",d:102,a:null,c:["小吃快餐"],s:["堂食"],t:["适合一人食"]},
+ {n:"猫猫爱吃烤冷面(五道口店)",d:105,a:null,c:["小吃快餐"],s:["堂食","外卖"],t:["适合一人食"]},
+ {n:"彭姐麻辣烫(海淀店)",d:114,a:40,c:["小吃快餐"],s:["堂食"],t:["适合一人食","常排队"]},
+ {n:"鱼籽村秘制拌饭(五道口店)",d:117,a:null,c:["韩餐"],s:["堂食","外卖"],t:["适合一人食"]},
+ {n:"柳州肥姨妈大骨螺蛳粉(五道口店)",d:117,a:null,c:["粉面"],s:["堂食","外卖"],t:[]},
+ {n:"陕西手擀面",d:117,a:null,c:["粉面"],s:["堂食","外卖"],t:["适合一人食"]},
+ {n:"五道双马餐厅(五道口店)",d:118,a:null,c:["中餐"],s:["堂食"],t:[]},
+ {n:"濠七·海南粉·糟粕醋牛肉粉(五道口店)",d:141,a:null,c:["粉面"],s:["堂食","外卖"],t:["适合一人食"]},
+ {n:"洪火火·现炒小碗菜(北京店)",d:145,a:null,c:["中餐"],s:["堂食","外卖"],t:[]},
+ {n:"焰遇江湖菜(王庄路店)",d:160,a:null,c:["川湘"],s:["堂食"],t:["辣"]},
+ {n:"金掌勺东北菜(五道口店)",d:375,a:null,c:["东北菜"],s:["堂食"],t:["适合聚餐"]},
+ {n:"西郊宾馆-中餐厅",d:382,a:null,c:["中餐"],s:["堂食"],t:["有包间","适合聚餐"]},
+ {n:"渝湘小馆",d:388,a:null,c:["川湘"],s:["堂食"],t:["辣"]},
+ {n:"福福·南门铜锅涮肉(西王庄社区店)",d:389,a:null,c:["火锅"],s:["堂食"],t:["适合聚餐"]},
+ {n:"李鱻de湘菜·围炉土菜·深夜酒馆(五道口店)",d:397,a:null,c:["川湘"],s:["堂食"],t:["辣","适合聚餐"]},
+ {n:"胜负餐厅",d:101,a:null,c:["中餐"],s:["堂食"],t:[]},
+ {n:"江依林韩式音乐餐厅(五道口店)",d:109,a:null,c:["韩餐"],s:["堂食"],t:["适合聚餐"]},
+ {n:"胡子日式居酒屋(五道口店)",d:81,a:null,c:["日料"],s:["堂食"],t:[]},
+ {n:"火炉火(五道口店)",d:144,a:null,c:["韩餐"],s:["堂食"],t:["适合聚餐"]},
+ {n:"寿司道场(五道口店)",d:99,a:null,c:["日料"],s:["堂食","外卖"],t:[]},
+ {n:"姐弟俩刀削面土豆粉",d:116,a:null,c:["粉面"],s:["堂食","外卖"],t:["适合一人食"]},
+ {n:"两个庆火锅公司(五道口店)",d:119,a:null,c:["火锅"],s:["堂食"],t:["辣","适合聚餐"]},
+ {n:"渔仁杰烤鱼",d:109,a:null,c:["中餐"],s:["堂食"],t:["辣","适合聚餐"]},
+ {n:"酒道口KOREANPUB(五道口店)",d:108,a:null,c:["韩餐"],s:["堂食"],t:[]},
+ {n:"川味坊小炒(御都美食城)",d:52,a:null,c:["川湘"],s:["堂食","外卖"],t:["辣"]},
+ {n:"清华同方科技广场美食广场",d:92,a:null,c:["小吃快餐"],s:["堂食"],t:["适合一人食"]},
+ {n:"山西刀削面(五道口店)",d:141,a:null,c:["粉面"],s:["堂食","外卖"],t:["适合一人食"]},
+ {n:"地摊儿烤肉(五道口店)",d:116,a:null,c:["烧烤"],s:["堂食"],t:["适合聚餐"]},
+ {n:"枣糕王",d:786,a:10,c:["小吃快餐"],s:["堂食","外卖"],t:["常排队","适合一人食"]},
+ {n:"川香汇",d:null,a:45,c:["川湘"],s:["堂食"],t:["辣","适合聚餐"]},
+ {n:"水平有限螺蛳粉",d:null,a:34,c:["粉面"],s:["堂食","外卖"],t:["适合一人食"]},
+ {n:"小炉匠炭火烤肉(五道口店)",d:null,a:86,c:["烧烤"],s:["堂食"],t:["适合聚餐"]},
+ {n:"大漠小栈创意新疆菜(五道口店)",d:null,a:null,c:["其他"],s:["堂食"],t:["适合聚餐"]},
+ {n:"皇家咖喱印度餐厅",d:null,a:null,c:["其他"],s:["堂食"],t:[]},
+ {n:"坛笑香(王庄路店)",d:60,a:80,c:["韩餐"],s:["堂食"],t:["适合聚餐"],e:1},
+ /* —— 五道口购物中心（步行约 786 米，品牌来自商场官网，距离为估算） —— */
+ {n:"甲乙饼(五道口购物中心店)",d:786,a:25,c:["小吃快餐"],s:["堂食","外卖"],t:["适合一人食"],e:1},
+ {n:"赵崽儿川式面品(五道口店)",d:786,a:30,c:["粉面"],s:["堂食","外卖"],t:["辣","适合一人食"],e:1},
+ {n:"子固路拌粉(五道口店)",d:786,a:28,c:["粉面"],s:["堂食","外卖"],t:["适合一人食"],e:1},
+ {n:"柒十二匠(五道口购物中心店)",d:786,a:60,c:["中餐"],s:["堂食"],t:[],e:1},
+ {n:"池田寿司(五道口店)",d:786,a:40,c:["日料"],s:["堂食","外卖"],t:["适合一人食"],e:1},
+ {n:"COCO都可(五道口购物中心店)",d:786,a:15,c:["饮品"],s:["外卖"],t:[],e:1},
+ {n:"茶百道(五道口购物中心店)",d:786,a:18,c:["饮品"],s:["外卖"],t:[],e:1},
+ {n:"茉酸奶(五道口购物中心店)",d:786,a:20,c:["饮品"],s:["外卖"],t:[],e:1},
+ {n:"夸父炸串(五道口店)",d:786,a:30,c:["小吃快餐"],s:["堂食","外卖"],t:["适合一人食"],e:1},
+ {n:"一品焖锅(五道口购物中心店)",d:786,a:70,c:["中餐"],s:["堂食"],t:["适合聚餐"],e:1},
+ {n:"Manner Coffee(五道口购物中心店)",d:786,a:25,c:["饮品"],s:["堂食","外卖"],t:[],e:1},
+ {n:"B WAGAS(五道口店)",d:786,a:80,c:["轻食"],s:["轻食","堂食"],t:["清淡"],e:1},
+ {n:"星巴克(五道口购物中心店)",d:786,a:40,c:["饮品"],s:["堂食","外卖"],t:[],e:1},
+ {n:"麦当劳(五道口购物中心店)",d:786,a:30,c:["小吃快餐"],s:["堂食","外卖"],t:["适合一人食"],e:1},
+ {n:"水木锦堂自助铁板烧(五道口店)",d:786,a:160,c:["烧烤"],s:["堂食"],t:["适合聚餐"],e:1},
+ {n:"葫芦娃火锅(五道口店)",d:786,a:100,c:["火锅"],s:["堂食"],t:["辣","适合聚餐"],e:1},
+ {n:"西贝莜面村(五道口购物中心店)",d:786,a:87,c:["中餐"],s:["堂食"],t:["适合聚餐"],e:1},
+ {n:"江边城外烤全鱼(五道口店)",d:786,a:90,c:["川湘"],s:["堂食"],t:["辣","适合聚餐"],e:1},
+ {n:"鲜潭蒸汽石锅鱼(五道口购物中心店)",d:786,a:110,c:["中餐"],s:["堂食"],t:["清淡","适合聚餐"],e:1},
+ {n:"和府捞面(五道口购物中心店)",d:786,a:40,c:["粉面"],s:["堂食","外卖"],t:["适合一人食"],e:1},
+ {n:"新紮师兄冰室(五道口店)",d:786,a:70,c:["粤菜"],s:["堂食"],t:[],e:1},
+ {n:"争鲜回转寿司(五道口店)",d:786,a:60,c:["日料"],s:["堂食"],t:["适合一人食"],e:1},
+ {n:"潮粥人(五道口购物中心店)",d:786,a:70,c:["粤菜"],s:["堂食"],t:["清淡"],e:1},
+ {n:"醉面(五道口购物中心店)",d:786,a:35,c:["粉面"],s:["堂食","外卖"],t:["适合一人食"],e:1},
+ {n:"老乡鸡(五道口购物中心店)",d:786,a:30,c:["小吃快餐"],s:["堂食","外卖"],t:["适合一人食"],e:1},
+ {n:"台巷里台湾菜(五道口店)",d:786,a:80,c:["中餐"],s:["堂食"],t:["适合聚餐"],e:1},
+ {n:"云海肴云南菜(五道口购物中心店)",d:786,a:90,c:["中餐"],s:["堂食"],t:["适合聚餐"],e:1},
+ {n:"局气(五道口店)",d:786,a:100,c:["中餐"],s:["堂食"],t:["适合聚餐","有包间"],e:1},
+ {n:"龙人居水煮鱼(五道口店)",d:786,a:100,c:["川湘"],s:["堂食"],t:["辣","适合聚餐"],e:1},
+ {n:"汤城小厨(五道口购物中心店)",d:786,a:90,c:["粤菜"],s:["堂食"],t:["清淡","适合聚餐"],e:1},
+ {n:"西树泡芙(五道口店)",d:786,a:20,c:["小吃快餐"],s:["外卖"],t:[],e:1},
+ {n:"老车记铁板烧(成府路店)",d:786,a:50,c:["烧烤"],s:["堂食"],t:["适合聚餐"],e:1},
+ {n:"蛙遇·十三香炭火蛙锅(五道口店)",d:786,a:80,c:["中餐"],s:["堂食"],t:["辣","适合聚餐"],e:1},
+ /* —— 华联 / 国际食尚苑 / 东源大厦（步行 750–860 米，距离为估算） —— */
+ {n:"呷哺呷哺(五道口华联店)",d:787,a:38,c:["火锅"],s:["堂食"],t:["适合一人食"],e:1},
+ {n:"萨莉亚(五道口店)",d:787,a:35,c:["西餐"],s:["堂食"],t:["适合一人食"],e:1},
+ {n:"椒鸣椒麻小馆(五道口店)",d:820,a:70,c:["其他"],s:["堂食"],t:["辣","清真","适合聚餐"],e:1},
+ {n:"流忙村(五道口店)",d:820,a:70,c:["韩餐"],s:["堂食"],t:["适合聚餐"],e:1},
+ {n:"广味潮鲜·一品潮滋味(五道口店)",d:820,a:80,c:["粤菜"],s:["堂食"],t:["清淡"],e:1},
+ {n:"香猪坊(五道口店)",d:750,a:90,c:["韩餐"],s:["堂食"],t:["适合聚餐"],e:1},
+ {n:"肯德基(五道口店)",d:860,a:30,c:["小吃快餐"],s:["堂食","外卖"],t:["适合一人食"],e:1},
+ {n:"管氏翅吧(五道口店)",d:860,a:94,c:["烧烤"],s:["堂食"],t:["适合聚餐"],e:1},
+ {n:"乐园夜市场(五道口店)",d:820,a:120,c:["韩餐"],s:["堂食"],t:["适合聚餐"],e:1},
+ {n:"汉堡王(五道口店)",d:750,a:35,c:["小吃快餐"],s:["堂食","外卖"],t:["适合一人食"],e:1},
+ {n:"永和大王(成府店)",d:750,a:25,c:["小吃快餐"],s:["堂食","外卖"],t:["适合一人食"],e:1},
+ {n:"梅子日本料理(创新大厦店)",d:600,a:80,c:["日料"],s:["堂食"],t:["适合一人食"],e:1}
+];
+
+const AVOID_OPTIONS = ["香菜","辣","烤肉","韩餐","内脏","海鲜","牛羊肉","乳制品"];
+const AVOID_MATCH = {
+  "香菜":["香菜"],"辣":["辣","川湘","麻辣","螺蛳粉"],"烤肉":["烤肉","烧烤"],
+  "韩餐":["韩餐","韩式","拌饭"],"内脏":["卤煮","爆肚"],"海鲜":["海鲜","螺蛳粉","鱼"],
+  "牛羊肉":["涮肉","烤肉","羊","牛肉"],"乳制品":["奶","芝士"]
+};
+
+/* ====== 状态 ====== */
+const LS_REV = "vastdp_reviews_v1", LS_TASTE = "vastdp_taste_v1";
+let state = {
+  tab:"eat", scene:"all", price:9999, dist:99999, rank:"dist",
+  taste:{avoid:[],budget:80},
+  reviews:{}, current:null, sheetShop:null
+};
+let form = {taste:0,value:0,speed:0,env:0,again:false,text:""};
+
+function load(){
+  try{ state.reviews = JSON.parse(localStorage.getItem(LS_REV)||"{}")||{} }catch(e){ state.reviews={} }
+  try{
+    const t = JSON.parse(localStorage.getItem(LS_TASTE)||"null");
+    if(t) state.taste = Object.assign(state.taste,t);
+  }catch(e){}
+}
+function save(){
+  try{
+    localStorage.setItem(LS_REV,JSON.stringify(state.reviews));
+    localStorage.setItem(LS_TASTE,JSON.stringify(state.taste));
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ====== 工具 ====== */
+function walkMin(d){ if(d==null) return null; return Math.max(1,Math.round(d/80)); }
+function priceText(a){ return a==null? "人均待核" : "¥"+a+"/人"; }
+function distText(d,e){ if(d==null) return "距离待核"; const pre = e? "≈" : ""; return d<1000? pre+d+" 米" : pre+(d/1000).toFixed(1)+" 公里"; }
+function stats(name){
+  const list = state.reviews[name]||[];
+  if(!list.length) return {count:0,avg:0};
+  const sum = list.reduce((s,r)=>s+(r.taste+r.value+r.speed+r.env)/4,0);
+  return {count:list.length,avg:Math.round(sum/list.length*10)/10};
+}
+function hitAvoid(shop){
+  if(!state.taste.avoid.length) return false;
+  const hay = (shop.n+" "+shop.c.join(" ")+" "+shop.t.join(" "));
+  return state.taste.avoid.some(k=>{
+    const words = AVOID_MATCH[k]||[k];
+    return words.some(w=>hay.indexOf(w)>=0);
+  });
+}
+function candidates(){
+  const b = state.taste.budget;
+  return SHOPS.filter(s=>{
+    if(state.scene!=="all" && s.s.indexOf(state.scene)<0) return false;
+    if(s.a!=null && s.a>state.price) return false;
+    if(state.dist!==99999){ if(s.d==null || s.d>state.dist) return false; }
+    const limit = Math.min(b, state.price);
+    if(s.a!=null && s.a>limit) return false;
+    if(hitAvoid(s)) return false;
+    return true;
+  });
+}
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("on");
+  clearTimeout(t._tm); t._tm = setTimeout(()=>t.classList.remove("on"),1800);
+}
+function refreshStats(){
+  const all = Object.values(state.reviews).reduce((s,l)=>s+l.length,0);
+  document.getElementById("statShops").textContent = SHOPS.length;
+  document.getElementById("statRevs").textContent = all;
+}
+
+/* ====== 摇 ====== */
+let rolling = false;
+function roll(){
+  if(rolling) return;
+  const pool = candidates();
+  if(!pool.length){ toast("条件太严了，放宽一点再摇"); return; }
+  rolling = true;
+  const card = document.getElementById("rollCard");
+  card.innerHTML = `
+    <div class="dice spin" id="dice">🎲</div>
+    <h2 id="rollTitle">摇一下…</h2>
+    <p class="hint" id="rollHint">正在从 ${pool.length} 家里挑一家</p>
+    <button class="btn btn-primary" id="rollBtn" disabled style="opacity:.5">摇一家</button>`;
+
+  const names = pool.map(p=>p.n);
+  let ticks = 0;
+  const timer = setInterval(()=>{
+    document.getElementById("rollTitle").textContent = names[Math.floor(Math.random()*names.length)];
+    ticks++;
+    if(ticks>7){ clearInterval(timer); commit(pool); }
+  },55);
+}
+function commit(pool){
+  rolling = false;
+  const pick = pool[Math.floor(Math.random()*pool.length)];
+  state.current = pick;
+  renderResult(pick);
+}
+function renderResult(pick){
+  const st = stats(pick.n);
+  const card = document.getElementById("rollCard");
+  const last = (state.reviews[pick.n]||[])[0];
+  const pics = (state.reviews[pick.n]||[]).reduce((a,r)=>a.concat(r.photos||[]),[]);
+  card.innerHTML = `
+    <div class="result">
+      <div class="r-top">
+        <span class="pill">${pick.c[0]}</span>
+        <span class="pill gray">${distText(pick.d,pick.e)}${pick.d!=null?" · 步行 "+walkMin(pick.d)+" 分钟":""}</span>
+      </div>
+      <div class="r-name">${pick.n}</div>
+      <div class="r-meta">
+        <span><b>${pick.a==null?"待核":"¥"+pick.a}</b> 人均</span>
+        <span><b>${st.count?st.avg.toFixed(1):"—"}</b> 分</span>
+        <span><b>${st.count}</b> 条评价</span>
+      </div>
+      <div class="ktags">${(pick.t.length?pick.t:["暂无标签"]).map(t=>`<span class="ktag">${t}</span>`).join("")}</div>
+      ${pics.length? `<img class="r-photo" src="${pics[0]}" alt="同事拍的${pick.n}" data-src="${pics[0]}" onclick="openLB(this.dataset.src)">` : ""}
+      <div class="quote">${last? `“${last.text}” <em>· ${last.by}</em>` : `这条还没人评过。<em>要当第一个吗？</em>`}</div>
+      <div class="r-actions">
+        <button class="btn btn-line" id="againBtn">换一家</button>
+        <button class="btn btn-ghost" id="inviteBtn">约人</button>
+        <button class="btn btn-primary full" id="rateBtn">吃完评一句</button>
+      </div>
+    </div>`;
+  document.getElementById("againBtn").onclick = roll;
+  document.getElementById("inviteBtn").onclick = ()=>{
+    const txt = `今天吃 ${pick.n}（${pick.d!=null?"步行 "+walkMin(pick.d)+" 分钟 · ":""}${pick.a==null?"人均待核":"人均 ¥"+pick.a}），有人一起吗？`;
+    navigator.clipboard && navigator.clipboard.writeText(txt).then(()=>toast("已复制，去群里喊人"),()=>toast("长按复制：" + txt));
+  };
+  document.getElementById("rateBtn").onclick = ()=>openSheet(pick);
+}
+
+/* ====== 摇一摇（手机重力感应） ====== */
+let shakeOn = false, prevAcc = null, lastShakeAt = 0, motionHits = 0;
+function shakeSupported(){ return typeof window.DeviceMotionEvent !== "undefined"; }
+function needShakePerm(){
+  return shakeSupported() && typeof window.DeviceMotionEvent.requestPermission === "function";
+}
+function updateShakeUI(){
+  const btn = document.getElementById("shakeBtn");
+  if(!btn) return;
+  btn.classList.toggle("act", shakeOn);
+  btn.textContent = shakeOn ? "📳 摇一摇 · 已开" : "📳 摇一摇 · 未开";
+  document.getElementById("shakeHint").textContent = shakeOn
+    ? "晃一下手机就换一家，再点一次关掉"
+    : "手机上开启后，直接晃一下手机就换一家";
+}
+function onMotion(e){
+  motionHits++;
+  const a = e.accelerationIncludingGravity || e.acceleration;
+  if(!a) return;
+  const cur = {x:a.x||0, y:a.y||0, z:a.z||0};
+  if(!prevAcc){ prevAcc = cur; return; }
+  const dx = cur.x-prevAcc.x, dy = cur.y-prevAcc.y, dz = cur.z-prevAcc.z;
+  prevAcc = cur;
+  const d = Math.sqrt(dx*dx + dy*dy + dz*dz);
+  const now = Date.now();
+  if(d>20 && now-lastShakeAt>1500){
+    lastShakeAt = now;
+    if(navigator.vibrate) navigator.vibrate(25);
+    if(!rolling) roll();
+  }
+}
+async function toggleShake(){
+  if(shakeOn){
+    window.removeEventListener("devicemotion", onMotion);
+    shakeOn = false; prevAcc = null; updateShakeUI();
+    toast("摇一摇已关");
+    return;
+  }
+  if(!shakeSupported()){ toast("这台设备没有重力感应，用按钮摇吧"); return; }
+  if(needShakePerm()){
+    try{
+      const res = await window.DeviceMotionEvent.requestPermission();
+      if(res!=="granted"){ toast("没拿到传感器权限，用按钮摇就行"); return; }
+    }catch(err){ toast("授权失败，用按钮摇就行"); return; }
+  }
+  motionHits = 0; prevAcc = null;
+  window.addEventListener("devicemotion", onMotion);
+  shakeOn = true; updateShakeUI();
+  toast("开了，晃一下手机试试");
+  setTimeout(()=>{
+    if(shakeOn && motionHits===0){
+      window.removeEventListener("devicemotion", onMotion);
+      shakeOn = false; updateShakeUI();
+      toast("没检测到重力感应，得在手机上打开");
+    }
+  }, 4000);
+}
+
+/* ====== 榜单 ====== */
+function renderRank(){
+  const body = document.getElementById("rankBody");
+  if(state.rank==="dist"){
+    const list = SHOPS.slice().sort((a,b)=>(a.d==null?1e9:a.d)-(b.d==null?1e9:b.d)).slice(0,20);
+    body.innerHTML = `<div class="ranklist">${list.map((s,i)=>{
+      const st = stats(s.n);
+      return `<div class="ritem" data-n="${encodeURIComponent(s.n)}">
+        <span class="rank ${i<3?"top":""}">${i+1}</span>
+        <span class="info"><b class="n">${s.n}</b><span class="m">${s.c[0]} · ${priceText(s.a)}</span></span>
+        <span class="side"><b class="v">${s.d==null?"—":s.d+"m"}</b><span class="s">${st.count?st.avg.toFixed(1)+"分":"待评"}</span></span>
+      </div>`;
+    }).join("")}</div>`;
+  }else if(state.rank==="score"){
+    const scored = SHOPS.map(s=>({s,st:stats(s.n)})).filter(x=>x.st.count>0).sort((a,b)=>b.st.avg-a.st.avg);
+    if(!scored.length){
+      body.innerHTML = `<div class="empty"><div class="ic">⭐</div><h3>还没有评分</h3>
+        <p>评分只来自于同事吃完后的评价。<br>你现在去评一家，它就能上榜。</p></div>`;
+    }else{
+      body.innerHTML = `<div class="ranklist">${scored.map((x,i)=>`
+        <div class="ritem" data-n="${encodeURIComponent(x.s.n)}">
+          <span class="rank ${i<3?"top":""}">${i+1}</span>
+          <span class="info"><b class="n">${x.s.n}</b><span class="m">${x.s.c[0]} · ${priceText(x.s.a)}</span></span>
+          <span class="side"><b class="v">${x.st.avg.toFixed(1)}</b><span class="s">${x.st.count} 条</span></span>
+        </div>`).join("")}</div>`;
+    }
+  }else{
+    const cats = {};
+    SHOPS.forEach(s=>{ const c=s.c[0]; (cats[c]=cats[c]||[]).push(s); });
+    body.innerHTML = Object.keys(cats).sort((a,b)=>cats[b].length-cats[a].length).map(c=>`
+      <div class="card"><h3>${c} <span style="color:#A99C90;font-weight:500;font-size:12px">${cats[c].length} 家</span></h3>
+      <span class="sub">${cats[c].slice(0,5).map(s=>s.n.replace(/\(.*?\)/g,"")).join("、")}${cats[c].length>5?" 等":""}</span></div>`).join("");
+  }
+}
+
+/* ====== 我的 ====== */
+function renderMe(){
+  const box = document.getElementById("avoidChips");
+  box.innerHTML = AVOID_OPTIONS.map(k=>`<button class="chip ${state.taste.avoid.indexOf(k)>=0?"on":""}" data-avoid="${k}">${k}</button>`).join("");
+  box.querySelectorAll("[data-avoid]").forEach(b=>{
+    b.onclick = ()=>{
+      const k = b.dataset.avoid, i = state.taste.avoid.indexOf(k);
+      if(i>=0) state.taste.avoid.splice(i,1); else state.taste.avoid.push(k);
+      save(); renderMe();
+    };
+  });
+  const budget = document.getElementById("budget");
+  budget.value = state.taste.budget;
+  document.getElementById("budgetVal").textContent = "¥"+state.taste.budget;
+  budget.oninput = ()=>{ state.taste.budget = +budget.value; document.getElementById("budgetVal").textContent="¥"+budget.value; save(); };
+
+  const mine = [];
+  Object.keys(state.reviews).forEach(n=>state.reviews[n].forEach(r=>mine.push(Object.assign({shop:n},r))));
+  mine.sort((a,b)=>b.ts-a.ts);
+  const wrap = document.getElementById("myRevs");
+  document.getElementById("myRevSub").textContent = mine.length? `已经评了 ${mine.length} 家。` : "还没评过。吃完顺手评一句，榜单才立得起来。";
+  wrap.innerHTML = mine.map(r=>`
+    <div class="revitem">
+      <div class="h"><b>${r.shop}</b><em>${((r.taste+r.value+r.speed+r.env)/4).toFixed(1)} 分</em></div>
+      <p>${r.text}</p>
+      ${(r.photos&&r.photos.length)? `<div class="photo-grid">${r.photos.map(p=>`<img src="${p}" alt="我拍的" data-src="${p}" onclick="openLB(this.dataset.src)">`).join("")}</div>` : ""}
+    </div>`).join("");
+}
+
+/* ====== 详情 / 评价 sheet ====== */
+function openSheet(shop){
+  state.sheetShop = shop;
+  form = {taste:0,value:0,speed:0,env:0,again:false,text:"",photos:[]};
+  const st = stats(shop.n);
+  document.getElementById("sheetName").textContent = shop.n;
+  document.getElementById("sheetMeta").textContent =
+    `${shop.c[0]} · ${distText(shop.d,shop.e)} · ${priceText(shop.a)}` + (st.count?` · ${st.avg.toFixed(1)} 分（${st.count} 条）`:" · 还没有评价");
+  document.getElementById("sheetBody").innerHTML = `
+    <div class="card" style="margin-bottom:14px">
+      <h3>评一家</h3>
+      <span class="sub">四个维度各打一星到五星，写一句就够。</span>
+      ${rateRow("taste","口味")}
+      ${rateRow("value","性价比")}
+      ${rateRow("speed","出餐速度")}
+      ${rateRow("env","环境")}
+    </div>
+    <div class="switch-row">
+      <span class="lb">还会再来吗</span>
+      <button class="switch" id="againSw"></button>
+    </div>
+    <textarea id="revText" placeholder="一句话：点什么、好不好吃、值不值 / 排不排队"></textarea>
+    <input type="file" id="picInput" accept="image/*" multiple hidden>
+    <button class="pickbtn" id="pickBtn"><span>📷</span><span>拍照 / 选图，最多 3 张（选填）</span></button>
+    <div class="thumbs" id="thumbBox"></div>
+    <p class="form-note" id="formNote">评语至少 8 个字。有图最好，别人一眼就知道份量和卖相。</p>
+    <button class="btn btn-primary" id="submitRev">提交评价</button>
+    <div class="revlist" id="revList"></div>`;
+  bindSheet();
+  renderRevList(shop);
+  document.getElementById("mask").classList.add("on");
+}
+function rateRow(k,label){
+  return `<div class="rate-row">
+    <span class="lb">${label}</span>
+    <span class="stars" data-k="${k}">
+      ${[1,2,3,4,5].map(v=>`<button data-v="${v}">★</button>`).join("")}
+    </span>
+  </div>`;
+}
+function bindSheet(){
+  document.querySelectorAll(".stars").forEach(box=>{
+    box.querySelectorAll("button").forEach(b=>{
+      b.onclick = ()=>{
+        const k = box.dataset.k, v = +b.dataset.v;
+        form[k] = v;
+        box.querySelectorAll("button").forEach(x=>x.classList.toggle("on", +x.dataset.v<=v));
+      };
+    });
+  });
+  const sw = document.getElementById("againSw");
+  sw.onclick = ()=>{ form.again = !form.again; sw.classList.toggle("on",form.again); };
+  const input = document.getElementById("picInput");
+  document.getElementById("pickBtn").onclick = ()=> input.click();
+  input.onchange = ()=> onPickPics(input);
+  document.getElementById("submitRev").onclick = submitRev;
+}
+
+/* ====== 图片：压缩 + 预览 ====== */
+function compressImage(file, maxSide, quality){
+  return new Promise((resolve,reject)=>{
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      const img = new Image();
+      img.onload = ()=>{
+        let w = img.width, h = img.height;
+        const scale = Math.min(1, maxSide/Math.max(w,h));
+        w = Math.round(w*scale); h = Math.round(h*scale);
+        const cv = document.createElement("canvas");
+        cv.width = w; cv.height = h;
+        cv.getContext("2d").drawImage(img,0,0,w,h);
+        try{ resolve(cv.toDataURL("image/jpeg", quality)); }catch(e){ reject(e); }
+      };
+      img.onerror = reject;
+      img.src = String(reader.result);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+async function onPickPics(input){
+  const files = Array.from(input.files||[]);
+  const room = 3 - form.photos.length;
+  if(room<=0){ toast("最多 3 张"); input.value=""; return; }
+  const use = files.slice(0, room);
+  toast("处理中…");
+  for(const f of use){
+    if(!/^image\//.test(f.type)) continue;
+    try{
+      const d = await compressImage(f, 900, 0.68);
+      form.photos.push(d);
+    }catch(e){}
+  }
+  input.value = "";
+  renderThumbs();
+}
+function renderThumbs(){
+  const box = document.getElementById("thumbBox");
+  if(!box) return;
+  box.innerHTML = form.photos.map((p,i)=>`
+    <div class="thumb-wrap">
+      <img src="${p}" alt="待提交图片${i+1}">
+      <button class="thumb-del" data-i="${i}">✕</button>
+    </div>`).join("");
+  box.querySelectorAll("[data-i]").forEach(b=>{
+    b.onclick = ()=>{ form.photos.splice(+b.dataset.i,1); renderThumbs(); };
+  });
+}
+function openLB(src){
+  const lb = document.getElementById("lb");
+  document.getElementById("lbImg").src = src;
+  lb.classList.add("on");
+}
+function submitRev(){
+  const text = document.getElementById("revText").value.trim();
+  const note = document.getElementById("formNote");
+  if(!form.taste || !form.value || !form.speed || !form.env){
+    note.textContent = "四个维度都点一下，别漏。"; note.style.color = "#E9551A"; return;
+  }
+  if(text.length<8){
+    note.textContent = "再写几句，至少 8 个字，别人看的就是这句。"; note.style.color = "#E9551A"; return;
+  }
+  const shop = state.sheetShop;
+  const list = state.reviews[shop.n] || (state.reviews[shop.n]=[]);
+  const entry = {taste:form.taste,value:form.value,speed:form.speed,env:form.env,again:form.again,text:text,by:"我",ts:Date.now(),photos:form.photos.slice(0,3)};
+  list.unshift(entry);
+  if(!save()){
+    entry.photos = [];
+    if(!save()){
+      list.shift();
+      note.textContent = "手机本地空间满了，删掉几条旧评价再来。";
+      note.style.color = "#E9551A";
+      return;
+    }
+    toast("图片没存下，评价已保存");
+  }else{
+    toast(entry.photos.length? "评好了，带图这条会先推给同事" : "评好了，谢谢");
+  }
+  refreshStats();
+  document.getElementById("mask").classList.remove("on");
+  if(state.tab==="rank") renderRank();
+  if(state.tab==="me") renderMe();
+  if(state.current && state.current.n===shop.n) renderResult(state.current);
+}
+function renderRevList(shop){
+  const list = state.reviews[shop.n]||[];
+  const box = document.getElementById("revList");
+  if(!list.length){ box.innerHTML = `<h4>同事评价</h4><div class="empty" style="box-shadow:none;background:#FCF8F4"><p>还没有人评过这家。</p></div>`; return; }
+  box.innerHTML = `<h4>同事评价 · ${list.length} 条</h4>` + list.map(r=>`
+    <div class="revitem" style="margin-bottom:8px">
+      <div class="h"><b>${r.by}${r.again?' <span style="color:#2FA36B;font-weight:600">· 会再来</span>':""}</b><em>${((r.taste+r.value+r.speed+r.env)/4).toFixed(1)} 分</em></div>
+      <p>${r.text}</p>
+      ${(r.photos&&r.photos.length)? `<div class="photo-grid">${r.photos.map(p=>`<img src="${p}" alt="评价图" data-src="${p}" onclick="openLB(this.dataset.src)">`).join("")}</div>` : ""}
+    </div>`).join("");
+}
+
+/* ====== 事件 ====== */
+document.getElementById("rollCard").addEventListener("click", e=>{
+  if(e.target && e.target.id==="rollBtn") roll();
+});
+document.getElementById("shakeBtn").onclick = toggleShake;
+updateShakeUI();
+document.getElementById("sheetClose").onclick = ()=>document.getElementById("mask").classList.remove("on");
+document.getElementById("lb").onclick = ()=>document.getElementById("lb").classList.remove("on");
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") document.getElementById("lb").classList.remove("on"); });
+document.getElementById("mask").onclick = e=>{ if(e.target.id==="mask") e.currentTarget.classList.remove("on"); };
+
+document.querySelectorAll(".chips .chip").forEach(c=>{
+  c.onclick = ()=>{
+    const k = c.dataset.k, v = c.dataset.v;
+    c.parentNode.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));
+    c.classList.add("on");
+    state[k] = (k==="scene")? v : +v;
+  };
+});
+document.querySelectorAll("#segRank button").forEach(b=>{
+  b.onclick = ()=>{
+    document.querySelectorAll("#segRank button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on"); state.rank = b.dataset.v; renderRank();
+  };
+});
+document.querySelectorAll("#tabbar button").forEach(b=>{
+  b.onclick = ()=>{
+    const tab = b.dataset.tab;
+    document.querySelectorAll("#tabbar button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on");
+    document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));
+    document.getElementById("view-"+tab).classList.add("on");
+    state.tab = tab;
+    if(tab==="rank") renderRank();
+    if(tab==="me") renderMe();
+    document.getElementById("main").scrollTop = 0;
+  };
+});
+document.getElementById("rankBody").onclick = e=>{
+  const item = e.target.closest(".ritem");
+  if(!item) return;
+  const name = decodeURIComponent(item.dataset.n);
+  const shop = SHOPS.find(s=>s.n===name);
+  if(shop) openSheet(shop);
+};
+
+/* ====== 启动 ====== */
+load(); refreshStats(); renderMe(); renderRank();
+</script>
+</body>
+</html>
