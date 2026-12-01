@@ -1,7 +1,17 @@
+# 环境变量与本地敏感配置
+.env
+.env.*
+!.env.example
+
+# Vercel & Node
+.vercel
+node_modules
+
 # 抓取产物
-shops-poi.json
-shops-poi.csv
+shops-poi*.json
+shops-poi*.csv
 
 # 系统
 .DS_Store
 Thumbs.db
+__pycache__/

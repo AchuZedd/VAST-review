@@ -1,10 +1,10 @@
-# VAST 点评 · 周边餐饮 POI 抓取（高德 Web 服务 API）
+﻿# VAST 点评 · 周边餐饮 POI 抓取（高德 Web 服务 API）
 # 用法： powershell -File .\fetch-poi.ps1 -Key "你的高德Web服务Key"
-# 可选： -Radius 800  -Out shops-poi.json  -Address "北京市海淀区五道口王庄路1号 清华同方科技广场"
+# 可选： -Radius 800  -Out shops-poi.json  -Address "浙江省杭州市滨江区西兴街道联慧街88号 联慧科创中心"
 
 param(
   [Parameter(Mandatory = $true)][string]$Key,
-  [string]$Address = "北京市海淀区五道口王庄路1号 清华同方科技广场",
+  [string]$Address = "浙江省杭州市滨江区西兴街道联慧街88号 联慧科创中心",
   [int]$Radius = 800,
   [string]$Out = "shops-poi.json"
 )

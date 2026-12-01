@@ -1,0 +1,10 @@
+api
+functions
+server.js
+*.py
+*.ps1
+*.md
+package.json
+vercel.json
+.env*
+.git*

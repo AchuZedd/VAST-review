@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF7F2">
+<title>VAST 点评 · 杭州联慧科创</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bg:#FFF7F2; --card:#fff; --ink:#211A14; --sub:#8C8178; --line:#F1E5DA;
+    --brand:#FF6B2C; --brand-dark:#E9551A; --brand-soft:#FFEDE2; --green:#2FA36B;
+    --shadow:0 6px 24px rgba(96,58,32,.08);
+  }
+  html,body{height:100%}
+  body{
+    background:#F3EAE2; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    color:var(--ink); display:flex; justify-content:center; -webkit-font-smoothing:antialiased;
+  }
+  .app{width:100%;max-width:480px;min-height:100vh;background:var(--bg);position:relative;display:flex;flex-direction:column;overflow:hidden}
+
+  /* ===== 顶栏 ===== */
+  .topbar{
+    position:sticky; top:0; z-index:20; background:rgba(255,247,242,.92);
+    backdrop-filter:saturate(180%) blur(12px); border-bottom:1px solid var(--line);
+    padding:calc(12px + env(safe-area-inset-top)) 18px 12px;
+  }
+  .brandrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .brand{display:flex;align-items:center;gap:8px;min-width:0}
+  .logo{
+    width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#FF8A4C,#FF5A1F);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:700;
+    box-shadow:0 4px 10px rgba(255,90,31,.28);flex:none;
+  }
+  .brand h1{font-size:17px;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+  .area-wrap{position:relative;flex:none}
+  .area-pill{
+    display:inline-flex;align-items:center;gap:5px;background:var(--brand-soft);color:var(--brand-dark);
+    font-size:12px;font-weight:600;padding:6px 11px;border-radius:20px;white-space:nowrap;border:1px solid rgba(255,107,44,.16);
+    font-family:inherit;cursor:pointer;transition:.16s;
+  }
+  .area-pill:active{transform:scale(.97)}
+  .area-pill i{width:5px;height:5px;border-radius:50%;background:var(--brand);display:block}
+  .area-pill b.arr{font-size:10px;opacity:.75;margin-left:1px;transition:transform .18s}
+  .area-wrap.open .area-pill b.arr{transform:rotate(180deg)}
+  .area-menu{
+    position:absolute;right:0;top:calc(100% + 7px);min-width:176px;background:#fff;border-radius:14px;
+    box-shadow:0 10px 28px rgba(60,34,16,.16);border:1px solid var(--line);padding:5px;display:none;z-index:50;
+  }
+  .area-wrap.open .area-menu{display:block;animation:fade .16s ease}
+  .area-opt{
+    width:100%;border:none;background:none;font-family:inherit;padding:9px 11px;border-radius:10px;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--ink);cursor:pointer;
+  }
+  .area-opt:active{background:#FDF7F2}
+  .area-opt.on{background:var(--brand-soft);color:var(--brand-dark);font-weight:600}
+  .area-opt em{font-style:normal;font-size:11px;color:var(--sub);font-weight:500}
+  .area-opt.on em{color:var(--brand-dark)}
+  .stats{display:flex;gap:14px;margin-top:8px;color:var(--sub);font-size:11.5px;align-items:center}
+  .stats b{color:var(--ink);font-weight:600}
+  .sync-dot{display:inline-flex;align-items:center;gap:4px;margin-left:auto;font-size:11px;color:var(--sub)}
+  .sync-dot i{width:6px;height:6px;border-radius:50%;background:#D3C6BA;display:inline-block}
+  .sync-dot.live{color:var(--green);font-weight:600}
+  .sync-dot.live i{background:var(--green)}
+  .acct-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .acct-user{display:flex;align-items:center;gap:10px;min-width:0}
+  .acct-av{
+    width:38px;height:38px;border-radius:50%;background:var(--brand-soft);color:var(--brand-dark);
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none;object-fit:cover;
+  }
+  .acct-meta{min-width:0}
+  .acct-meta b{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .acct-meta span{display:block;font-size:11.5px;color:var(--sub);margin-top:2px}
+  .btn-sm{font-size:12px;padding:7px 13px;border-radius:10px;width:auto}
+
+  /* ===== 视图 ===== */
+  main{flex:1;padding:16px 16px 96px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .view{display:none;animation:fade .22s ease}
+  .view.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ===== 筛选 ===== */
+  .filter-label{font-size:11.5px;color:var(--sub);margin:0 0 7px 2px;font-weight:500}
+  .chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;margin-bottom:13px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:none;border:1px solid var(--line);background:#fff;color:#5B5148;font-size:12.5px;
+    padding:7px 13px;border-radius:18px;cursor:pointer;transition:.18s;white-space:nowrap;font-family:inherit;
+  }
+  .chip.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+
+  /* ===== 摇卡片 ===== */
+  .rollcard{
+    background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:26px 20px;text-align:center;
+    border:1px solid rgba(255,255,255,.7);position:relative;overflow:hidden;
+  }
+  .rollcard::after{
+    content:"";position:absolute;inset:auto -40% -70% -40%;height:160px;
+    background:radial-gradient(circle,rgba(255,107,44,.10),transparent 70%);pointer-events:none;
+  }
+  .dice{
+    width:62px;height:62px;border-radius:20px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#FFEFE4,#FFE0CC);font-size:29px;box-shadow:inset 0 0 0 1px rgba(255,107,44,.12);
+  }
+  .dice.spin{animation:spin .55s cubic-bezier(.3,1.4,.5,1)}
+  @keyframes spin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.12)}100%{transform:rotate(360deg) scale(1)}}
+  .rollcard h2{font-size:19px;font-weight:700;margin-bottom:6px}
+  .rollcard p.hint{font-size:12.5px;color:var(--sub);line-height:1.6;margin-bottom:18px;padding:0 6px}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;font-family:inherit;
+    font-size:14.5px;font-weight:600;border-radius:14px;padding:13px 20px;cursor:pointer;transition:.16s;
+  }
+  .btn:active{transform:scale(.975)}
+  .btn-primary{background:linear-gradient(135deg,#FF7A3D,#FF5A1F);color:#fff;box-shadow:0 8px 18px rgba(255,90,31,.28);width:100%}
+  .btn-ghost{background:#F7F1EC;color:#5B5148}
+  .btn-line{background:#fff;color:#5B5148;border:1px solid var(--line)}
+
+  /* ===== 结果卡 ===== */
+  .result{text-align:left;animation:pop .3s cubic-bezier(.2,.9,.3,1.2)}
+  @keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+  .r-top{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .pill{font-size:11px;font-weight:600;padding:4px 9px;border-radius:8px;background:var(--brand-soft);color:var(--brand-dark)}
+  .pill.gray{background:#F3EFEB;color:#7B7168}
+  .r-name{font-size:21px;font-weight:700;line-height:1.35;margin-bottom:9px;letter-spacing:-.2px}
+  .r-meta{display:flex;flex-wrap:wrap;gap:14px;color:var(--sub);font-size:12.5px;margin-bottom:11px}
+  .r-meta b{color:var(--ink);font-weight:600;font-size:13.5px}
+  .ktags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  .ktag{font-size:11px;color:#7A6E63;background:#F7F1EC;padding:4px 8px;border-radius:7px}
+  .quote{
+    background:#FCF7F2;border-left:3px solid #FFC6A5;border-radius:0 10px 10px 0;padding:11px 13px;
+    font-size:12.5px;color:#5B5148;line-height:1.65;margin-bottom:15px;
+  }
+  .quote em{color:var(--sub);font-style:normal}
+  .r-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .r-actions .btn{width:100%;font-size:13.5px;padding:12px 10px}
+  .r-actions .full{grid-column:1/-1}
+
+  /* ===== 榜单 ===== */
+  .seg{display:flex;background:#F3EDE7;border-radius:12px;padding:3px;margin-bottom:16px}
+  .seg button{
+    flex:1;border:none;background:transparent;font-family:inherit;font-size:13px;font-weight:600;color:#8C8178;
+    padding:9px 0;border-radius:9px;cursor:pointer;transition:.16s;
+  }
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(96,58,32,.08)}
+  .ranklist{display:flex;flex-direction:column;gap:9px}
+  .ritem{
+    display:flex;align-items:center;gap:12px;background:#fff;border-radius:15px;padding:13px 14px;
+    box-shadow:0 2px 10px rgba(96,58,32,.05);cursor:pointer;border:1px solid rgba(255,255,255,.7);
+  }
+  .ritem:active{background:#FDF9F6}
+  .rank{
+    width:24px;height:24px;border-radius:8px;background:#F5EFE9;color:#9A8D81;font-size:12px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .rank.top{background:linear-gradient(135deg,#FFB07A,#FF6B2C);color:#fff}
+  .ritem .info{flex:1;min-width:0}
+  .ritem .n{font-size:14px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+  .ritem .m{font-size:11.5px;color:var(--sub);display:block}
+  .ritem .side{text-align:right;flex:none}
+  .ritem .side .v{font-size:13px;font-weight:700;color:var(--brand-dark);display:block}
+  .ritem .side .s{font-size:10.5px;color:#A99C90;display:block;margin-top:2px}
+
+  .empty{
+    background:#fff;border-radius:18px;padding:34px 22px;text-align:center;box-shadow:0 2px 10px rgba(96,58,32,.05);
+  }
+  .empty .ic{font-size:30px;margin-bottom:10px;opacity:.85}
+  .empty h3{font-size:14.5px;font-weight:600;margin-bottom:6px}
+  .empty p{font-size:12px;color:var(--sub);line-height:1.7}
+
+  /* ===== 我的 ===== */
+  .card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 2px 10px rgba(96,58,32,.05);margin-bottom:13px}
+  .card h3{font-size:14px;font-weight:700;margin-bottom:4px}
+  .card .sub{font-size:11.5px;color:var(--sub);margin-bottom:12px;display:block;line-height:1.6}
+  .taste-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .taste-chips .chip{font-size:12px;padding:7px 12px}
+  .taste-chips .chip.on{background:#FFF0E7;border-color:#FFC29F;color:var(--brand-dark)}
+  .slider-row{display:flex;align-items:center;gap:12px;margin-top:6px}
+  .slider-row input[type=range]{flex:1;accent-color:var(--brand);height:4px}
+  .slider-row b{font-size:15px;font-weight:700;color:var(--brand-dark);min-width:56px;text-align:right}
+  .myrev{display:flex;flex-direction:column;gap:10px}
+  .revitem{background:#FCF8F4;border-radius:12px;padding:11px 12px}
+  .revitem .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
+  .revitem .h b{font-size:12.5px;font-weight:600}
+  .revitem .h em{font-style:normal;font-size:11px;color:var(--brand-dark);font-weight:600}
+  .revitem p{font-size:12px;color:#5B5148;line-height:1.6}
+
+  /* ===== 底部 tab ===== */
+  .tabbar{
+    position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:rgba(255,255,255,.95);
+    backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:30;
+  }
+  .tabbar button{
+    flex:1;border:none;background:none;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;
+    color:#A99C90;font-size:10.5px;cursor:pointer;padding:2px 0;
+  }
+  .tabbar button.on{color:var(--brand-dark)}
+  .tabbar svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ===== 详情 sheet ===== */
+  .mask{
+    position:fixed;inset:0;background:rgba(33,26,20,.42);z-index:40;opacity:0;pointer-events:none;transition:.22s;
+    display:flex;align-items:flex-end;justify-content:center;
+  }
+  .mask.on{opacity:1;pointer-events:auto}
+  .sheet{
+    width:100%;max-width:480px;max-height:88vh;background:var(--bg);border-radius:22px 22px 0 0;
+    transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.9,.3,1);display:flex;flex-direction:column;
+  }
+  .mask.on .sheet{transform:none}
+  .sheet-head{
+    padding:16px 18px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;
+    align-items:flex-start;gap:12px;background:var(--bg);border-radius:22px 22px 0 0;position:sticky;top:0;
+  }
+  .sheet-head h2{font-size:17px;font-weight:700;line-height:1.4}
+  .sheet-head p{font-size:11.5px;color:var(--sub);margin-top:4px}
+  .close{border:none;background:#F2ECE6;width:28px;height:28px;border-radius:50%;font-size:15px;color:#7B7168;cursor:pointer;flex:none}
+  .sheet-body{padding:16px 18px 26px;overflow-y:auto}
+
+  .rate-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px dashed var(--line)}
+  .rate-row:last-of-type{border-bottom:none}
+  .rate-row .lb{font-size:13px;font-weight:500}
+  .stars{display:flex;gap:3px}
+  .stars button{border:none;background:none;font-size:21px;line-height:1;color:#E6DCD3;cursor:pointer;padding:0 1px;transition:.12s}
+  .stars button.on{color:#FFB340}
+  .stars button:active{transform:scale(1.18)}
+
+  .switch-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0}
+  .switch-row .lb{font-size:13px;font-weight:500}
+  .switch{width:44px;height:25px;border-radius:20px;background:#E6DCD3;position:relative;border:none;cursor:pointer;transition:.2s;padding:0}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.14)}
+  .switch.on{background:var(--brand)}
+  .switch.on::after{left:22px}
+
+  textarea{
+    width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-family:inherit;font-size:13px;
+    color:var(--ink);background:#fff;resize:none;height:74px;line-height:1.6;
+  }
+  textarea:focus{outline:none;border-color:#FFC29F}
+  .form-note{font-size:11px;color:#A99C90;margin:7px 2px 15px;line-height:1.6}
+
+  .revlist{margin-top:18px}
+  .revlist h4{font-size:12.5px;color:var(--sub);font-weight:600;margin-bottom:9px}
+  /* ===== 摇一摇 ===== */
+  .shake-row{display:flex;align-items:center;gap:9px;margin-top:13px;padding:0 2px}
+  .shake-row .shake-hint{font-size:11px;color:#A99C90;line-height:1.5;flex:1}
+  .chip.act{background:#FFF0E7;border-color:#FFC29F;color:var(--brand-dark);font-weight:600}
+
+  /* ===== 图片点评 ===== */
+  .pickbtn{
+    width:100%;border:1px dashed #FFC29F;background:#FFF9F5;color:var(--brand-dark);border-radius:13px;
+    padding:13px 14px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;display:flex;
+    align-items:center;justify-content:center;gap:7px;
+  }
+  .pickbtn:active{background:#FFF0E7}
+  .pickbtn span{font-size:15px}
+  .thumbs{display:flex;flex-wrap:wrap;gap:9px;margin:11px 0 0}
+  .thumb-wrap{position:relative;width:74px;height:74px;border-radius:11px;overflow:visible}
+  .thumb-wrap img{width:74px;height:74px;object-fit:cover;border-radius:11px;display:block;background:#F2ECE6}
+  .thumb-del{
+    position:absolute;top:-6px;right:-6px;width:21px;height:21px;border-radius:50%;background:rgba(33,26,20,.82);
+    color:#fff;border:2px solid #fff;font-size:11px;line-height:1;cursor:pointer;padding:0;
+  }
+  .photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}
+  .photo-grid img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:9px;display:block;background:#F2ECE6;cursor:pointer}
+  .r-photo{width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:12px;display:block;background:#F2ECE6}
+  .lb{position:fixed;inset:0;background:rgba(12,8,6,.94);z-index:80;display:none;align-items:center;justify-content:center;padding:18px}
+  .lb.on{display:flex}
+  .lb img{max-width:100%;max-height:100%;border-radius:10px;display:block}
+  .lb-hint{position:absolute;bottom:26px;left:0;right:0;text-align:center;color:rgba(255,255,255,.6);font-size:11.5px}
+
+  .toast{
+    position:fixed;left:50%;bottom:100px;transform:translate(-50%,10px);background:rgba(33,26,20,.9);color:#fff;
+    font-size:12.5px;padding:10px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.24s;z-index:60;white-space:nowrap;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brandrow">
+      <div class="brand">
+        <span class="logo">V</span>
+        <h1>VAST 点评</h1>
+      </div>
+      <div class="area-wrap" id="areaWrap">
+        <button class="area-pill" id="areaBtn" type="button">
+          <i></i><span id="areaLabel">杭州 · 联慧科创</span><b class="arr">▾</b>
+        </button>
+        <div class="area-menu" id="areaMenu"></div>
+      </div>
+    </div>
+    <div class="stats">
+      <span>在库 <b id="statShops">143</b> 家</span>
+      <span>评价 <b id="statRevs">0</b> 条</span>
+      <span class="sync-dot" id="syncDot"><i></i><span id="syncText">本地模式</span></span>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ===== 视图：吃啥 ===== -->
+    <section class="view on" id="view-eat">
+      <p class="filter-label">场景</p>
+      <div class="chips" id="chipScene">
+        <button class="chip on" data-k="scene" data-v="all">不限</button>
+        <button class="chip" data-k="scene" data-v="堂食">堂食</button>
+        <button class="chip" data-k="scene" data-v="外卖">外卖</button>
+        <button class="chip" data-k="scene" data-v="轻食">轻食</button>
+      </div>
+      <p class="filter-label">人均</p>
+      <div class="chips" id="chipPrice">
+        <button class="chip on" data-k="price" data-v="9999">不限</button>
+        <button class="chip" data-k="price" data-v="30">30 元内</button>
+        <button class="chip" data-k="price" data-v="50">50 元内</button>
+        <button class="chip" data-k="price" data-v="80">80 元内</button>
+      </div>
+      <p class="filter-label">距离</p>
+      <div class="chips" id="chipDist">
+        <button class="chip on" data-k="dist" data-v="99999">不限</button>
+        <button class="chip" data-k="dist" data-v="300">300 米</button>
+        <button class="chip" data-k="dist" data-v="500">500 米</button>
+        <button class="chip" data-k="dist" data-v="800">800 米</button>
+      </div>
+
+      <div class="rollcard" id="rollCard">
+        <div class="dice" id="dice">🎲</div>
+        <h2 id="rollTitle">今天吃啥</h2>
+        <p class="hint" id="rollHint">按你的口味和预算，从库里摇一家。吃完回来评一句、拍张照，后面的人靠这个避开雷。</p>
+        <button class="btn btn-primary" id="rollBtn">摇一家</button>
+      </div>
+
+      <div class="shake-row">
+        <button class="chip" id="shakeBtn">📳 摇一摇 · 未开</button>
+        <span class="shake-hint" id="shakeHint">手机上开启后，直接晃一下手机就换一家</span>
+      </div>
+    </section>
+
+    <!-- ===== 视图：榜单 ===== -->
+    <section class="view" id="view-rank">
+      <div class="seg" id="segRank">
+        <button class="on" data-v="dist">距离榜</button>
+        <button data-v="score">评分榜</button>
+        <button data-v="cat">分类看</button>
+      </div>
+      <div id="rankBody"></div>
+    </section>
+
+    <!-- ===== 视图：我的 ===== -->
+    <section class="view" id="view-me">
+      <div class="card" id="acctCard"></div>
+      <div class="card">
+        <h3>我不吃什么</h3>
+        <span class="sub">选中之后，摇的时候直接排掉，不会推给你。</span>
+        <div class="taste-chips" id="avoidChips"></div>
+      </div>
+      <div class="card">
+        <h3>人均上限</h3>
+        <span class="sub">摇的时候按这个卡预算，超了的不出。</span>
+        <div class="slider-row">
+          <input type="range" id="budget" min="15" max="200" step="5" value="80">
+          <b id="budgetVal">¥80</b>
+        </div>
+      </div>
+      <div class="card">
+        <h3>我的评价</h3>
+        <span class="sub" id="myRevSub">还没评过。吃完顺手评一句，榜单才立得起来。</span>
+        <div class="myrev" id="myRevs"></div>
+      </div>
+      <div class="card" style="background:#FDF6F0">
+        <h3 style="font-size:12.5px;color:#7B7168">关于这个页面</h3>
+        <span class="sub" style="margin:8px 0 0;color:#9A8D81">
+          已覆盖杭州（联慧科创）、上海（静安中心）、深圳（清华研究院）、北京（清华同方）四大工区周边餐饮，点右上角即可切换工区。
+          当前为本地存储模式，接上飞书免登与多维表格后即可升级为全员实时共享评价。
+        </span>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button class="on" data-tab="eat">
+      <svg viewBox="0 0 24 24"><path d="M4 11h16a8 8 0 0 1-16 0Z"/><path d="M9 7c0-1 1-1.5 1-2.5M13 7c0-1 1-1.5 1-2.5"/></svg>
+      <span>吃啥</span>
+    </button>
+    <button data-tab="rank">
+      <svg viewBox="0 0 24 24"><path d="M6 20v-6M12 20V5M18 20v-9"/></svg>
+      <span>榜单</span>
+    </button>
+    <button data-tab="me">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.4 3.1-5.6 7-5.6s7 2.2 7 5.6"/></svg>
+      <span>我的</span>
+    </button>
+  </nav>
+
+  <!-- ===== 详情 / 评价 ===== -->
+  <div class="mask" id="mask">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div>
+          <h2 id="sheetName">店名</h2>
+          <p id="sheetMeta">距离 · 人均 · 品类</p>
+        </div>
+        <button class="close" id="sheetClose">✕</button>
+      </div>
+      <div class="sheet-body" id="sheetBody"></div>
+    </div>
+  </div>
+
+  <div class="lb" id="lb"><img id="lbImg" alt="评价大图"><p class="lb-hint">点任意位置关闭</p></div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ====== 四工区餐饮库（已剔除咖啡 / 奶茶 / 甜品 / 非堂食干扰项） ====== */
+
+const SHOPS_HZ = [
+ {"n":"味与诗纯汤牛肉面清真(联慧科创中心店)","d":1,"a":23,"c":["粉面"],"s":["堂食","外卖"],"t":["清真","适合一人食"]},
+ {"n":"每厨(建达店)","d":6,"a":21,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"大食堂","d":230,"a":20,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"和州人土家酱香饼","d":232,"a":12,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"小蜜蜂(物联网街店)","d":233,"a":null,"c":["其他"],"s":["堂食"],"t":[]},
+ {"n":"源味小厨","d":239,"a":58,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"千岛之味(滨江园区餐厅)","d":270,"a":50,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"风味食集餐厅","d":274,"a":28,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"缙云烧饼","d":291,"a":14,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"山城小面店","d":301,"a":13,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"谢宝林烤肉拌饭","d":312,"a":null,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"火湘湘·湘式煲仔饭(滨江银泰店)","d":321,"a":null,"c":["川湘"],"s":["堂食"],"t":["辣"]},
+ {"n":"安徽料理","d":361,"a":22,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"中国兰州拉面(中胜大厦店)","d":375,"a":24,"c":["粉面"],"s":["堂食","外卖"],"t":["清真","适合一人食"]},
+ {"n":"融柳·大铁牛螺蛳粉","d":377,"a":null,"c":["粉面"],"s":["堂食","外卖"],"t":["辣","适合一人食"]},
+ {"n":"堡格星-芝士牛肉汉堡","d":377,"a":null,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"肯德基(滨江智慧之门店)","d":467,"a":37,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"信德茂煎包(智慧之门中心店)","d":492,"a":12,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"爱口福东北特色水饺(明月江南店)","d":495,"a":21,"c":["东北菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"老婆婆面馆","d":501,"a":null,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"小两口安吉面馆","d":508,"a":18,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"嵊州美食(绿城·明月江南东区店)","d":511,"a":20,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"伞兵风味烤串","d":514,"a":null,"c":["烧烤"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"安徽板面(海威·新界店)","d":514,"a":16,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"诚高四楼小餐厅","d":519,"a":24,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"山东杂粮煎饼(海威·新界店)","d":524,"a":13,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"谷湘情·称重自选餐厅(海威·新界店)","d":528,"a":19,"c":["川湘"],"s":["堂食","外卖"],"t":["辣","适合一人食"]},
+ {"n":"兰溪手擀面(智慧之门店)","d":528,"a":24,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"民间粮仓","d":529,"a":null,"c":["川湘"],"s":["堂食"],"t":["辣"]},
+ {"n":"青海纯汤牛肉面","d":531,"a":21,"c":["粉面"],"s":["堂食","外卖"],"t":["清真","适合一人食"]},
+ {"n":"年年不忘下饭菜(海威·新界店)","d":533,"a":43,"c":["川湘"],"s":["堂食","外卖"],"t":["辣"]},
+ {"n":"郝大煲","d":533,"a":47,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"鮨酒神户和牛烧","d":533,"a":80,"c":["日料"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"科创味来食堂","d":534,"a":null,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"顺天旺东北菜馆(海威·新界店)","d":534,"a":82,"c":["东北菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"大曹先生时尚自选餐厅(海威·新界店)","d":534,"a":16,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"海威私房菜","d":535,"a":85,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"老俞打面","d":537,"a":30,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"嘉费隆经典小吃(龙湖旭辉·春江悦茗店)","d":537,"a":15,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"小湘村湘菜馆(海威·新界店)","d":539,"a":45,"c":["川湘"],"s":["堂食","外卖"],"t":["辣"]},
+ {"n":"笼上麦香","d":540,"a":18,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"王婆老式麻辣烫","d":541,"a":null,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["辣","适合一人食"]},
+ {"n":"三倍笑炸酱面","d":541,"a":28,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"伊清苑兰州牛肉面(海威·新界店)","d":542,"a":24,"c":["粉面"],"s":["堂食","外卖"],"t":["清真","适合一人食"]},
+ {"n":"飞行客抓饭","d":543,"a":40,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"磊哥猪脚饭","d":543,"a":21,"c":["粤菜"],"s":["堂食","外卖"],"t":["清淡","适合一人食"]},
+ {"n":"淮南牛肉汤(智慧之门店)","d":544,"a":13,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"一家亲宝岛食堂(滨江首店)","d":544,"a":34,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"喜肉燥宝岛食堂(滨江首店)","d":544,"a":39,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"桦南满街香东北大碗麻辣烫(海威新界店)","d":546,"a":18,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["辣","适合一人食"]},
+ {"n":"老洛阳饸饹面大盘鸡(春江悦茗)","d":546,"a":23,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"秦之味·陕面馆(滨江店)","d":548,"a":17,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"巴比馒头(智慧之门中心店)","d":549,"a":11,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"徽巧娘菜饭骨头汤(明月江南店)","d":549,"a":21,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"胖娃重庆小面","d":550,"a":29,"c":["粉面"],"s":["堂食","外卖"],"t":["辣","适合一人食"]},
+ {"n":"馋小闲麻辣猪脚火锅(海威新界店)","d":551,"a":null,"c":["火锅"],"s":["堂食"],"t":["辣","适合聚餐"]},
+ {"n":"鮨驹(海威新界店)","d":553,"a":611,"c":["日料"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"蒸满隆","d":553,"a":44,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["清淡"]},
+ {"n":"潮客丰猪脚饭(智慧之门店)","d":553,"a":19,"c":["粤菜"],"s":["堂食","外卖"],"t":["清淡","适合一人食"]},
+ {"n":"八两家炸鸡(滨江店)","d":553,"a":29,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"星汀·新加坡餐室(海威新界店)","d":554,"a":58,"c":["西餐东南亚"],"s":["堂食"],"t":[]},
+ {"n":"袁记云饺(杭州市滨江区明月江南店)","d":555,"a":23,"c":["粉面"],"s":["堂食","外卖"],"t":["清淡","适合一人食"]},
+ {"n":"周记隆兴烧鹅饭(海威新界店)","d":556,"a":32,"c":["粤菜"],"s":["堂食","外卖"],"t":["清淡","适合一人食"]},
+ {"n":"备备食堂(西兴店)","d":556,"a":30,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"伍食食伍小酒馆(海威·新界店)","d":557,"a":81,"c":["其他"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"开赣辣江西小炒","d":558,"a":43,"c":["川湘"],"s":["堂食","外卖"],"t":["辣"]},
+ {"n":"沈氏牛肉汤馆(杭州滨江海威新界店)","d":559,"a":40,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"建德豆腐包(海威·新界店)","d":559,"a":null,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"好粉友","d":560,"a":18,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"湘香浏阳蒸菜","d":561,"a":null,"c":["川湘"],"s":["堂食"],"t":["辣","清淡"]},
+ {"n":"老五烧烤","d":561,"a":44,"c":["烧烤"],"s":["堂食","外卖"],"t":["适合聚餐"]},
+ {"n":"黑面官干挑面(海威新界店)","d":564,"a":44,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"问疆新疆手抓饭(物联网街店)","d":564,"a":30,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["清真","适合一人食"]},
+ {"n":"人均20吃饱饱·老长沙格子饭","d":567,"a":null,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"绿康自选餐厅","d":568,"a":29,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"蘭溪記憶手擀面","d":569,"a":23,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"早阳肉包(智慧之门中心店)","d":570,"a":11,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"本塘鲜(明月江南店)","d":572,"a":37,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"江湖快车","d":573,"a":null,"c":["其他"],"s":["堂食"],"t":[]},
+ {"n":"华三爷拌面(杭州滨江智慧之门中心店)","d":574,"a":21,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"沙县小吃(杭州NO:0369店)","d":575,"a":20,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"童史密斯·泰国船面(杭州首店)","d":576,"a":43,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"刘文祥麻辣烫(春江悦茗店)","d":576,"a":27,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["辣","适合一人食"]},
+ {"n":"佬西兴面馆(智慧之门店)","d":576,"a":17,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"阿浩小吃","d":576,"a":22,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"月宴","d":577,"a":null,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"东北老式麻辣烫过桥米线(海威·新界店)","d":577,"a":22,"c":["粉面"],"s":["堂食","外卖"],"t":["辣","适合一人食"]},
+ {"n":"富贵重庆仔姜焖烧鸡(杭州首店)","d":578,"a":36,"c":["川湘"],"s":["堂食","外卖"],"t":["辣","适合一人食"]},
+ {"n":"大米先生(智慧之门中心店)","d":579,"a":29,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"旬味屋·丼饭·拉面·居酒屋(海威新世界店)","d":579,"a":49,"c":["日料"],"s":["堂食"],"t":[]},
+ {"n":"小满家台式饭堂","d":580,"a":52,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"重庆鸡公煲(海威新界店)","d":580,"a":42,"c":["川湘"],"s":["堂食","外卖"],"t":["辣","适合一人食","适合聚餐"]},
+ {"n":"张社长紫菜包饭(滨江店)","d":581,"a":35,"c":["韩餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"逍遥镇老张家胡辣汤","d":582,"a":null,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"正宗云南过桥米线","d":583,"a":19,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"三米粥铺(杭州星民店)","d":583,"a":20,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["清淡","适合一人食"]},
+ {"n":"青穗香纯汤牛肉面","d":585,"a":null,"c":["粉面"],"s":["堂食","外卖"],"t":["清真","适合一人食"]},
+ {"n":"一饭一面(西兴明月江南店)","d":588,"a":19,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"春阿婆·杭州软蛋饼(海威新界店)","d":590,"a":17,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"面屋目一","d":591,"a":50,"c":["日料"],"s":["堂食"],"t":[]},
+ {"n":"西安肉夹馍(海威新界店)","d":592,"a":16,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"老娘舅(杭州物联网街海威新界店)","d":592,"a":30,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"螺老蛳回味螺蛳粉(滨江店)","d":595,"a":15,"c":["粉面"],"s":["堂食","外卖"],"t":["辣","适合一人食"]},
+ {"n":"重庆小面","d":596,"a":20,"c":["粉面"],"s":["堂食","外卖"],"t":["辣","适合一人食"]},
+ {"n":"杨掌勺·沂蒙山炒鸡盖码饭","d":596,"a":15,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"鑫达面馆","d":596,"a":22,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"老乡鸡(杭州智慧之门中心店)","d":596,"a":27,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"诺费斯曼潮州传统卤鹅","d":596,"a":null,"c":["粤菜"],"s":["堂食"],"t":["清淡"]},
+ {"n":"品云轩(海威新界C座店)","d":597,"a":92,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"德悦小江南(海威新界店)","d":598,"a":148,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"余暨小厨","d":598,"a":68,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"小杭烤冷面·香辣拌(滨江银泰店)","d":599,"a":null,"c":["粉面"],"s":["堂食","外卖"],"t":["辣","适合一人食"]},
+ {"n":"安徽吴山贡鹅(新联路店)","d":600,"a":null,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"老馆子·建德菜","d":610,"a":74,"c":["川湘"],"s":["堂食"],"t":["辣","适合聚餐"]},
+ {"n":"孙记山东菜馆","d":612,"a":null,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"景盛家宴·地道衢州菜(海威新界店)","d":613,"a":67,"c":["川湘"],"s":["堂食"],"t":["辣","适合聚餐"]},
+ {"n":"唐记老牌螺蛳粉(滨江店)","d":614,"a":26,"c":["粉面"],"s":["堂食","外卖"],"t":["辣","适合一人食"]},
+ {"n":"牛肉汤板面","d":617,"a":22,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"沙县小吃集团(杭州第139号店)","d":618,"a":23,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"名羊春秋单县羊肉汤滨江明月江南店","d":619,"a":33,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"孙记把子肉(滨江店)","d":619,"a":24,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"米厨自选餐厅","d":621,"a":32,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"麟海仙","d":622,"a":91,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"老陕西面馆(绿城·明月江南店)","d":630,"a":22,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"邵先队员·烧烤","d":630,"a":null,"c":["烧烤"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"老上海馄饨水饺(龙湖旭辉·春江悦茗店)","d":631,"a":22,"c":["粉面"],"s":["堂食","外卖"],"t":["清淡","适合一人食"]},
+ {"n":"金牌猪脚饭(明月江南店)","d":634,"a":20,"c":["粤菜"],"s":["堂食","外卖"],"t":["清淡","适合一人食"]},
+ {"n":"膳当家黄焖鸡米饭(明月江南店)","d":636,"a":23,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"八味海鲜","d":637,"a":null,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"方记牛肉·牛腩饭(明月江南店)","d":642,"a":32,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"薛记河南烩面(龙湖旭辉·春江悦茗店)","d":643,"a":15,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"杭州湾食堂","d":647,"a":null,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"盒对对","d":650,"a":null,"c":["其他"],"s":["堂食"],"t":[]},
+ {"n":"盛韩洞嫩豆腐煲拌饭专家(绿城·明月江南西区店)","d":655,"a":23,"c":["韩餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"悦来香家常菜","d":658,"a":36,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"正宗·黄山菜饭(萧山店)","d":659,"a":17,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"老杭州烧麦","d":661,"a":null,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"蘭州纯汤牛肉面","d":662,"a":null,"c":["粉面"],"s":["堂食","外卖"],"t":["清真","适合一人食"]},
+ {"n":"Shineland·彡彡","d":685,"a":41,"c":["其他"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"重庆麻辣烫(春江悦茗店)","d":685,"a":22,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["辣","适合一人食"]},
+ {"n":"吃碗馄饨小泽私房料理(春江悦茗店)","d":691,"a":18,"c":["粉面"],"s":["堂食","外卖"],"t":["清淡","适合一人食"]},
+ {"n":"郑州滋补烩面","d":696,"a":21,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"乡下土菜馆(利丰路店)","d":696,"a":55,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]}
+];
+
+const SHOPS_SH = [
+ {"n":"西北牛肉面(山西北路店)","d":69,"a":27,"c":["粉面"],"s":["堂食","外卖"],"t":["清真","适合一人食"]},
+ {"n":"淮南牛肉汤(山西北路)","d":76,"a":18,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"嘎嘎香麻辣香锅","d":77,"a":65,"c":["中餐地方菜"],"s":["堂食"],"t":["辣"]},
+ {"n":"老上海馄饨铺(山西北路店)","d":80,"a":17,"c":["粉面"],"s":["堂食","外卖"],"t":["清淡","适合一人食"]},
+ {"n":"四季面馆(联富假日公寓店)","d":83,"a":25,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"阜阳小笼包(联富假日公寓店)","d":86,"a":12,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"舒鑫粥店·阜阳手工凉皮","d":101,"a":13,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["清淡","适合一人食"]},
+ {"n":"天天粥店(联富假日公寓店)","d":104,"a":16,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["清淡","适合一人食"]},
+ {"n":"九街","d":106,"a":null,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"上海幸福餐厅(上海市七浦路店)","d":111,"a":17,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"三点一面本帮炒菜(七浦服装市场店)","d":113,"a":18,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"裴太婆(联富假日公寓店)","d":116,"a":30,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"LOKAL(上海苏河湾万象天地店)","d":118,"a":116,"c":["西餐东南亚"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"Grande A'moo(苏河湾万象天地店)","d":126,"a":130,"c":["其他"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"菜饭骨头汤(联富假日公寓店)","d":127,"a":30,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"基弟(上海豪浦服饰城山西北路店)","d":150,"a":null,"c":["其他"],"s":["堂食"],"t":[]},
+ {"n":"正宗山东杂粮煎饼","d":150,"a":null,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"蜜悠(北路店)","d":153,"a":18,"c":["其他"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"老式重庆麻辣烫(七浦路店)","d":155,"a":34,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["辣","适合一人食"]},
+ {"n":"隆江猪脚饭(圣和圣时尚汇店)","d":160,"a":29,"c":["粤菜"],"s":["堂食","外卖"],"t":["清淡","适合一人食"]},
+ {"n":"ULANBUH乌兰布和牧场(上海苏河湾万象天地东里店)","d":164,"a":205,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"谢记武汉热干面(七浦路店)","d":166,"a":16,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"新疆大叔烤肉(上海苏河湾万象天地东里店)","d":167,"a":88,"c":["烧烤"],"s":["堂食"],"t":["清真","适合聚餐"]},
+ {"n":"周四晚·不止碰到茶(上海苏河湾万象天地店)","d":172,"a":24,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"闽和南·欢席(上海苏河湾万象天地店)","d":173,"a":297,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"添好运·港式点心(上海苏河湾万象天地店)","d":174,"a":84,"c":["粤菜"],"s":["堂食"],"t":["清淡","适合聚餐"]},
+ {"n":"川湘小灶(大厨现炒直营店)","d":179,"a":29,"c":["川湘"],"s":["堂食","外卖"],"t":["辣","适合一人食"]},
+ {"n":"晓庐(上海苏河湾万象天地店)","d":179,"a":322,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"阿祥嫂隆江猪脚饭(塘沽路店)","d":184,"a":37,"c":["粤菜"],"s":["堂食","外卖"],"t":["清淡","适合一人食"]},
+ {"n":"聚咏牛牛肉汤","d":184,"a":null,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"衢州烧饼龙泉小馄饨温州瘦肉丸","d":184,"a":9,"c":["川湘"],"s":["堂食","外卖"],"t":["辣","清淡","适合一人食"]},
+ {"n":"鹅佬柒铺·香港烧腊饭(塘沽路店)","d":184,"a":50,"c":["粤菜"],"s":["堂食"],"t":["清淡"]},
+ {"n":"努尔麦麦提正宗羊肉串","d":186,"a":34,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"乐惠餐厅(塘沽路店)","d":186,"a":59,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"温州小吃(新金浦时尚服装市场店)","d":188,"a":14,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"捡角台湾食堂(万象天地店)","d":189,"a":38,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"奋斗炸串(新金浦时尚服装市场店)","d":198,"a":24,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"IL RISTORANTE NIKO ROMITO(上海宝格丽酒店店)","d":199,"a":1368,"c":["西餐东南亚"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"小吊梨汤·北京菜·烤鸭(万象天地店)","d":200,"a":90,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"胡记锅贴(新金浦时尚服装市场店)","d":203,"a":19,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"正宗重庆酸辣粉(七浦路店)","d":204,"a":18,"c":["粉面"],"s":["堂食","外卖"],"t":["辣","适合一人食"]},
+ {"n":"兰姐包子铺(圣和圣时尚汇西区店)","d":204,"a":null,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"财神·满福本帮江浙菜","d":205,"a":102,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"后山·新粤味(苏河湾万象天地店)","d":207,"a":149,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"芃鲜","d":207,"a":null,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"杨记齐齐哈尔烤肉(塘沽路店)","d":208,"a":90,"c":["烧烤"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"襄阳牛肉面","d":208,"a":30,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"川香宝重庆麻辣烫(新金浦时尚服装市场店)","d":209,"a":31,"c":["火锅"],"s":["堂食","外卖"],"t":["辣","适合聚餐"]},
+ {"n":"九九私房菜(上海联富服饰市场店)","d":209,"a":89,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"小螺莉螺蛳粉(圣和圣广场店)","d":209,"a":40,"c":["粉面"],"s":["堂食","外卖"],"t":["辣","适合一人食"]},
+ {"n":"盱眙龙虾苏北菜馆","d":210,"a":93,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"la chapelle(上海宝格丽酒店店)","d":211,"a":null,"c":["西餐东南亚"],"s":["堂食"],"t":[]},
+ {"n":"红烧牛肉面(圣和圣广场三期店)","d":212,"a":23,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"江西小炒","d":212,"a":73,"c":["川湘"],"s":["堂食"],"t":["辣","适合聚餐"]},
+ {"n":"杜大大卷馍(新金浦时尚服装市场店)","d":213,"a":19,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"上海市静安区西汐餐饮店","d":215,"a":null,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"留夫鸭(天潼路地铁站二店)","d":216,"a":42,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"顺德小馆(塘沽路店)","d":218,"a":76,"c":["粤菜"],"s":["堂食"],"t":["清淡","适合聚餐"]},
+ {"n":"五里关火锅(苏河湾万象天地店)","d":218,"a":111,"c":["火锅"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"Horita堀田","d":220,"a":2089,"c":["日料"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"阿四功夫卷饼(七浦路店)","d":220,"a":17,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"Raise","d":223,"a":null,"c":["其他"],"s":["堂食"],"t":[]},
+ {"n":"洪溪社·下沉式福建小馆(万象天地店)","d":223,"a":89,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"蜀厨小灶·盐帮江湖菜(圣和静安公馆店)","d":226,"a":62,"c":["川湘"],"s":["堂食"],"t":[]},
+ {"n":"兰州牛肉面(圣和圣时尚汇店)","d":227,"a":24,"c":["粉面"],"s":["堂食","外卖"],"t":["清真","适合一人食"]},
+ {"n":"LA TERRAZZA(华侨城苏河湾店)","d":228,"a":498,"c":["西餐东南亚"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"左稻·福建小馆(万象天地店)","d":229,"a":73,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"飘香活鱼馆","d":230,"a":77,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"农之味美食汇","d":231,"a":12,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"川香活鱼馆(圣和圣广场三期店)","d":231,"a":38,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["辣","适合一人食"]},
+ {"n":"盛旺饭店(圣和圣广场三期店)","d":231,"a":80,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"苏河·潮庭(苏河湾店)","d":232,"a":486,"c":["粤菜"],"s":["堂食"],"t":["清淡","适合聚餐"]},
+ {"n":"俞兆林(白马大厦店)","d":232,"a":null,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"哈尔滨齿留香千层饼(静安店)","d":236,"a":10,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"温州熟食(圣和圣时尚汇西区店)","d":238,"a":31,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"敏华冰厅(万象天地店)","d":241,"a":67,"c":["粤菜"],"s":["堂食"],"t":["清淡"]},
+ {"n":"福建千里香馄饨(四川北路店)","d":242,"a":null,"c":["粉面"],"s":["堂食","外卖"],"t":["辣","清淡","适合一人食"]},
+ {"n":"一绪寿喜烧(上海苏河湾万象天地店)","d":244,"a":161,"c":["日料"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"周黑鸭(上海天潼路店)","d":254,"a":36,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"釜大班·韩国炸酱面专门店(北外滩店)","d":256,"a":30,"c":["韩餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"沪小优菜煎饼(兴旺国际美食城店)","d":256,"a":null,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"美食汇美食广场(上海兴旺国际服饰城店)","d":258,"a":null,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"西安美食(七浦路店)","d":261,"a":19,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"重庆酸辣粉(塘沽路分店)","d":261,"a":15,"c":["粉面"],"s":["堂食","外卖"],"t":["辣","适合一人食"]},
+ {"n":"香韵胖姐(上海兴旺国际服饰城店)","d":265,"a":null,"c":["其他"],"s":["堂食"],"t":[]},
+ {"n":"眉州东坡(上海苏河湾万象天地店)","d":265,"a":92,"c":["川湘"],"s":["堂食"],"t":["辣","适合聚餐"]},
+ {"n":"陈可欣·东北老式麻辣烫麻辣拌(七浦路店)","d":269,"a":15,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["辣","适合一人食"]},
+ {"n":"大山小吃手擀面(七浦路店)","d":274,"a":12,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"朱一龙烧饼","d":274,"a":12,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"5F美食城","d":276,"a":26,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"上海宝格丽酒店宴会厅","d":276,"a":null,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"天潼餐厅","d":276,"a":68,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"肯德基(天潼店)","d":279,"a":35,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"宝丽轩中餐厅","d":280,"a":839,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"大馥·串烧酒馆(苏河湾万象天地店)","d":281,"a":131,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"Tuna maki寿司(苏河湾万象天地店)","d":281,"a":127,"c":["日料"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"万福客来多自选称菜","d":282,"a":null,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"赣乡小馆·现炒江西菜(苏河湾万象天地店)","d":283,"a":66,"c":["川湘"],"s":["堂食"],"t":["辣"]},
+ {"n":"胡恰·景德江西菜(苏河湾万象天地店)","d":284,"a":102,"c":["川湘"],"s":["堂食"],"t":["辣","适合聚餐"]},
+ {"n":"站前巷新鲜排骨饭","d":284,"a":null,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"包一切中国馅饼(天潼路店)","d":284,"a":12,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"山石榴贵州菜(上海苏河湾万象天地店)","d":286,"a":108,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"浏阳蒸菜(天潼店)","d":286,"a":22,"c":["川湘"],"s":["堂食","外卖"],"t":["清淡","适合一人食"]},
+ {"n":"杨国福麻辣烫(天潼路店)","d":287,"a":35,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["辣","适合一人食"]},
+ {"n":"绝味烤面筋(上海兴旺国际服饰城店)","d":287,"a":13,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"大阪铁板烧(上海兴旺国际服饰城店)","d":287,"a":38,"c":["烧烤"],"s":["堂食","外卖"],"t":["适合聚餐"]},
+ {"n":"里外餐饮店(外滩店)","d":290,"a":35,"c":["其他"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"洞庭3000里·湘菜与酒Bistro(上海苏河湾万象天地店)","d":290,"a":104,"c":["川湘"],"s":["堂食"],"t":["辣","适合聚餐"]},
+ {"n":"宁小夏·宁夏麻辣烫","d":290,"a":null,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["辣","适合一人食"]},
+ {"n":"正宗淮南牛肉汤酥香烧饼","d":290,"a":26,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"达美乐比萨(天潼路店)","d":290,"a":75,"c":["西餐东南亚"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"MrsLin'sRoasts美斯林小馆(翔阳商厦店)","d":291,"a":86,"c":["西餐东南亚"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"上海兴旺国际服饰城美食广场","d":291,"a":25,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食","适合聚餐"]},
+ {"n":"芋贵人(上海兴旺国际服饰城店)","d":291,"a":19,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"刘家酸菜鱼(兴旺服饰店)","d":291,"a":31,"c":["川湘"],"s":["堂食","外卖"],"t":["辣","适合一人食","适合聚餐"]},
+ {"n":"一棠龙虾(苏河湾万象天地店)","d":292,"a":144,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"麦当劳(天潼路地铁站3号口街铺餐厅)","d":293,"a":28,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"愚泰祥生煎(虹口店)","d":294,"a":26,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"FitBee健康碗(翔阳商厦店)","d":295,"a":52,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"Freshbowl健康碗","d":297,"a":40,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"卤肉菜饭炸猪排","d":298,"a":10,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"丽华快餐(翔阳商厦店)","d":298,"a":17,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"Brothers Kebab兄弟烤肉店(天潼路店)","d":299,"a":46,"c":["烧烤"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"柳州螺蛳粉","d":299,"a":null,"c":["粉面"],"s":["堂食","外卖"],"t":["辣","适合一人食"]},
+ {"n":"厚贞日式烤肉(苏河湾万象天地店)","d":300,"a":134,"c":["烧烤"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"席上福建料理Hokkien Cuisine","d":301,"a":359,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"子非鱼(上海兴旺国际服饰城店)","d":302,"a":94,"c":["川湘"],"s":["堂食"],"t":["辣","适合聚餐"]},
+ {"n":"魔都朴大叔韩国自助烤肉(翔阳商厦店)","d":304,"a":105,"c":["烧烤"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"蚝门盛宴(翔阳商厦店)","d":305,"a":84,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"晶盛铜锅涮肉·羊肉炉(翔阳商厦店)","d":306,"a":120,"c":["火锅"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"筱魔嘉日式厚切与寿喜烧(苏河湾店)","d":307,"a":77,"c":["日料"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"卤香阁·郑家状元楼","d":308,"a":null,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"KPRO(天潼餐厅)","d":309,"a":null,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"早点·来","d":309,"a":14,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"萬味治Wandwich·新中式三明治","d":311,"a":57,"c":["轻食"],"s":["轻食","堂食","外卖"],"t":["清淡","适合一人食"]},
+ {"n":"MOBAN魔板铁板烧(万象天地店)","d":311,"a":93,"c":["烧烤"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"龙吟山房(苏河湾万象天地店)","d":312,"a":374,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"上海虹口区喵鲜餐饮店","d":315,"a":16,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"百穆汇兰州牛肉面(天潼路店)","d":328,"a":16,"c":["粉面"],"s":["堂食","外卖"],"t":["清真","适合一人食"]},
+ {"n":"PHO HONG(上海苏河湾万象天地西里店)","d":328,"a":48,"c":["西餐东南亚"],"s":["堂食"],"t":[]},
+ {"n":"希灵三文鱼(C05虹口店)","d":329,"a":117,"c":["日料"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"大祖粮现烤牛肉干(外滩店)","d":330,"a":53,"c":["其他"],"s":["堂食"],"t":[]},
+ {"n":"皖宴苏河湾万象天地店","d":331,"a":332,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"清幽居(南京路步行街店)","d":332,"a":null,"c":["其他"],"s":["堂食"],"t":[]},
+ {"n":"李村脂渣(苏河湾万象天地店)","d":333,"a":40,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]}
+];
+
+const SHOPS_SZ = [
+ {"n":"紫荆匯·清宴","d":23,"a":59,"c":["粤菜"],"s":["堂食"],"t":["清淡"]},
+ {"n":"云上潇湘(深圳清华大学研究院店)","d":25,"a":null,"c":["川湘"],"s":["堂食"],"t":["辣"]},
+ {"n":"丰和智慧食堂","d":46,"a":null,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"啊苏人家餐饮店","d":95,"a":null,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"赵发达湖南砍肉粉(北理工创新店)","d":101,"a":23,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"研饕荟(华科大深圳产学研基地店)","d":125,"a":136,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"钟顶顶湖南炒土鸡","d":127,"a":51,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"老开封·风味名小吃(北理工创新大厦店)","d":129,"a":43,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"黄太爷自选焖锅(中山大学店)","d":132,"a":26,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"老开封羊肉烩面·胡辣汤(北理工创新大厦店)","d":137,"a":42,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"佰福(中山大学深圳产学研大楼店)","d":148,"a":17,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"沙县小吃(中山大学深圳产学研基地店)","d":162,"a":21,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"非遗技艺面食","d":162,"a":null,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"朴大叔拌饭(深圳北航大厦店)","d":163,"a":22,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"航空航天大厦餐厅","d":165,"a":null,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"老碗会西安面馆(中山大学店)","d":168,"a":35,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"肯德基(北航店)","d":169,"a":30,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"大米先生(中科纳能大厦店)","d":187,"a":18,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"汉堡王(深圳中科纳能大厦)","d":197,"a":27,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"吉祥馄饨(深圳中科纳能店)","d":199,"a":20,"c":["粉面"],"s":["堂食","外卖"],"t":["清淡","适合一人食"]},
+ {"n":"罗记私厨(南大产学研大厦店)","d":201,"a":199,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"玺面馆","d":203,"a":null,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"良品道","d":206,"a":23,"c":["其他"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"若玺·隐市餐厅(中科纳能大厦店)","d":214,"a":66,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"郑记隆江猪脚饭(科苑地铁站店)","d":219,"a":15,"c":["粤菜"],"s":["堂食","外卖"],"t":["清淡","适合一人食"]},
+ {"n":"江西本味馆","d":223,"a":53,"c":["川湘"],"s":["堂食"],"t":["辣"]},
+ {"n":"有茗茶室","d":228,"a":null,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"华科研饕荟·海鲜火锅·私房菜","d":230,"a":138,"c":["火锅"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"塔斯汀中国汉堡(南山科苑店)","d":231,"a":20,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"小女当家(深圳虚拟大学园平台大楼店)","d":235,"a":25,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"大师卤肉饭(深圳中科纳能店)","d":242,"a":null,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"谭文宴.谭家菜","d":248,"a":79,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"小霞包点(南大产学研大厦店)","d":253,"a":10,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"众友汇粤菜(中科纳能大厦店)","d":260,"a":125,"c":["粤菜"],"s":["堂食"],"t":["清淡","适合聚餐"]},
+ {"n":"吉祥潮汕牛肉粿条","d":269,"a":null,"c":["火锅"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"豫鑫饸饹面·羊肉面","d":273,"a":null,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"强盛正宗隆江猪脚饭(中科纳能大厦店)","d":274,"a":null,"c":["粤菜"],"s":["堂食"],"t":["清淡"]},
+ {"n":"雪飘香铁锅炖民谣酒馆(万象天地店)","d":278,"a":null,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"开小灶·精致江西菜","d":281,"a":55,"c":["川湘"],"s":["堂食"],"t":["辣"]},
+ {"n":"元味小厨(中科店)","d":282,"a":29,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"疆米羊","d":284,"a":null,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"潘记·饸饹面·水饺(南山店)","d":285,"a":null,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"麦当劳(深圳深大沧海餐厅)","d":291,"a":26,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"姆斯汉堡(深大店)","d":291,"a":29,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"花宝街石锅鸡公煲(深圳大学沧海校区南校餐厅店)","d":294,"a":null,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"宋美丽鸡汤饭","d":294,"a":24,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"小俄餐猪排饭","d":294,"a":null,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"潮腊腊自选茶餐厅","d":294,"a":null,"c":["粤菜"],"s":["堂食"],"t":["清淡"]},
+ {"n":"深圳大学粤海校区南校区餐厅","d":295,"a":24,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"潮卤烧腊(深圳大学食堂店)","d":298,"a":null,"c":["粤菜"],"s":["堂食"],"t":["清淡"]},
+ {"n":"大内卤肉饭(深大食堂店)","d":298,"a":null,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"袁记味享","d":298,"a":null,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"湘味小碗菜(深大食堂店)","d":298,"a":null,"c":["川湘"],"s":["堂食"],"t":["辣"]},
+ {"n":"港卤1号","d":298,"a":null,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"永和幸福小炒(深大食堂店)","d":298,"a":null,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"深圳大学沧海校区学生餐厅","d":300,"a":null,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"佳丰园现炒商务简餐(中科纳能大厦店)","d":309,"a":null,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"杨国福麻辣烫(中科纳能大厦津味园店)","d":310,"a":29,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["辣","适合一人食"]},
+ {"n":"津味园(中科纳能大厦店)","d":310,"a":25,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"炭火烧鸟(微软科通大厦店)","d":310,"a":139,"c":["烧烤"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"熹记·深井烧鹅","d":312,"a":null,"c":["粤菜"],"s":["堂食"],"t":["清淡"]},
+ {"n":"三津汤包(科苑南路店)","d":313,"a":12,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"鸟鹏烧鸟居酒屋(科苑店)","d":318,"a":139,"c":["日料"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"百味馆深大店","d":326,"a":117,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"转肉火烧","d":336,"a":null,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"赛百味(深圳微软科通大厦店)","d":348,"a":25,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"善粮汇蔬食","d":365,"a":37,"c":["轻食"],"s":["轻食","堂食","外卖"],"t":["清淡","适合一人食"]},
+ {"n":"一品佳(科苑店)","d":369,"a":13,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"麦哈拌面拌饭","d":373,"a":null,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"西北楼骨汤牛肉面(北科店)","d":380,"a":29,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"Pho·越馔·越南河粉(科技园店)","d":382,"a":65,"c":["西餐东南亚"],"s":["堂食"],"t":[]},
+ {"n":"旺角茶餐厅(北科大厦店)","d":384,"a":42,"c":["粤菜"],"s":["堂食","外卖"],"t":["清淡","适合一人食"]},
+ {"n":"老潮汕(深圳湾创新科技中心店)","d":386,"a":127,"c":["粤菜"],"s":["堂食"],"t":["清淡","适合聚餐"]},
+ {"n":"七里猪十三·烤乳猪·脆皮烧猪(南山店)","d":387,"a":68,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"润园四季椰子鸡(创新科技店)","d":390,"a":115,"c":["火锅"],"s":["堂食"],"t":["清淡","适合聚餐"]},
+ {"n":"辣可可·现炒黄牛肉(创科中心店)","d":391,"a":80,"c":["川湘"],"s":["堂食"],"t":["辣","适合聚餐"]},
+ {"n":"湘颂·湘味家宴(深圳湾店)","d":397,"a":99,"c":["川湘"],"s":["堂食"],"t":["辣","适合聚餐"]},
+ {"n":"喜家德虾仁水饺(深圳创新科技中心店)","d":398,"a":28,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"金百味(创新店)","d":406,"a":20,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"La Roja美式墨西哥餐吧","d":407,"a":63,"c":["西餐东南亚"],"s":["堂食"],"t":[]},
+ {"n":"PiKU烧烤小龙虾","d":410,"a":88,"c":["烧烤"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"黄金麦纯汤牛肉面","d":411,"a":26,"c":["粉面"],"s":["堂食","外卖"],"t":["清真","适合一人食"]},
+ {"n":"湘嘭嘭·鲜炒小馆(创新科技店)","d":411,"a":53,"c":["中餐地方菜"],"s":["堂食"],"t":["辣"]},
+ {"n":"优芙得餐厅(百度国际大厦东塔楼店)","d":413,"a":null,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"蒸浏记小刘慢走(科苑店)","d":416,"a":31,"c":["川湘"],"s":["堂食","外卖"],"t":["清淡","适合一人食"]},
+ {"n":"达美乐比萨(科苑南店)","d":417,"a":75,"c":["西餐东南亚"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"吾合福·手工面食馆(科苑店)","d":420,"a":30,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"南山工会百度大厦大食堂","d":420,"a":13,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"港粤汇","d":423,"a":235,"c":["粤菜"],"s":["堂食"],"t":["清淡","适合聚餐"]},
+ {"n":"深圳市南山区杏花巷山西刀削面","d":429,"a":31,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"九州丰和智慧食堂(百度国际大厦西塔楼店)","d":432,"a":24,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"就犟牛肉火锅(创新科技中心店)","d":439,"a":98,"c":["火锅"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"八合里潮汕鲜牛肉火锅(深圳创新店)","d":440,"a":98,"c":["火锅"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"探炉烤鱼","d":448,"a":74,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"PiKU正宗老北京铜锅涮羊肉","d":450,"a":95,"c":["火锅"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"深圳湾希尔顿逸林酒店·Origin·源餐厅-东南亚菜","d":456,"a":109,"c":["西餐东南亚"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"川妹妹泡菜粉(软件园店)","d":469,"a":18,"c":["粉面"],"s":["堂食","外卖"],"t":["辣","适合一人食"]},
+ {"n":"八角匠烧·烧烤居酒屋(南山店)","d":475,"a":173,"c":["烧烤"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"泊拉图奇迹(留创总部店)","d":476,"a":null,"c":["其他"],"s":["堂食"],"t":[]},
+ {"n":"山陶海煨罐罐米线","d":486,"a":25,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"春天里潮鲜","d":487,"a":56,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"烧椒拌饭","d":490,"a":null,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"全刀手冰厅(软件基地店)","d":493,"a":26,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"潮发潮汕牛肉店(软件基地店)","d":499,"a":99,"c":["火锅"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"西北手工面","d":502,"a":23,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"大成海鲜烧烤(科技园旗舰店)","d":503,"a":177,"c":["烧烤"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"食悦美食城","d":506,"a":null,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"关中源·陕西面馆(软件基地店)","d":511,"a":27,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"吾家喜粤酒家(阳光粤海店)","d":515,"a":125,"c":["中餐地方菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"巧碗居·湖南乡下菜(软件基地店)","d":516,"a":41,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"聚颜味海南鸡饭 港式烧腊(留创店)","d":520,"a":22,"c":["粤菜"],"s":["堂食","外卖"],"t":["清淡","适合一人食"]},
+ {"n":"留创美食城(留学生创业大厦店)","d":520,"a":24,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"大都市餐饮(留学生创业大厦店)","d":520,"a":47,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"悦景匯酒家·新派粤菜·商务宴请·年会囍宴(科技园店)","d":523,"a":268,"c":["粤菜"],"s":["堂食"],"t":["清淡","适合聚餐"]},
+ {"n":"深巴食堂(留学生创业大厦店)","d":526,"a":21,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"遇见小面(软件基地店)","d":528,"a":20,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"Guac Season遇食季(阳光粤海店)","d":529,"a":36,"c":["轻食"],"s":["轻食","堂食","外卖"],"t":["清淡","适合一人食"]},
+ {"n":"鹏素蔬食餐厅","d":534,"a":89,"c":["轻食"],"s":["轻食","堂食","外卖"],"t":["清淡","适合一人食","适合聚餐"]},
+ {"n":"楚风塘.非遗武昌鱼","d":540,"a":68,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"三两粉·湖南手工米粉(深圳软基店)","d":542,"a":25,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"创意餐厅(科技园店)","d":542,"a":22,"c":["西餐东南亚"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"金百味中式(留创店)","d":546,"a":17,"c":["中餐地方菜"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"东四胡同四宝牛杂面(软件产业基地店)","d":548,"a":24,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"顺德佬(软件基地店)","d":549,"a":82,"c":["粤菜"],"s":["堂食"],"t":["清淡","适合聚餐"]},
+ {"n":"潮牛真真潮汕牛肉粿条汤","d":557,"a":26,"c":["火锅"],"s":["堂食","外卖"],"t":["适合聚餐"]},
+ {"n":"金新想滋味餐厅(金地威新软件科技园南区店)","d":559,"a":null,"c":["中餐地方菜"],"s":["堂食"],"t":[]},
+ {"n":"西北楼兰州牛肉面(迅雷大厦店)","d":562,"a":26,"c":["粉面"],"s":["堂食","外卖"],"t":["清真","适合一人食"]}
+];
+
+const SHOPS_BJ = [
+ {"n":"逗思都吃韩国料理(五道口店)","d":52,"a":75,"c":["韩餐"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"江南赋(同方店)","d":64,"a":261,"c":["中餐"],"s":["堂食"],"t":["适合聚餐","有包间"]},
+ {"n":"淮扬雅宴·淮扬菜·烤鸭(清华同方店)","d":94,"a":null,"c":["中餐"],"s":["堂食"],"t":["适合聚餐","有包间"]},
+ {"n":"明忆·川菜馆","d":101,"a":null,"c":["川湘"],"s":["堂食"],"t":["辣"]},
+ {"n":"小小食光","d":102,"a":null,"c":["小吃快餐"],"s":["堂食"],"t":["适合一人食"]},
+ {"n":"猫猫爱吃烤冷面(五道口店)","d":105,"a":null,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"彭姐麻辣烫(海淀店)","d":114,"a":40,"c":["小吃快餐"],"s":["堂食"],"t":["适合一人食","常排队"]},
+ {"n":"鱼籽村秘制拌饭(五道口店)","d":117,"a":null,"c":["韩餐"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"柳州肥姨妈大骨螺蛳粉(五道口店)","d":117,"a":null,"c":["粉面"],"s":["堂食","外卖"],"t":[]},
+ {"n":"陕西手擀面","d":117,"a":null,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"五道双马餐厅(五道口店)","d":118,"a":null,"c":["中餐"],"s":["堂食"],"t":[]},
+ {"n":"濠七·海南粉·糟粕醋牛肉粉(五道口店)","d":141,"a":null,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"洪火火·现炒小碗菜(北京店)","d":145,"a":null,"c":["中餐"],"s":["堂食","外卖"],"t":[]},
+ {"n":"焰遇江湖菜(王庄路店)","d":160,"a":null,"c":["川湘"],"s":["堂食"],"t":["辣"]},
+ {"n":"金掌勺东北菜(五道口店)","d":375,"a":null,"c":["东北菜"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"西郊宾馆-中餐厅","d":382,"a":null,"c":["中餐"],"s":["堂食"],"t":["有包间","适合聚餐"]},
+ {"n":"渝湘小馆","d":388,"a":null,"c":["川湘"],"s":["堂食"],"t":["辣"]},
+ {"n":"福福·南门铜锅涮肉(西王庄社区店)","d":389,"a":null,"c":["火锅"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"李鱻de湘菜·围炉土菜·深夜酒馆(五道口店)","d":397,"a":null,"c":["川湘"],"s":["堂食"],"t":["辣","适合聚餐"]},
+ {"n":"胜负餐厅","d":101,"a":null,"c":["中餐"],"s":["堂食"],"t":[]},
+ {"n":"江依林韩式音乐餐厅(五道口店)","d":109,"a":null,"c":["韩餐"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"胡子日式居酒屋(五道口店)","d":81,"a":null,"c":["日料"],"s":["堂食"],"t":[]},
+ {"n":"火炉火(五道口店)","d":144,"a":null,"c":["韩餐"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"寿司道场(五道口店)","d":99,"a":null,"c":["日料"],"s":["堂食","外卖"],"t":[]},
+ {"n":"姐弟俩刀削面土豆粉","d":116,"a":null,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"两个庆火锅公司(五道口店)","d":119,"a":null,"c":["火锅"],"s":["堂食"],"t":["辣","适合聚餐"]},
+ {"n":"渔仁杰烤鱼","d":109,"a":null,"c":["中餐"],"s":["堂食"],"t":["辣","适合聚餐"]},
+ {"n":"川味坊小炒(御都美食城)","d":52,"a":null,"c":["川湘"],"s":["堂食","外卖"],"t":["辣"]},
+ {"n":"清华同方科技广场美食广场","d":92,"a":null,"c":["小吃快餐"],"s":["堂食"],"t":["适合一人食"]},
+ {"n":"山西刀削面(五道口店)","d":141,"a":null,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"地摊儿烤肉(五道口店)","d":116,"a":null,"c":["烧烤"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"枣糕王","d":786,"a":10,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["常排队","适合一人食"]},
+ {"n":"川香汇","d":null,"a":45,"c":["川湘"],"s":["堂食"],"t":["辣","适合聚餐"]},
+ {"n":"水平有限螺蛳粉","d":null,"a":34,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"]},
+ {"n":"小炉匠炭火烤肉(五道口店)","d":null,"a":86,"c":["烧烤"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"大漠小栈创意新疆菜(五道口店)","d":null,"a":null,"c":["其他"],"s":["堂食"],"t":["适合聚餐"]},
+ {"n":"皇家咖喱印度餐厅","d":null,"a":null,"c":["其他"],"s":["堂食"],"t":[]},
+ {"n":"坛笑香(王庄路店)","d":60,"a":80,"c":["韩餐"],"s":["堂食"],"t":["适合聚餐"],"e":1},
+ {"n":"甲乙饼(五道口购物中心店)","d":786,"a":25,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"],"e":1},
+ {"n":"赵崽儿川式面品(五道口店)","d":786,"a":30,"c":["粉面"],"s":["堂食","外卖"],"t":["辣","适合一人食"],"e":1},
+ {"n":"子固路拌粉(五道口店)","d":786,"a":28,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"],"e":1},
+ {"n":"柒十二匠(五道口购物中心店)","d":786,"a":60,"c":["中餐"],"s":["堂食"],"t":[],"e":1},
+ {"n":"池田寿司(五道口店)","d":786,"a":40,"c":["日料"],"s":["堂食","外卖"],"t":["适合一人食"],"e":1},
+ {"n":"夸父炸串(五道口店)","d":786,"a":30,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"],"e":1},
+ {"n":"一品焖锅(五道口购物中心店)","d":786,"a":70,"c":["中餐"],"s":["堂食"],"t":["适合聚餐"],"e":1},
+ {"n":"B WAGAS(五道口店)","d":786,"a":80,"c":["轻食"],"s":["轻食","堂食"],"t":["清淡"],"e":1},
+ {"n":"麦当劳(五道口购物中心店)","d":786,"a":30,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"],"e":1},
+ {"n":"水木锦堂自助铁板烧(五道口店)","d":786,"a":160,"c":["烧烤"],"s":["堂食"],"t":["适合聚餐"],"e":1},
+ {"n":"葫芦娃火锅(五道口店)","d":786,"a":100,"c":["火锅"],"s":["堂食"],"t":["辣","适合聚餐"],"e":1},
+ {"n":"西贝莜面村(五道口购物中心店)","d":786,"a":87,"c":["中餐"],"s":["堂食"],"t":["适合聚餐"],"e":1},
+ {"n":"江边城外烤全鱼(五道口店)","d":786,"a":90,"c":["川湘"],"s":["堂食"],"t":["辣","适合聚餐"],"e":1},
+ {"n":"鲜潭蒸汽石锅鱼(五道口购物中心店)","d":786,"a":110,"c":["中餐"],"s":["堂食"],"t":["清淡","适合聚餐"],"e":1},
+ {"n":"和府捞面(五道口购物中心店)","d":786,"a":40,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"],"e":1},
+ {"n":"新紮师兄冰室(五道口店)","d":786,"a":70,"c":["粤菜"],"s":["堂食"],"t":[],"e":1},
+ {"n":"争鲜回转寿司(五道口店)","d":786,"a":60,"c":["日料"],"s":["堂食"],"t":["适合一人食"],"e":1},
+ {"n":"潮粥人(五道口购物中心店)","d":786,"a":70,"c":["粤菜"],"s":["堂食"],"t":["清淡"],"e":1},
+ {"n":"醉面(五道口购物中心店)","d":786,"a":35,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"],"e":1},
+ {"n":"老乡鸡(五道口购物中心店)","d":786,"a":30,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"],"e":1},
+ {"n":"台巷里台湾菜(五道口店)","d":786,"a":80,"c":["中餐"],"s":["堂食"],"t":["适合聚餐"],"e":1},
+ {"n":"云海肴云南菜(五道口购物中心店)","d":786,"a":90,"c":["中餐"],"s":["堂食"],"t":["适合聚餐"],"e":1},
+ {"n":"局气(五道口店)","d":786,"a":100,"c":["中餐"],"s":["堂食"],"t":["适合聚餐","有包间"],"e":1},
+ {"n":"龙人居水煮鱼(五道口店)","d":786,"a":100,"c":["川湘"],"s":["堂食"],"t":["辣","适合聚餐"],"e":1},
+ {"n":"汤城小厨(五道口购物中心店)","d":786,"a":90,"c":["粤菜"],"s":["堂食"],"t":["清淡","适合聚餐"],"e":1},
+ {"n":"老车记铁板烧(成府路店)","d":786,"a":50,"c":["烧烤"],"s":["堂食"],"t":["适合聚餐"],"e":1},
+ {"n":"蛙遇·十三香炭火蛙锅(五道口店)","d":786,"a":80,"c":["中餐"],"s":["堂食"],"t":["辣","适合聚餐"],"e":1},
+ {"n":"呷哺呷哺(五道口华联店)","d":787,"a":38,"c":["火锅"],"s":["堂食"],"t":["适合一人食"],"e":1},
+ {"n":"萨莉亚(五道口店)","d":787,"a":35,"c":["西餐"],"s":["堂食"],"t":["适合一人食"],"e":1},
+ {"n":"椒鸣椒麻小馆(五道口店)","d":820,"a":70,"c":["其他"],"s":["堂食"],"t":["辣","清真","适合聚餐"],"e":1},
+ {"n":"流忙村(五道口店)","d":820,"a":70,"c":["韩餐"],"s":["堂食"],"t":["适合聚餐"],"e":1},
+ {"n":"广味潮鲜·一品潮滋味(五道口店)","d":820,"a":80,"c":["粤菜"],"s":["堂食"],"t":["清淡"],"e":1},
+ {"n":"香猪坊(五道口店)","d":750,"a":90,"c":["韩餐"],"s":["堂食"],"t":["适合聚餐"],"e":1},
+ {"n":"肯德基(五道口店)","d":860,"a":30,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"],"e":1},
+ {"n":"管氏翅吧(五道口店)","d":860,"a":94,"c":["烧烤"],"s":["堂食"],"t":["适合聚餐"],"e":1},
+ {"n":"乐园夜市场(五道口店)","d":820,"a":120,"c":["韩餐"],"s":["堂食"],"t":["适合聚餐"],"e":1},
+ {"n":"汉堡王(五道口店)","d":750,"a":35,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"],"e":1},
+ {"n":"永和大王(成府店)","d":750,"a":25,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"],"e":1},
+ {"n":"梅子日本料理(创新大厦店)","d":600,"a":80,"c":["日料"],"s":["堂食"],"t":["适合一人食"],"e":1}
+];
+
+const AREAS = {
+  hz: { key:"hz", label:"杭州 · 联慧科创", title:"VAST 点评 · 杭州联慧科创", shops:SHOPS_HZ, revKey:"vastdp_hz_lianhui_reviews_v1" },
+  sh: { key:"sh", label:"上海 · 静安中心", title:"VAST 点评 · 上海静安中心", shops:SHOPS_SH, revKey:"vastdp_sh_jingan_reviews_v1" },
+  sz: { key:"sz", label:"深圳 · 清华研究院", title:"VAST 点评 · 深圳清华研究院", shops:SHOPS_SZ, revKey:"vastdp_sz_tsinghua_reviews_v1" },
+  bj: { key:"bj", label:"北京 · 清华同方", title:"VAST 点评 · 北京清华同方", shops:SHOPS_BJ, revKey:"vastdp_reviews_v1" }
+};
+const AREA_ORDER = ["hz","sh","sz","bj"];
+
+const AVOID_OPTIONS = ["香菜","辣","烤肉","韩餐","内脏","海鲜","牛羊肉","乳制品"];
+const AVOID_MATCH = {
+  "香菜":["香菜"],"辣":["辣","川湘","麻辣","螺蛳粉","衢州","建德","江西","湘"],"烤肉":["烤肉","烧烤"],
+  "韩餐":["韩餐","韩式","拌饭"],"内脏":["卤煮","爆肚","肥肠","猪肚"],"海鲜":["海鲜","螺蛳粉","鱼"],
+  "牛羊肉":["涮肉","烤肉","羊","牛肉","黄牛"],"乳制品":["奶","芝士"]
+};
+
+/* ====== 状态 ====== */
+const LS_AREA = "vastdp_area_v1", LS_TASTE = "vastdp_taste_v1", LS_TOKEN = "vastdp_auth_token_v1";
+const SS_DRAFT = "vastdp_rev_draft_v1", SS_AUTO_AUTH = "vastdp_auto_auth_v1";
+let state = {
+  area:"hz", tab:"eat", scene:"all", price:9999, dist:99999, rank:"dist",
+  taste:{avoid:[],budget:80},
+  reviews:{}, current:null, sheetShop:null,
+  cloudEnabled:false, allowGuestReview:false, appId:"", authorizeBase:"https://open.feishu.cn/open-apis/authen/v1/authorize",
+  user:null, authToken:"", cloudReviewsByArea:null
+};
+let form = {taste:0,value:0,speed:0,env:0,again:false,text:"",photos:[]};
+
+function esc(s){
+  return String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function isFeishuClient(){
+  return /Lark|Feishu/i.test(navigator.userAgent||"");
+}
+function curArea(){ return AREAS[state.area] || AREAS.hz; }
+function curShops(){ return curArea().shops; }
+
+function detectInitialArea(){
+  try{
+    const q = new URLSearchParams(location.search).get("area");
+    if(q && AREAS[q]) return q;
+  }catch(e){}
+  try{
+    const saved = localStorage.getItem(LS_AREA);
+    if(saved && AREAS[saved]) return saved;
+  }catch(e){}
+  return "hz";
+}
+
+function loadReviews(){
+  if(state.cloudEnabled && state.cloudReviewsByArea){
+    state.reviews = state.cloudReviewsByArea[state.area] || {};
+    return;
+  }
+  try{ state.reviews = JSON.parse(localStorage.getItem(curArea().revKey)||"{}")||{} }catch(e){ state.reviews={} }
+}
+function load(){
+  state.area = detectInitialArea();
+  try{ state.authToken = localStorage.getItem(LS_TOKEN)||""; }catch(e){}
+  loadReviews();
+  try{
+    const t = JSON.parse(localStorage.getItem(LS_TASTE)||"null");
+    if(t) state.taste = Object.assign(state.taste,t);
+  }catch(e){}
+}
+function save(){
+  try{
+    localStorage.setItem(LS_AREA, state.area);
+    if(!state.cloudEnabled){
+      localStorage.setItem(curArea().revKey, JSON.stringify(state.reviews));
+    }
+    localStorage.setItem(LS_TASTE, JSON.stringify(state.taste));
+    return true;
+  }catch(e){ return false; }
+}
+
+function updateSyncBadge(){
+  const dot = document.getElementById("syncDot");
+  const txt = document.getElementById("syncText");
+  if(!dot || !txt) return;
+  if(state.cloudEnabled){
+    dot.classList.add("live");
+    txt.textContent = state.user ? `已连飞书 · ${state.user.name}` : "多维表格实时共享";
+  }else{
+    dot.classList.remove("live");
+    txt.textContent = "本地模式";
+  }
+}
+
+function startFeishuLogin(silent){
+  if(!state.appId) return;
+  if(silent){
+    try{
+      if(sessionStorage.getItem(SS_AUTO_AUTH)==="1") return;
+      sessionStorage.setItem(SS_AUTO_AUTH, "1");
+    }catch(e){}
+  }
+  const redirectUri = location.origin + "/";
+  const authUrl = `${state.authorizeBase}?app_id=${encodeURIComponent(state.appId)}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${encodeURIComponent(state.area)}`;
+  location.href = authUrl;
+}
+
+async function logoutFeishu(){
+  state.user = null;
+  state.authToken = "";
+  try{ localStorage.removeItem(LS_TOKEN); }catch(e){}
+  try{ await fetch("/api/auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"logout"})}); }catch(e){}
+  updateSyncBadge();
+  renderMe();
+  toast("已退出飞书登录");
+}
+
+async function initCloudAndAuth(){
+  if(location.protocol==="file:") return;
+  const headers = {};
+  if(state.authToken) headers["Authorization"] = "Bearer " + state.authToken;
+
+  // 1. 检查 URL 是否带有飞书 OAuth 回调 code
+  const params = new URLSearchParams(location.search);
+  const oauthCode = params.get("code");
+  const oauthState = params.get("state");
+  if(oauthState && AREAS[oauthState]){
+    state.area = oauthState;
+    try{ localStorage.setItem(LS_AREA, oauthState); }catch(e){}
+    renderAreaUI();
+  }
+
+  if(oauthCode){
+    try{
+      const r = await fetch("/api/auth", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({code:oauthCode})
+      });
+      const d = await r.json();
+      if(d.ok && d.user){
+        state.user = d.user;
+        state.authToken = d.token || "";
+        if(state.authToken){ try{ localStorage.setItem(LS_TOKEN, state.authToken); }catch(e){} }
+        toast("欢迎，" + d.user.name);
+      }
+    }catch(e){}
+    // 清理地址栏里的 code 参数
+    params.delete("code");
+    params.delete("state");
+    const qs = params.toString();
+    history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
+  }
+
+  // 2. 获取飞书登录配置与当前会话
+  try{
+    const authHeaders = state.authToken ? {"Authorization":"Bearer "+state.authToken} : {};
+    const r = await fetch("/api/auth", {headers:authHeaders});
+    if(!r.ok) return;
+    const d = await r.json();
+    state.cloudEnabled = Boolean(d.enabled);
+    state.allowGuestReview = Boolean(d.allowGuestReview);
+    state.appId = d.appId || "";
+    if(d.authorizeBase) state.authorizeBase = d.authorizeBase;
+    if(d.user) state.user = d.user;
+  }catch(e){ return; }
+
+  if(!state.cloudEnabled) return;
+
+  // 若在飞书客户端内打开且未登录，自动触发一次静默免登跳转
+  if(!state.user && state.appId && isFeishuClient() && !oauthCode){
+    startFeishuLogin(true);
+    return;
+  }
+
+  // 3. 拉取多维表格全员评价与新增门店
+  await syncCloudReviews(true);
+
+  // 4. 若登录前有未提交的评价草稿，自动恢复打开
+  try{
+    const rawDraft = sessionStorage.getItem(SS_DRAFT);
+    if(rawDraft && state.user){
+      sessionStorage.removeItem(SS_DRAFT);
+      const draft = JSON.parse(rawDraft);
+      if(draft && draft.area && AREAS[draft.area]){
+        if(draft.area !== state.area) switchArea(draft.area);
+        const shop = curShops().find(s=>s.n===draft.shop);
+        if(shop){
+          openSheet(shop);
+          form = Object.assign(form, draft.form||{});
+          document.querySelectorAll(".stars").forEach(box=>{
+            const v = form[box.dataset.k]||0;
+            box.querySelectorAll("button").forEach(x=>x.classList.toggle("on", +x.dataset.v<=v));
+          });
+          document.getElementById("againSw").classList.toggle("on", Boolean(form.again));
+          document.getElementById("revText").value = form.text||"";
+          renderThumbs();
+        }
+      }
+    }
+  }catch(e){}
+}
+
+async function syncCloudReviews(includeShops){
+  try{
+    const r = await fetch("/api/reviews" + (includeShops ? "?includeShops=1" : ""));
+    const d = await r.json();
+    if(!d.ok || !d.enabled) return;
+    state.cloudReviewsByArea = d.reviewsByArea || {hz:{},sh:{},sz:{},bj:{}};
+    if(d.extraShopsByArea){
+      AREA_ORDER.forEach(k=>{
+        const extra = d.extraShopsByArea[k]||[];
+        if(!extra.length) return;
+        const base = AREAS[k].shops;
+        const idxMap = {};
+        base.forEach((s,idx)=>{ idxMap[s.n]=idx; });
+        extra.forEach(es=>{
+          if(idxMap[es.n]!=null){
+            if(es.d!=null) base[idxMap[es.n]].d = es.d;
+            if(es.a!=null) base[idxMap[es.n]].a = es.a;
+          }else{
+            base.push(es);
+          }
+        });
+      });
+    }
+    loadReviews();
+    updateSyncBadge();
+    renderAreaUI();
+    refreshStats();
+    renderRank();
+    renderMe();
+    if(state.current) renderResult(state.current);
+  }catch(e){}
+}
+
+function renderAreaUI(){
+  const a = curArea();
+  document.title = a.title;
+  document.getElementById("areaLabel").textContent = a.label;
+  const menu = document.getElementById("areaMenu");
+  menu.innerHTML = AREA_ORDER.map(k=>{
+    const item = AREAS[k];
+    return `<button type="button" class="area-opt ${k===state.area?"on":""}" data-area="${k}">
+      <span>${item.label}</span><em>${item.shops.length} 家</em>
+    </button>`;
+  }).join("");
+  menu.querySelectorAll("[data-area]").forEach(b=>{
+    b.onclick = ()=> switchArea(b.dataset.area);
+  });
+}
+
+function resetRollCard(){
+  state.current = null;
+  document.getElementById("rollCard").innerHTML = `
+    <div class="dice" id="dice">🎲</div>
+    <h2 id="rollTitle">今天吃啥</h2>
+    <p class="hint" id="rollHint">按你的口味和预算，从库里摇一家。吃完回来评一句、拍张照，后面的人靠这个避开雷。</p>
+    <button class="btn btn-primary" id="rollBtn">摇一家</button>`;
+}
+
+function switchArea(k){
+  document.getElementById("areaWrap").classList.remove("open");
+  if(!AREAS[k] || k===state.area) return;
+  state.area = k;
+  try{ localStorage.setItem(LS_AREA, k); }catch(e){}
+  loadReviews();
+  resetRollCard();
+  renderAreaUI();
+  refreshStats();
+  renderRank();
+  renderMe();
+  toast("已切换到 " + curArea().label);
+}
+
+/* ====== 工具 ====== */
+function copyText(txt){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>toast("已复制，去飞书群喊人"),()=>fallbackCopy(txt));
+  }else{
+    fallbackCopy(txt);
+  }
+}
+function fallbackCopy(txt){
+  try{
+    const ta = document.createElement("textarea");
+    ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    toast(ok ? "已复制，去飞书群喊人" : "长按复制：" + txt);
+  }catch(e){ toast("长按复制：" + txt); }
+}
+function walkMin(d){ if(d==null) return null; return Math.max(1,Math.round(d/80)); }
+function priceText(a){ return a==null? "人均待核" : "¥"+a+"/人"; }
+function distText(d,e){ if(d==null) return "距离待核"; const pre = e? "≈" : ""; return d<1000? pre+d+" 米" : pre+(d/1000).toFixed(1)+" 公里"; }
+function stats(name){
+  const list = state.reviews[name]||[];
+  if(!list.length) return {count:0,avg:0};
+  const sum = list.reduce((s,r)=>s+(r.taste+r.value+r.speed+r.env)/4,0);
+  return {count:list.length,avg:Math.round(sum/list.length*10)/10};
+}
+function hitAvoid(shop){
+  if(!state.taste.avoid.length) return false;
+  const hay = (shop.n+" "+shop.c.join(" ")+" "+shop.t.join(" "));
+  return state.taste.avoid.some(k=>{
+    const words = AVOID_MATCH[k]||[k];
+    return words.some(w=>hay.indexOf(w)>=0);
+  });
+}
+function candidates(){
+  const b = state.taste.budget;
+  return curShops().filter(s=>{
+    if(state.scene!=="all" && s.s.indexOf(state.scene)<0) return false;
+    if(s.a!=null && s.a>state.price) return false;
+    if(state.dist!==99999){ if(s.d==null || s.d>state.dist) return false; }
+    const limit = Math.min(b, state.price);
+    if(s.a!=null && s.a>limit) return false;
+    if(hitAvoid(s)) return false;
+    return true;
+  });
+}
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("on");
+  clearTimeout(t._tm); t._tm = setTimeout(()=>t.classList.remove("on"),1800);
+}
+function refreshStats(){
+  const all = Object.values(state.reviews).reduce((s,l)=>s+l.length,0);
+  document.getElementById("statShops").textContent = curShops().length;
+  document.getElementById("statRevs").textContent = all;
+}
+
+/* ====== 摇 ====== */
+let rolling = false;
+function roll(){
+  if(rolling) return;
+  const pool = candidates();
+  if(!pool.length){ toast("条件太严了，放宽一点再摇"); return; }
+  rolling = true;
+  const card = document.getElementById("rollCard");
+  card.innerHTML = `
+    <div class="dice spin" id="dice">🎲</div>
+    <h2 id="rollTitle">摇一下…</h2>
+    <p class="hint" id="rollHint">正在从 ${pool.length} 家里挑一家</p>
+    <button class="btn btn-primary" id="rollBtn" disabled style="opacity:.5">摇一家</button>`;
+
+  const names = pool.map(p=>p.n);
+  let ticks = 0;
+  const timer = setInterval(()=>{
+    document.getElementById("rollTitle").textContent = names[Math.floor(Math.random()*names.length)];
+    ticks++;
+    if(ticks>7){ clearInterval(timer); commit(pool); }
+  },55);
+}
+function commit(pool){
+  rolling = false;
+  const pick = pool[Math.floor(Math.random()*pool.length)];
+  state.current = pick;
+  renderResult(pick);
+}
+function renderResult(pick){
+  const st = stats(pick.n);
+  const card = document.getElementById("rollCard");
+  const last = (state.reviews[pick.n]||[])[0];
+  const pics = (state.reviews[pick.n]||[]).reduce((a,r)=>a.concat(r.photos||[]),[]);
+  card.innerHTML = `
+    <div class="result">
+      <div class="r-top">
+        <span class="pill">${pick.c[0]}</span>
+        <span class="pill gray">${distText(pick.d,pick.e)}${pick.d!=null?" · 步行 "+walkMin(pick.d)+" 分钟":""}</span>
+      </div>
+      <div class="r-name">${pick.n}</div>
+      <div class="r-meta">
+        <span><b>${pick.a==null?"待核":"¥"+pick.a}</b> 人均</span>
+        <span><b>${st.count?st.avg.toFixed(1):"—"}</b> 分</span>
+        <span><b>${st.count}</b> 条评价</span>
+      </div>
+      <div class="ktags">${(pick.t.length?pick.t:["暂无标签"]).map(t=>`<span class="ktag">${t}</span>`).join("")}</div>
+      ${pics.length? `<img class="r-photo" src="${pics[0]}" alt="同事拍的${pick.n}" data-src="${pics[0]}" onclick="openLB(this.dataset.src)">` : ""}
+      <div class="quote">${last? `“${esc(last.text)}” <em>· ${esc(last.by)}</em>` : `这条还没人评过。<em>要当第一个吗？</em>`}</div>
+      <div class="r-actions">
+        <button class="btn btn-line" id="againBtn">换一家</button>
+        <button class="btn btn-ghost" id="inviteBtn">约人</button>
+        <button class="btn btn-primary full" id="rateBtn">吃完评一句</button>
+      </div>
+    </div>`;
+  document.getElementById("againBtn").onclick = roll;
+  document.getElementById("inviteBtn").onclick = ()=>{
+    const txt = `【${curArea().label}】今天吃 ${pick.n}（${pick.d!=null?"步行 "+walkMin(pick.d)+" 分钟 · ":""}${pick.a==null?"人均待核":"人均 ¥"+pick.a}），有人一起吗？`;
+    copyText(txt);
+  };
+  document.getElementById("rateBtn").onclick = ()=>openSheet(pick);
+}
+
+/* ====== 摇一摇（手机重力感应） ====== */
+let shakeOn = false, prevAcc = null, lastShakeAt = 0, motionHits = 0;
+function shakeSupported(){ return typeof window.DeviceMotionEvent !== "undefined"; }
+function needShakePerm(){
+  return shakeSupported() && typeof window.DeviceMotionEvent.requestPermission === "function";
+}
+function updateShakeUI(){
+  const btn = document.getElementById("shakeBtn");
+  if(!btn) return;
+  btn.classList.toggle("act", shakeOn);
+  btn.textContent = shakeOn ? "📳 摇一摇 · 已开" : "📳 摇一摇 · 未开";
+  document.getElementById("shakeHint").textContent = shakeOn
+    ? "晃一下手机就换一家，再点一次关掉"
+    : "手机上开启后，直接晃一下手机就换一家";
+}
+function onMotion(e){
+  motionHits++;
+  const a = e.accelerationIncludingGravity || e.acceleration;
+  if(!a) return;
+  const cur = {x:a.x||0, y:a.y||0, z:a.z||0};
+  if(!prevAcc){ prevAcc = cur; return; }
+  const dx = cur.x-prevAcc.x, dy = cur.y-prevAcc.y, dz = cur.z-prevAcc.z;
+  prevAcc = cur;
+  const d = Math.sqrt(dx*dx + dy*dy + dz*dz);
+  const now = Date.now();
+  if(d>20 && now-lastShakeAt>1500){
+    lastShakeAt = now;
+    if(navigator.vibrate) navigator.vibrate(25);
+    if(!rolling) roll();
+  }
+}
+async function toggleShake(){
+  if(shakeOn){
+    window.removeEventListener("devicemotion", onMotion);
+    shakeOn = false; prevAcc = null; updateShakeUI();
+    toast("摇一摇已关");
+    return;
+  }
+  if(!shakeSupported()){ toast("这台设备没有重力感应，用按钮摇吧"); return; }
+  if(needShakePerm()){
+    try{
+      const res = await window.DeviceMotionEvent.requestPermission();
+      if(res!=="granted"){ toast("没拿到传感器权限，用按钮摇就行"); return; }
+    }catch(err){ toast("授权失败，用按钮摇就行"); return; }
+  }
+  motionHits = 0; prevAcc = null;
+  window.addEventListener("devicemotion", onMotion);
+  shakeOn = true; updateShakeUI();
+  toast("开了，晃一下手机试试");
+  setTimeout(()=>{
+    if(shakeOn && motionHits===0){
+      window.removeEventListener("devicemotion", onMotion);
+      shakeOn = false; updateShakeUI();
+      toast("没检测到重力感应，得在手机上打开");
+    }
+  }, 4000);
+}
+
+/* ====== 榜单 ====== */
+function renderRank(){
+  const body = document.getElementById("rankBody");
+  const shops = curShops();
+  if(state.rank==="dist"){
+    const list = shops.slice().sort((a,b)=>(a.d==null?1e9:a.d)-(b.d==null?1e9:b.d)).slice(0,20);
+    body.innerHTML = `<div class="ranklist">${list.map((s,i)=>{
+      const st = stats(s.n);
+      return `<div class="ritem" data-n="${encodeURIComponent(s.n)}">
+        <span class="rank ${i<3?"top":""}">${i+1}</span>
+        <span class="info"><b class="n">${s.n}</b><span class="m">${s.c[0]} · ${priceText(s.a)}</span></span>
+        <span class="side"><b class="v">${s.d==null?"—":s.d+"m"}</b><span class="s">${st.count?st.avg.toFixed(1)+"分":"待评"}</span></span>
+      </div>`;
+    }).join("")}</div>`;
+  }else if(state.rank==="score"){
+    const scored = shops.map(s=>({s,st:stats(s.n)})).filter(x=>x.st.count>0).sort((a,b)=>b.st.avg-a.st.avg);
+    if(!scored.length){
+      body.innerHTML = `<div class="empty"><div class="ic">⭐</div><h3>还没有评分</h3>
+        <p>评分只来自于同事吃完后的评价。<br>你现在去评一家，它就能上榜。</p></div>`;
+    }else{
+      body.innerHTML = `<div class="ranklist">${scored.map((x,i)=>`
+        <div class="ritem" data-n="${encodeURIComponent(x.s.n)}">
+          <span class="rank ${i<3?"top":""}">${i+1}</span>
+          <span class="info"><b class="n">${x.s.n}</b><span class="m">${x.s.c[0]} · ${priceText(x.s.a)}</span></span>
+          <span class="side"><b class="v">${x.st.avg.toFixed(1)}</b><span class="s">${x.st.count} 条</span></span>
+        </div>`).join("")}</div>`;
+    }
+  }else{
+    const cats = {};
+    shops.forEach(s=>{ const c=s.c[0]; (cats[c]=cats[c]||[]).push(s); });
+    body.innerHTML = Object.keys(cats).sort((a,b)=>cats[b].length-cats[a].length).map(c=>`
+      <div class="card"><h3>${c} <span style="color:#A99C90;font-weight:500;font-size:12px">${cats[c].length} 家</span></h3>
+      <span class="sub">${cats[c].slice(0,5).map(s=>s.n.replace(/\(.*?\)/g,"")).join("、")}${cats[c].length>5?" 等":""}</span></div>`).join("");
+  }
+}
+
+/* ====== 我的 ====== */
+function renderMe(){
+  const acct = document.getElementById("acctCard");
+  if(acct){
+    if(state.cloudEnabled && state.user){
+      const av = state.user.avatar
+        ? `<img class="acct-av" src="${esc(state.user.avatar)}" alt="${esc(state.user.name)}">`
+        : `<span class="acct-av">${esc(state.user.name.slice(-2))}</span>`;
+      acct.innerHTML = `<div class="acct-row">
+        <div class="acct-user">${av}<div class="acct-meta"><b>${esc(state.user.name)}</b><span>飞书已登录 · 评价实时同步多维表格</span></div></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="logoutBtn">退出</button>
+      </div>`;
+      document.getElementById("logoutBtn").onclick = logoutFeishu;
+    }else if(state.cloudEnabled){
+      acct.innerHTML = `<div class="acct-row">
+        <div class="acct-user"><span class="acct-av">飞</span><div class="acct-meta"><b>飞书实名点评</b><span>登录后以你的飞书昵称发布全员共享评价</span></div></div>
+        <button type="button" class="btn btn-primary btn-sm" id="loginBtn">飞书登录</button>
+      </div>`;
+      document.getElementById("loginBtn").onclick = ()=>startFeishuLogin(false);
+    }else{
+      acct.innerHTML = `<div class="acct-row">
+        <div class="acct-user"><span class="acct-av">本</span><div class="acct-meta"><b>本地存储模式</b><span>部署 Vercel 并填入飞书环境变量后开启全员共享</span></div></div>
+      </div>`;
+    }
+  }
+
+  const box = document.getElementById("avoidChips");
+  box.innerHTML = AVOID_OPTIONS.map(k=>`<button class="chip ${state.taste.avoid.indexOf(k)>=0?"on":""}" data-avoid="${k}">${k}</button>`).join("");
+  box.querySelectorAll("[data-avoid]").forEach(b=>{
+    b.onclick = ()=>{
+      const k = b.dataset.avoid, i = state.taste.avoid.indexOf(k);
+      if(i>=0) state.taste.avoid.splice(i,1); else state.taste.avoid.push(k);
+      save(); renderMe();
+    };
+  });
+  const budget = document.getElementById("budget");
+  budget.value = state.taste.budget;
+  document.getElementById("budgetVal").textContent = "¥"+state.taste.budget;
+  budget.oninput = ()=>{ state.taste.budget = +budget.value; document.getElementById("budgetVal").textContent="¥"+budget.value; save(); };
+
+  const mine = [];
+  Object.keys(state.reviews).forEach(n=>state.reviews[n].forEach(r=>{
+    if(state.cloudEnabled){
+      if(state.user && ((r.openId && r.openId===state.user.openId) || r.by===state.user.name)){
+        mine.push(Object.assign({shop:n},r));
+      }
+    }else{
+      mine.push(Object.assign({shop:n},r));
+    }
+  }));
+  mine.sort((a,b)=>b.ts-a.ts);
+  const wrap = document.getElementById("myRevs");
+  document.getElementById("myRevSub").textContent = mine.length
+    ? `在${curArea().label}已经评了 ${mine.length} 条。`
+    : (state.cloudEnabled && !state.user ? "先点上方『飞书登录』，吃完顺手评一句。" : "还没评过。吃完顺手评一句，榜单才立得起来。");
+  wrap.innerHTML = mine.map(r=>`
+    <div class="revitem">
+      <div class="h"><b>${esc(r.shop)}</b><em>${((r.taste+r.value+r.speed+r.env)/4).toFixed(1)} 分</em></div>
+      <p>${esc(r.text)}</p>
+      ${(r.photos&&r.photos.length)? `<div class="photo-grid">${r.photos.map(p=>`<img src="${esc(p)}" alt="我拍的" data-src="${esc(p)}" onclick="openLB(this.dataset.src)">`).join("")}</div>` : ""}
+    </div>`).join("");
+}
+
+/* ====== 详情 / 评价 sheet ====== */
+function openSheet(shop){
+  state.sheetShop = shop;
+  form = {taste:0,value:0,speed:0,env:0,again:false,text:"",photos:[]};
+  const st = stats(shop.n);
+  document.getElementById("sheetName").textContent = shop.n;
+  document.getElementById("sheetMeta").textContent =
+    `${shop.c[0]} · ${distText(shop.d,shop.e)} · ${priceText(shop.a)}` + (st.count?` · ${st.avg.toFixed(1)} 分（${st.count} 条）`:" · 还没有评价");
+  document.getElementById("sheetBody").innerHTML = `
+    <div class="card" style="margin-bottom:14px">
+      <h3>评一家</h3>
+      <span class="sub">四个维度各打一星到五星，写一句就够。</span>
+      ${rateRow("taste","口味")}
+      ${rateRow("value","性价比")}
+      ${rateRow("speed","出餐速度")}
+      ${rateRow("env","环境")}
+    </div>
+    <div class="switch-row">
+      <span class="lb">还会再来吗</span>
+      <button class="switch" id="againSw"></button>
+    </div>
+    <textarea id="revText" placeholder="一句话：点什么、好不好吃、值不值 / 排不排队"></textarea>
+    <input type="file" id="picInput" accept="image/*" multiple hidden>
+    <button class="pickbtn" id="pickBtn"><span>📷</span><span>拍照 / 选图，最多 3 张（选填）</span></button>
+    <div class="thumbs" id="thumbBox"></div>
+    <p class="form-note" id="formNote">评语至少 8 个字。有图最好，别人一眼就知道份量和卖相。</p>
+    <button class="btn btn-primary" id="submitRev">提交评价</button>
+    <div class="revlist" id="revList"></div>`;
+  bindSheet();
+  renderRevList(shop);
+  document.getElementById("mask").classList.add("on");
+}
+function rateRow(k,label){
+  return `<div class="rate-row">
+    <span class="lb">${label}</span>
+    <span class="stars" data-k="${k}">
+      ${[1,2,3,4,5].map(v=>`<button data-v="${v}">★</button>`).join("")}
+    </span>
+  </div>`;
+}
+function bindSheet(){
+  document.querySelectorAll(".stars").forEach(box=>{
+    box.querySelectorAll("button").forEach(b=>{
+      b.onclick = ()=>{
+        const k = box.dataset.k, v = +b.dataset.v;
+        form[k] = v;
+        box.querySelectorAll("button").forEach(x=>x.classList.toggle("on", +x.dataset.v<=v));
+      };
+    });
+  });
+  const sw = document.getElementById("againSw");
+  sw.onclick = ()=>{ form.again = !form.again; sw.classList.toggle("on",form.again); };
+  const input = document.getElementById("picInput");
+  document.getElementById("pickBtn").onclick = ()=> input.click();
+  input.onchange = ()=> onPickPics(input);
+  document.getElementById("submitRev").onclick = submitRev;
+}
+
+/* ====== 图片：压缩 + 预览 ====== */
+function compressImage(file, maxSide, quality){
+  return new Promise((resolve,reject)=>{
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      const img = new Image();
+      img.onload = ()=>{
+        let w = img.width, h = img.height;
+        const scale = Math.min(1, maxSide/Math.max(w,h));
+        w = Math.round(w*scale); h = Math.round(h*scale);
+        const cv = document.createElement("canvas");
+        cv.width = w; cv.height = h;
+        cv.getContext("2d").drawImage(img,0,0,w,h);
+        try{ resolve(cv.toDataURL("image/jpeg", quality)); }catch(e){ reject(e); }
+      };
+      img.onerror = reject;
+      img.src = String(reader.result);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+async function onPickPics(input){
+  const files = Array.from(input.files||[]);
+  const room = 3 - form.photos.length;
+  if(room<=0){ toast("最多 3 张"); input.value=""; return; }
+  const use = files.slice(0, room);
+  toast("处理中…");
+  for(const f of use){
+    if(!/^image\//.test(f.type)) continue;
+    try{
+      const d = await compressImage(f, 900, 0.68);
+      form.photos.push(d);
+    }catch(e){}
+  }
+  input.value = "";
+  renderThumbs();
+}
+function renderThumbs(){
+  const box = document.getElementById("thumbBox");
+  if(!box) return;
+  box.innerHTML = form.photos.map((p,i)=>`
+    <div class="thumb-wrap">
+      <img src="${p}" alt="待提交图片${i+1}">
+      <button class="thumb-del" data-i="${i}">✕</button>
+    </div>`).join("");
+  box.querySelectorAll("[data-i]").forEach(b=>{
+    b.onclick = ()=>{ form.photos.splice(+b.dataset.i,1); renderThumbs(); };
+  });
+}
+function openLB(src){
+  const lb = document.getElementById("lb");
+  document.getElementById("lbImg").src = src;
+  lb.classList.add("on");
+}
+async function submitRev(){
+  const text = document.getElementById("revText").value.trim();
+  const note = document.getElementById("formNote");
+  const btn = document.getElementById("submitRev");
+  if(!form.taste || !form.value || !form.speed || !form.env){
+    note.textContent = "四个维度都点一下，别漏。"; note.style.color = "#E9551A"; return;
+  }
+  if(text.length<8){
+    note.textContent = "再写几句，至少 8 个字，别人看的就是这句。"; note.style.color = "#E9551A"; return;
+  }
+  const shop = state.sheetShop;
+
+  // 云端模式：写入飞书多维表格
+  if(state.cloudEnabled){
+    if(!state.user && !state.allowGuestReview){
+      try{
+        sessionStorage.setItem(SS_DRAFT, JSON.stringify({
+          area: state.area,
+          shop: shop.n,
+          form: Object.assign({}, form, {text, photos:form.photos.slice(0,3)})
+        }));
+      }catch(e){}
+      toast("正跳转飞书登录，登录后自动恢复草稿");
+      setTimeout(()=>startFeishuLogin(false), 500);
+      return;
+    }
+    btn.disabled = true;
+    btn.style.opacity = ".6";
+    btn.textContent = form.photos.length ? "正在上传图片并写入多维表格…" : "正在同步到飞书多维表格…";
+    try{
+      const headers = {"Content-Type":"application/json"};
+      if(state.authToken) headers["Authorization"] = "Bearer " + state.authToken;
+      const r = await fetch("/api/reviews", {
+        method:"POST",
+        headers,
+        body:JSON.stringify({
+          area: state.area,
+          shop: shop.n,
+          taste: form.taste,
+          value: form.value,
+          speed: form.speed,
+          env: form.env,
+          again: form.again,
+          text,
+          photos: form.photos.slice(0,3)
+        })
+      });
+      const d = await r.json();
+      if(r.status===401 || d.needLogin){
+        try{
+          sessionStorage.setItem(SS_DRAFT, JSON.stringify({
+            area: state.area,
+            shop: shop.n,
+            form: Object.assign({}, form, {text, photos:form.photos.slice(0,3)})
+          }));
+        }catch(e){}
+        toast("登录已过期，正在重新飞书登录…");
+        setTimeout(()=>startFeishuLogin(false), 500);
+        return;
+      }
+      if(!r.ok || !d.ok) throw new Error(d.error || "提交失败");
+
+      if(!state.cloudReviewsByArea) state.cloudReviewsByArea = {hz:{},sh:{},sz:{},bj:{}};
+      const areaMap = state.cloudReviewsByArea[state.area] || (state.cloudReviewsByArea[state.area]={});
+      const list = areaMap[shop.n] || (areaMap[shop.n]=[]);
+      list.unshift(d.review);
+      loadReviews();
+      toast("已同步到飞书多维表格，全员可见");
+    }catch(err){
+      btn.disabled = false;
+      btn.style.opacity = "1";
+      btn.textContent = "提交评价";
+      note.textContent = "同步失败：" + (err.message || "网络异常，请重试");
+      note.style.color = "#E9551A";
+      return;
+    }
+  }else{
+    // 本地降级模式：存入浏览器 localStorage
+    const list = state.reviews[shop.n] || (state.reviews[shop.n]=[]);
+    const entry = {taste:form.taste,value:form.value,speed:form.speed,env:form.env,again:form.again,text:text,by:"我",ts:Date.now(),photos:form.photos.slice(0,3)};
+    list.unshift(entry);
+    if(!save()){
+      entry.photos = [];
+      if(!save()){
+        list.shift();
+        note.textContent = "手机本地空间满了，删掉几条旧评价再来。";
+        note.style.color = "#E9551A";
+        return;
+      }
+      toast("图片没存下，评价已保存");
+    }else{
+      toast(entry.photos.length? "评好了，带图这条会先推给同事" : "评好了，谢谢");
+    }
+  }
+
+  refreshStats();
+  document.getElementById("mask").classList.remove("on");
+  if(state.tab==="rank") renderRank();
+  if(state.tab==="me") renderMe();
+  if(state.current && state.current.n===shop.n) renderResult(state.current);
+}
+function renderRevList(shop){
+  const list = state.reviews[shop.n]||[];
+  const box = document.getElementById("revList");
+  if(!list.length){ box.innerHTML = `<h4>同事评价</h4><div class="empty" style="box-shadow:none;background:#FCF8F4"><p>还没有人评过这家。</p></div>`; return; }
+  box.innerHTML = `<h4>同事评价 · ${list.length} 条</h4>` + list.map(r=>`
+    <div class="revitem" style="margin-bottom:8px">
+      <div class="h"><b>${esc(r.by)}${r.again?' <span style="color:#2FA36B;font-weight:600">· 会再来</span>':""}</b><em>${((r.taste+r.value+r.speed+r.env)/4).toFixed(1)} 分</em></div>
+      <p>${esc(r.text)}</p>
+      ${(r.photos&&r.photos.length)? `<div class="photo-grid">${r.photos.map(p=>`<img src="${esc(p)}" alt="评价图" data-src="${esc(p)}" onclick="openLB(this.dataset.src)">`).join("")}</div>` : ""}
+    </div>`).join("");
+}
+
+/* ====== 事件 ====== */
+document.getElementById("rollCard").addEventListener("click", e=>{
+  if(e.target && e.target.id==="rollBtn") roll();
+});
+document.getElementById("shakeBtn").onclick = toggleShake;
+updateShakeUI();
+document.getElementById("sheetClose").onclick = ()=>document.getElementById("mask").classList.remove("on");
+document.getElementById("lb").onclick = ()=>document.getElementById("lb").classList.remove("on");
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") document.getElementById("lb").classList.remove("on"); });
+document.getElementById("mask").onclick = e=>{ if(e.target.id==="mask") e.currentTarget.classList.remove("on"); };
+
+document.querySelectorAll(".chips .chip").forEach(c=>{
+  c.onclick = ()=>{
+    const k = c.dataset.k, v = c.dataset.v;
+    c.parentNode.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));
+    c.classList.add("on");
+    state[k] = (k==="scene")? v : +v;
+  };
+});
+document.querySelectorAll("#segRank button").forEach(b=>{
+  b.onclick = ()=>{
+    document.querySelectorAll("#segRank button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on"); state.rank = b.dataset.v; renderRank();
+  };
+});
+document.querySelectorAll("#tabbar button").forEach(b=>{
+  b.onclick = ()=>{
+    const tab = b.dataset.tab;
+    document.querySelectorAll("#tabbar button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on");
+    document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));
+    document.getElementById("view-"+tab).classList.add("on");
+    state.tab = tab;
+    if(tab==="rank") renderRank();
+    if(tab==="me") renderMe();
+    document.getElementById("main").scrollTop = 0;
+  };
+});
+document.getElementById("areaBtn").onclick = e=>{
+  e.stopPropagation();
+  document.getElementById("areaWrap").classList.toggle("open");
+};
+document.addEventListener("click", e=>{
+  const wrap = document.getElementById("areaWrap");
+  if(wrap && !wrap.contains(e.target)) wrap.classList.remove("open");
+});
+
+document.getElementById("rankBody").onclick = e=>{
+  const item = e.target.closest(".ritem");
+  if(!item) return;
+  const name = decodeURIComponent(item.dataset.n);
+  const shop = curShops().find(s=>s.n===name);
+  if(shop) openSheet(shop);
+};
+
+/* ====== 启动 ====== */
+load(); updateSyncBadge(); renderAreaUI(); refreshStats(); renderMe(); renderRank(); initCloudAndAuth();
+</script>
+</body>
+</html>
