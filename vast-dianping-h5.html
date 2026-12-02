@@ -162,6 +162,24 @@
   .ritem .side{text-align:right;flex:none}
   .ritem .side .v{font-size:13px;font-weight:700;color:var(--brand-dark);display:block}
   .ritem .side .s{font-size:10.5px;color:#A99C90;display:block;margin-top:2px}
+  .cat-card{cursor:pointer;transition:transform .14s,background .14s;border:1px solid rgba(255,255,255,.7)}
+  .cat-card:active{background:#FDF9F6;transform:scale(.99)}
+  .cat-card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+  .cat-card-hd .go{font-size:12px;color:var(--brand-dark);font-weight:600}
+  .cat-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .cat-back{
+    border:1px solid var(--line);background:#fff;color:var(--ink);font-family:inherit;font-size:12.5px;
+    font-weight:600;padding:6px 12px;border-radius:16px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;
+  }
+  .cat-back:active{background:#F7F1EC}
+  .cat-title{font-size:13.5px;font-weight:700;color:var(--ink)}
+  .cat-title em{font-style:normal;font-weight:500;font-size:12px;color:var(--sub);margin-left:4px}
+  .cat-sort{display:inline-flex;background:#F3EDE7;border-radius:9px;padding:2px}
+  .cat-sort button{
+    border:none;background:none;font-family:inherit;font-size:11.5px;font-weight:600;color:#8C8178;
+    padding:4px 9px;border-radius:7px;cursor:pointer;
+  }
+  .cat-sort button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(96,58,32,.08)}
 
   .empty{
     background:#fff;border-radius:18px;padding:34px 22px;text-align:center;box-shadow:0 2px 10px rgba(96,58,32,.05);
@@ -1280,6 +1298,7 @@ function switchArea(k, isManual, isGeoAuto){
   }
   if(k===state.area) return;
   state.area = k;
+  state.catFilter = null;
   try{ localStorage.setItem(LS_AREA, k); }catch(e){}
   loadReviews();
   resetRollCard();
@@ -1659,9 +1678,47 @@ function renderRank(){
   }else{
     const cats = {};
     shops.forEach(s=>{ const c=s.c[0]; (cats[c]=cats[c]||[]).push(s); });
-    body.innerHTML = Object.keys(cats).sort((a,b)=>cats[b].length-cats[a].length).map(c=>`
-      <div class="card"><h3>${c} <span style="color:#A99C90;font-weight:500;font-size:12px">${cats[c].length} 家</span></h3>
-      <span class="sub">${cats[c].slice(0,5).map(s=>s.n.replace(/\(.*?\)/g,"")).join("、")}${cats[c].length>5?" 等":""}</span></div>`).join("");
+    if(state.catFilter && !cats[state.catFilter]) state.catFilter = null;
+
+    if(state.catFilter){
+      const cName = state.catFilter;
+      const sortBy = state.catSort || "dist";
+      const list = cats[cName].slice().sort((a,b)=>{
+        if(sortBy==="score"){
+          const sa = stats(a.n), sb = stats(b.n);
+          if(sb.count!==sa.count && (sa.count===0 || sb.count===0)) return sb.count - sa.count;
+          if(sb.avg!==sa.avg) return sb.avg - sa.avg;
+        }
+        return (a.d==null?1e9:a.d)-(b.d==null?1e9:b.d);
+      });
+      body.innerHTML = `
+        <div class="cat-bar">
+          <button type="button" class="cat-back" data-act="cat-back">‹ 全部分类</button>
+          <span class="cat-title">${esc(cName)}<em>${list.length} 家</em></span>
+          <div class="cat-sort">
+            <button type="button" class="${sortBy==="dist"?"on":""}" data-catsort="dist">按距离</button>
+            <button type="button" class="${sortBy==="score"?"on":""}" data-catsort="score">按评分</button>
+          </div>
+        </div>
+        <div class="ranklist">${list.map((s,i)=>{
+          const st = stats(s.n);
+          const tagStr = (s.t&&s.t.length) ? " · " + s.t.slice(0,2).join(" / ") : "";
+          return `<div class="ritem" data-n="${encodeURIComponent(s.n)}">
+            <span class="rank ${i<3?"top":""}">${i+1}</span>
+            <span class="info"><b class="n">${esc(s.n)}</b><span class="m">${priceText(s.a)}${esc(tagStr)}</span>${st.dims?`<span class="dims">${dimsText(st.dims)}</span>`:""}</span>
+            <span class="side"><b class="v">${s.d==null?"—":s.d+"m"}</b><span class="s">${st.count?st.avg.toFixed(1)+"分":"待评"}</span></span>
+          </div>`;
+        }).join("")}</div>`;
+    }else{
+      body.innerHTML = Object.keys(cats).sort((a,b)=>cats[b].length-cats[a].length).map(c=>`
+        <div class="card cat-card" data-cat="${encodeURIComponent(c)}">
+          <div class="cat-card-hd">
+            <h3>${esc(c)} <span style="color:#A99C90;font-weight:500;font-size:12px">${cats[c].length} 家</span></h3>
+            <span class="go">查看 ›</span>
+          </div>
+          <span class="sub" style="margin-bottom:0">${cats[c].slice(0,5).map(s=>esc(s.n.replace(/\(.*?\)/g,""))).join("、")}${cats[c].length>5?" 等":""}</span>
+        </div>`).join("");
+    }
   }
 }
 
@@ -2039,7 +2096,7 @@ document.querySelectorAll(".chips .chip").forEach(c=>{
 document.querySelectorAll("#segRank button").forEach(b=>{
   b.onclick = ()=>{
     document.querySelectorAll("#segRank button").forEach(x=>x.classList.remove("on"));
-    b.classList.add("on"); state.rank = b.dataset.v; renderRank();
+    b.classList.add("on"); state.rank = b.dataset.v; state.catFilter = null; renderRank();
   };
 });
 document.querySelectorAll("#tabbar button").forEach(b=>{
@@ -2065,6 +2122,26 @@ document.addEventListener("click", e=>{
 });
 
 document.getElementById("rankBody").onclick = e=>{
+  const backBtn = e.target.closest("[data-act='cat-back']");
+  if(backBtn){
+    state.catFilter = null;
+    renderRank();
+    document.getElementById("main").scrollTop = 0;
+    return;
+  }
+  const sortBtn = e.target.closest("[data-catsort]");
+  if(sortBtn){
+    state.catSort = sortBtn.dataset.catsort;
+    renderRank();
+    return;
+  }
+  const catCard = e.target.closest(".cat-card");
+  if(catCard){
+    state.catFilter = decodeURIComponent(catCard.dataset.cat);
+    renderRank();
+    document.getElementById("main").scrollTop = 0;
+    return;
+  }
   const item = e.target.closest(".ritem");
   if(!item) return;
   const name = decodeURIComponent(item.dataset.n);
