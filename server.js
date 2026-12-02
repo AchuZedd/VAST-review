@@ -8,6 +8,7 @@ import reviewsHandler from "./api/reviews.js";
 import photoHandler from "./api/photo.js";
 import jsapiConfigHandler from "./api/jsapi-config.js";
 import recommendHandler from "./api/recommend.js";
+import shopsHandler from "./api/shops.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -106,8 +107,8 @@ const server = http.createServer(async (req, res) => {
   wrapRes(res);
 
   try {
-    const isApiRoute = ["/api/auth", "/api/reviews", "/api/photo", "/api/jsapi-config", "/api/recommend"].includes(url.pathname);
-    if (isApiRoute && !hasLocalCloudConfig() && !(url.pathname === "/api/recommend" && process.env.AMAP_API_KEY)) {
+    const isApiRoute = ["/api/auth", "/api/reviews", "/api/photo", "/api/jsapi-config", "/api/recommend", "/api/shops"].includes(url.pathname);
+    if (isApiRoute && !hasLocalCloudConfig() && !((url.pathname === "/api/recommend" || url.pathname === "/api/shops") && process.env.AMAP_API_KEY)) {
       return await proxyRemoteApi(req, res, url);
     }
 
@@ -128,6 +129,10 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === "/api/recommend") {
       if (req.method === "POST") req.body = await readJsonBody(req);
       return await recommendHandler(req, res);
+    }
+    if (url.pathname === "/api/shops") {
+      if (req.method === "POST") req.body = await readJsonBody(req);
+      return await shopsHandler(req, res);
     }
     if (url.pathname === "/" || url.pathname === "/index.html" || url.pathname === "/vast-dianping-h5.html") {
       const html = fs.readFileSync(htmlPath);
