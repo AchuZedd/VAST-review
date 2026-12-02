@@ -110,7 +110,11 @@ def classify_shop(name: str, poi_type: str, cost: int | None) -> tuple[list[str]
         "琉璃鲸", "果蔬茶", "调茶", "沪上阿姨", "大堂吧",
     ]):
         cat = "饮品"
-    elif any(k in hay for k in ["轻食", "沙拉", "蔬食", "Guac", "遇食季", "Wagas", "WAGAS", "Baker", "三明治", "Poke", "减脂", "能量碗", "新元素"]):
+    elif any(k in hay for k in [
+        "轻食", "轻餐", "沙拉", "蔬食", "素食", "Guac", "遇食季", "Wagas", "WAGAS", "沃歌斯", "gaga",
+        "Baker", "三明治", "Wandwich", "赛百味", "Subway", "SUBWAY", "Poke", "波奇", "减脂",
+        "健康餐", "健康碗", "Freshbowl", "FOODBOWL", "超级碗", "能量碗", "KPRO", "肯律", "JOYMEAL", "新元素",
+    ]):
         cat = "轻食"
     elif any(k in hay for k in ["火锅", "涮", "海底捞", "黄牛馆", "牛肉店", "潮汕牛肉", "羊蝎子", "鱼头锅", "蛙锅", "椰子鸡", "猪肚鸡"]):
         cat = "火锅"
