@@ -1466,14 +1466,32 @@ function onNativeMotion(res){
   motionHits++;
   handleShakeAcc({x:res.x||0, y:res.y||0, z:res.z||0}, 12);
 }
-function setNativeShake(on){
+function setNativeShake(on, retried){
   if(!window.tt) return;
   if(on){
-    window.tt.startAccelerometer({
-      interval:"normal",
+    const opts = {
       success(){ shakeOn = true; prevAcc = null; updateShakeUI(); },
-      fail(){ toast("开启失败，点「摇」按钮也行"); },
-    });
+      fail(err){
+        window.__shakeErr = err;
+        console.error("startAccelerometer fail", err);
+        if(!retried){
+          // iOS 偶发残留「加速度计已开启」状态：先 stop 再 start 一次（不带 interval 参数）
+          try{ window.tt.stopAccelerometer({}); }catch(e){}
+          setTimeout(()=>setNativeShake(true, true), 300);
+          return;
+        }
+        const detail = err ? String(err.errno || err.errCode || "") + " " + String(err.errMsg || err.errString || "") : "";
+        nativeShake = false; shakeOn = false; updateShakeUI();
+        // 回退浏览器传感器通道（Android 无需授权；iOS 需点一次按钮授权）
+        if(shakeSupported() && !needShakePerm()){
+          window.addEventListener("devicemotion", onMotion);
+          shakeOn = true; updateShakeUI();
+        }
+        toast("原生开启失败 " + detail.trim() + "，已尝试备用通道");
+      },
+    };
+    if(!retried) opts.interval = "normal";
+    window.tt.startAccelerometer(opts);
   }else{
     window.tt.stopAccelerometer({});
     shakeOn = false; prevAcc = null; updateShakeUI();
