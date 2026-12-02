@@ -138,6 +138,20 @@
   .r-actions .full{grid-column:1/-1}
 
   /* ===== 榜单 ===== */
+  .rank-search{position:relative;margin-bottom:11px}
+  .rank-search input{
+    width:100%;border:1px solid var(--line);border-radius:12px;padding:9.5px 34px 9.5px 12px;
+    font-family:inherit;font-size:13px;color:var(--ink);background:#fff;box-shadow:0 2px 8px rgba(96,58,32,.04);
+  }
+  .rank-search input:focus{outline:none;border-color:#FFB185}
+  .rank-search button{
+    position:absolute;right:8px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;
+    border:none;background:#EFE7DF;color:#7B7168;font-size:11px;cursor:pointer;
+  }
+  .more-btn{
+    width:100%;border:1px dashed var(--line);background:#fff;color:var(--sub);font-family:inherit;
+    font-size:12.5px;font-weight:600;padding:11px;border-radius:13px;cursor:pointer;margin-top:4px;
+  }
   .seg{display:flex;background:#F3EDE7;border-radius:12px;padding:3px;margin-bottom:16px;gap:2px}
   .seg button{
     flex:1;border:none;background:transparent;font-family:inherit;font-size:12.5px;font-weight:600;color:#8C8178;
@@ -520,6 +534,10 @@
 
     <!-- ===== 视图：榜单 ===== -->
     <section class="view" id="view-rank">
+      <div class="rank-search">
+        <input type="search" id="rankSearchIn" placeholder="🔍 搜店名 / 品类 / 标签，点开看评或写评价…" autocomplete="off">
+        <button type="button" id="rankSearchClear" style="display:none">✕</button>
+      </div>
       <div class="seg" id="segRank">
         <button class="on" data-v="dist">距离榜</button>
         <button data-v="score">评分榜</button>
@@ -1102,18 +1120,41 @@ const SHOPS_SZ = [
 ];
 
 const SHOPS_BJ = [
+ {"n":"穆沙烧烤·新疆菜(五道口清华同方店)","d":19,"a":93,"c":["烧烤"],"s":["堂食"],"t":["清真","适合聚餐"],"l":[116.338611,39.992552]},
+ {"n":"瑞幸咖啡(清华同方科技广场A座店)","d":20,"a":null,"c":["其他"],"s":["堂食","外卖"],"t":["咖啡","适合一人食"],"l":[116.339326,39.999848]},
+ {"n":"库迪咖啡(清华同方D座西大堂店)","d":20,"a":null,"c":["其他"],"s":["堂食","外卖"],"t":["咖啡","适合一人食"],"l":[116.338712,39.998303]},
+ {"n":"御都食府(清华同方科技广场店)","d":20,"a":null,"c":["中餐"],"s":["堂食","外卖"],"t":["适合聚餐"],"l":[116.342116,40.001018]},
+ {"n":"老佛爷铜炉蛙锅(五道口店)","d":50,"a":116,"c":["川湘"],"s":["堂食"],"t":["辣","适合聚餐"],"l":[116.339325,39.999825]},
  {"n":"逗思都吃韩国料理(五道口店)","d":52,"a":75,"c":["韩餐"],"s":["堂食"],"t":["适合聚餐"],"l":[116.339321,39.999454]},
  {"n":"川味坊小炒(御都美食城)","d":52,"a":null,"c":["川湘"],"s":["堂食","外卖"],"t":["辣"],"l":[116.338838,39.999347]},
  {"n":"坛笑香(王庄路店)","d":60,"a":80,"c":["韩餐"],"s":["堂食"],"t":["适合聚餐"],"e":1,"l":[116.339769,39.998923]},
  {"n":"江南赋(同方店)","d":64,"a":261,"c":["中餐"],"s":["堂食"],"t":["适合聚餐","有包间"],"l":[116.339244,39.998139]},
+ {"n":"穆沙西域主题餐厅(清华同方科技广场店)","d":65,"a":null,"c":["其他"],"s":["堂食"],"t":["清真","适合聚餐"],"l":[116.335163,39.999886]},
  {"n":"胡子日式居酒屋(五道口店)","d":81,"a":null,"c":["日料"],"s":["堂食"],"t":[],"l":[116.338869,39.998202]},
+ {"n":"金驼源美食坊(五道口店)","d":91,"a":null,"c":["烧烤"],"s":["堂食"],"t":["清真","适合聚餐"],"l":[116.339248,39.992155]},
  {"n":"清华同方科技广场美食广场","d":92,"a":null,"c":["小吃快餐"],"s":["堂食"],"t":["适合一人食"],"l":[116.339825,39.999525]},
+ {"n":"八大碗李店(御都美食城店)","d":92,"a":46,"c":["中餐"],"s":["堂食","外卖"],"t":["适合一人食"],"l":[116.335037,39.998314]},
+ {"n":"山里城重庆小面","d":92,"a":22,"c":["粉面"],"s":["堂食","外卖"],"t":["辣","适合一人食"],"l":[116.342357,39.977517]},
+ {"n":"好私烧便当","d":92,"a":null,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"],"l":[116.335476,40.000438]},
+ {"n":"江南烤肉","d":92,"a":null,"c":["烧烤"],"s":["堂食"],"t":["适合聚餐"],"l":[116.343065,39.999621]},
+ {"n":"醉爱黄焖鸡米饭排骨米饭","d":92,"a":null,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"],"l":[116.335163,39.997942]},
+ {"n":"永济面都饺子刀削面(王庄路)","d":92,"a":null,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"],"l":[116.33632,40.001251]},
  {"n":"淮扬雅宴·淮扬菜·烤鸭(清华同方店)","d":94,"a":null,"c":["中餐"],"s":["堂食"],"t":["适合聚餐","有包间"],"l":[116.339321,39.998481]},
  {"n":"寿司道场(五道口店)","d":99,"a":null,"c":["日料"],"s":["堂食","外卖"],"t":[],"l":[116.338611,39.992552]},
+ {"n":"昆朝·韩国料理(五道口店)","d":100,"a":null,"c":["韩餐"],"s":["堂食"],"t":["辣","适合聚餐"],"l":[116.340545,39.9996]},
+ {"n":"杨平牛肠(五道口店)","d":100,"a":null,"c":["韩餐"],"s":["堂食"],"t":["辣","适合聚餐"],"l":[116.3403,39.999599]},
+ {"n":"牛鼎鸿兰州牛肉面(总店)","d":100,"a":null,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"],"l":[116.340344,39.99978]},
+ {"n":"擎小儿牛肉面","d":100,"a":null,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"],"l":[116.341917,40.001176]},
+ {"n":"清月里地摊烤肉小火锅(五道口店)","d":100,"a":null,"c":["烧烤"],"s":["堂食"],"t":["适合聚餐"],"l":[116.338702,39.993261]},
+ {"n":"夜焰串吧","d":100,"a":null,"c":["烧烤"],"s":["堂食"],"t":["适合聚餐"],"l":[116.335024,39.998368]},
+ {"n":"AU咖啡(清华同方店)","d":100,"a":null,"c":["其他"],"s":["堂食","外卖"],"t":["咖啡","适合一人食"],"l":[116.339326,39.999848]},
+ {"n":"雪冰咖啡(五道口店)","d":100,"a":null,"c":["其他"],"s":["堂食","外卖"],"t":["咖啡","适合聚餐"],"l":[116.338592,39.993285]},
  {"n":"明忆·川菜馆","d":101,"a":null,"c":["川湘"],"s":["堂食"],"t":["辣"],"l":[116.340295,39.999769]},
  {"n":"胜负餐厅","d":101,"a":null,"c":["中餐"],"s":["堂食"],"t":[],"l":[116.338282,40.000682]},
  {"n":"小小食光","d":102,"a":null,"c":["小吃快餐"],"s":["堂食"],"t":["适合一人食"],"l":[116.339505,39.998148]},
  {"n":"猫猫爱吃烤冷面(五道口店)","d":105,"a":null,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"],"l":[116.340545,39.9996]},
+ {"n":"常记蚝味鲜(五道口店)","d":105,"a":null,"c":["其他"],"s":["堂食"],"t":["适合聚餐"],"l":[116.334967,39.998749]},
+ {"n":"酒道口KOREANPUB(五道口店)","d":108,"a":76,"c":["韩餐"],"s":["堂食"],"t":["辣","适合聚餐"],"l":[116.339588,39.992274]},
  {"n":"江依林韩式音乐餐厅(五道口店)","d":109,"a":null,"c":["韩餐"],"s":["堂食"],"t":["适合聚餐"],"l":[116.340341,39.998982]},
  {"n":"渔仁杰烤鱼","d":109,"a":null,"c":["中餐"],"s":["堂食"],"t":["辣","适合聚餐"],"l":[116.33785,39.999217]},
  {"n":"彭姐麻辣烫(海淀店)","d":114,"a":40,"c":["小吃快餐"],"s":["堂食"],"t":["适合一人食","常排队"],"l":[116.340304,39.999447]},
@@ -1122,23 +1163,53 @@ const SHOPS_BJ = [
  {"n":"鱼籽村秘制拌饭(五道口店)","d":117,"a":null,"c":["韩餐"],"s":["堂食","外卖"],"t":["适合一人食"],"l":[116.340313,39.999543]},
  {"n":"柳州肥姨妈大骨螺蛳粉(五道口店)","d":117,"a":null,"c":["粉面"],"s":["堂食","外卖"],"t":[],"l":[116.340334,39.999516]},
  {"n":"陕西手擀面","d":117,"a":null,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"],"l":[116.340301,39.999549]},
+ {"n":"三顺韩式炸鸡店","d":117,"a":29,"c":["韩餐"],"s":["堂食","外卖"],"t":["适合一人食"],"l":[116.342068,40.001058]},
  {"n":"五道双马餐厅(五道口店)","d":118,"a":null,"c":["中餐"],"s":["堂食"],"t":[],"l":[116.340351,39.999509]},
  {"n":"两个庆火锅公司(五道口店)","d":119,"a":null,"c":["火锅"],"s":["堂食"],"t":["辣","适合聚餐"],"l":[116.336656,39.993304]},
+ {"n":"宽板凳老灶火锅(清华同方店)","d":120,"a":116,"c":["火锅"],"s":["堂食"],"t":["辣","适合聚餐"],"l":[116.335141,39.997995]},
  {"n":"濠七·海南粉·糟粕醋牛肉粉(五道口店)","d":141,"a":null,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"],"l":[116.340525,39.999725]},
  {"n":"山西刀削面(五道口店)","d":141,"a":null,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"],"l":[116.352036,40.005081]},
  {"n":"食膳·咖喱主义健康餐","d":143,"a":null,"c":["轻食"],"s":["轻食","堂食","外卖"],"t":["清淡","适合一人食"],"l":[116.340425,39.999675]},
  {"n":"火炉火(五道口店)","d":144,"a":null,"c":["韩餐"],"s":["堂食"],"t":["适合聚餐"],"l":[116.340151,39.999905]},
  {"n":"洪火火·现炒小碗菜(北京店)","d":145,"a":null,"c":["中餐"],"s":["堂食","外卖"],"t":[],"l":[116.337624,39.998224]},
+ {"n":"沙县小吃(王庄路店)","d":147,"a":null,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"],"l":[116.340222,39.997976]},
+ {"n":"肉家乐炭火烤肉(王庄路店)","d":150,"a":81,"c":["烧烤"],"s":["堂食"],"t":["适合聚餐"],"l":[116.343011,39.998047]},
+ {"n":"遇叶日本料理(清华同方店)","d":150,"a":103,"c":["日料"],"s":["堂食"],"t":["清淡","适合聚餐"],"l":[116.342947,39.99789]},
+ {"n":"红辣椒湘菜家常菜(五道口店)","d":150,"a":null,"c":["川湘"],"s":["堂食"],"t":["辣","适合聚餐"],"l":[116.338801,39.993577]},
  {"n":"焰遇江湖菜(王庄路店)","d":160,"a":null,"c":["川湘"],"s":["堂食"],"t":["辣"],"l":[116.340275,39.997906]},
+ {"n":"漫咖啡(清华同方店)","d":197,"a":51,"c":["其他"],"s":["堂食","外卖"],"t":["咖啡","适合聚餐"],"l":[116.342018,40.001098]},
  {"n":"金掌勺东北菜(五道口店)","d":375,"a":null,"c":["东北菜"],"s":["堂食"],"t":["适合聚餐"],"l":[116.33547,39.997121]},
  {"n":"西郊宾馆-中餐厅","d":382,"a":null,"c":["中餐"],"s":["堂食"],"t":["有包间","适合聚餐"],"l":[116.34292,39.997178]},
+ {"n":"赏园餐厅","d":382,"a":null,"c":["中餐"],"s":["堂食"],"t":["适合聚餐","有包间"],"l":[116.319909,39.984843]},
  {"n":"渝湘小馆","d":388,"a":null,"c":["川湘"],"s":["堂食"],"t":["辣"],"l":[116.335349,39.997002]},
  {"n":"福福·南门铜锅涮肉(西王庄社区店)","d":389,"a":null,"c":["火锅"],"s":["堂食"],"t":["适合聚餐"],"l":[116.335459,39.997147]},
+ {"n":"巴依老爷(清华东门店)","d":389,"a":73,"c":["其他"],"s":["堂食"],"t":["清真","适合聚餐"],"l":[116.334724,39.996511]},
+ {"n":"喜茶(北京清华东南门店)","d":389,"a":27,"c":["其他"],"s":["堂食","外卖"],"t":["奶茶","适合一人食"],"l":[116.334248,39.996114]},
  {"n":"李鱻de湘菜·围炉土菜·深夜酒馆(五道口店)","d":397,"a":null,"c":["川湘"],"s":["堂食"],"t":["辣","适合聚餐"],"l":[116.334411,39.998852]},
+ {"n":"蜜雪冰城(北京语言大学店)","d":500,"a":null,"c":["其他"],"s":["堂食","外卖"],"t":["奶茶","适合一人食"],"l":[116.340354,39.99944]},
+ {"n":"兰喵酸奶(五道口店)","d":500,"a":null,"c":["其他"],"s":["堂食","外卖"],"t":["奶茶","适合一人食"],"l":[116.339593,39.992343]},
+ {"n":"TORCH CAFE火炬咖啡(五道口店)","d":500,"a":null,"c":["其他"],"s":["堂食","外卖"],"t":["咖啡","适合一人食"],"l":[116.338073,40.001965]},
+ {"n":"一点点金融学院店(成府路店)","d":500,"a":null,"c":["其他"],"s":["堂食","外卖"],"t":["奶茶","适合一人食"],"l":[116.339989,40.001978]},
+ {"n":"拾觉奶茶店(五道口店)","d":500,"a":null,"c":["其他"],"s":["堂食","外卖"],"t":["奶茶","适合一人食"],"l":[116.33572,39.993021]},
+ {"n":"学者驿站咖啡","d":500,"a":null,"c":["其他"],"s":["堂食","外卖"],"t":["咖啡","适合一人食"],"l":[116.341968,40.001137]},
  {"n":"梅子日本料理(创新大厦店)","d":600,"a":80,"c":["日料"],"s":["堂食"],"t":["适合一人食"],"e":1,"l":[116.344899,39.9959]},
+ {"n":"奈雪的茶(北京清华南门PRO店)","d":600,"a":null,"c":["其他"],"s":["堂食","外卖"],"t":["奶茶","适合一人食"],"l":[116.336064,39.99677]},
+ {"n":"MANNER COFFEE(荷清路店)","d":600,"a":null,"c":["其他"],"s":["堂食","外卖"],"t":["咖啡","适合一人食"],"l":[116.338708,39.995782]},
+ {"n":"Ricci Cafe(科技大厦店)","d":600,"a":null,"c":["其他"],"s":["堂食","外卖"],"t":["咖啡","适合一人食"],"l":[116.340603,39.995999]},
+ {"n":"DAWN CITY COFFEE & Etc·稻诚咖啡","d":600,"a":null,"c":["其他"],"s":["堂食","外卖"],"t":["咖啡","适合一人食"],"l":[116.342508,39.997202]},
  {"n":"香猪坊(五道口店)","d":750,"a":90,"c":["韩餐"],"s":["堂食"],"t":["适合聚餐"],"e":1,"l":[116.33689,39.991621]},
  {"n":"汉堡王(五道口店)","d":750,"a":35,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"],"e":1,"l":[116.334079,39.992489]},
  {"n":"永和大王(成府店)","d":750,"a":25,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"],"e":1,"l":[116.333849,39.992457]},
+ {"n":"正谈炸鸡·料理(五道口店)","d":750,"a":70,"c":["韩餐"],"s":["堂食"],"t":["辣","适合聚餐","常排队"],"l":[116.340325,39.999575]},
+ {"n":"金谷园饺子馆(五道口店)","d":750,"a":35,"c":["小吃快餐"],"s":["堂食"],"t":["适合一人食","常排队"],"l":[116.336462,39.993186]},
+ {"n":"芈重山老火锅(五道口店)","d":750,"a":99,"c":["火锅"],"s":["堂食"],"t":["辣","适合聚餐"],"l":[116.336656,39.993304]},
+ {"n":"首尔798创意韩国料理(五道口东源大厦店)","d":750,"a":92,"c":["韩餐"],"s":["堂食"],"t":["辣","适合聚餐"],"l":[116.336379,39.993122]},
+ {"n":"高兴火锅(五道口店)","d":750,"a":118,"c":["火锅"],"s":["堂食"],"t":["辣","适合聚餐"],"l":[116.338702,39.993261]},
+ {"n":"LUSH(五道口店)","d":750,"a":95,"c":["西餐"],"s":["堂食"],"t":["适合聚餐"],"l":[116.336624,39.992444]},
+ {"n":"酷烤餐厅(五道口店)","d":750,"a":60,"c":["烧烤"],"s":["堂食"],"t":["适合聚餐"],"l":[116.336509,39.993335]},
+ {"n":"方砖厂69号炸酱面(五道口店)","d":750,"a":null,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"],"l":[116.335986,39.993063]},
+ {"n":"烧鸟职人·居酒屋(五道口店)","d":750,"a":null,"c":["日料"],"s":["堂食"],"t":["适合聚餐"],"l":[116.336967,39.991841]},
+ {"n":"雕刻时光咖啡馆(五道口店)","d":750,"a":null,"c":["其他"],"s":["堂食","外卖"],"t":["咖啡","适合聚餐"],"l":[116.342428,40.000717]},
  {"n":"四季轻食(北语三层食堂店)","d":771,"a":28,"c":["轻食"],"s":["轻食","堂食","外卖"],"t":["清淡","适合一人食"],"l":[116.346473,39.994929]},
  {"n":"枣糕王","d":786,"a":10,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["常排队","适合一人食"],"l":[116.338368,39.993115]},
  {"n":"甲乙饼(五道口购物中心店)","d":786,"a":25,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"],"e":1,"l":[116.33899,39.991823]},
@@ -1148,7 +1219,7 @@ const SHOPS_BJ = [
  {"n":"池田寿司(五道口店)","d":786,"a":40,"c":["日料"],"s":["堂食","外卖"],"t":["适合一人食"],"e":1,"l":[116.339239,39.991851]},
  {"n":"夸父炸串(五道口店)","d":786,"a":30,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"],"e":1,"l":[116.33907,39.992089]},
  {"n":"一品焖锅(五道口购物中心店)","d":786,"a":70,"c":["中餐"],"s":["堂食"],"t":["适合聚餐"],"e":1,"l":[116.339125,39.992425]},
- {"n":"B WAGAS(五道口店)","d":786,"a":80,"c":["轻食"],"s":["轻食","堂食","外卖"],"t":["清淡"],"e":1,"l":[116.33954,39.992495]},
+ {"n":"B WAGAS(五道口店)","d":786,"a":80,"c":["轻食"],"s":["轻食","堂食"],"t":["清淡"],"e":1,"l":[116.33954,39.992495]},
  {"n":"麦当劳(五道口购物中心店)","d":786,"a":30,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"],"e":1,"l":[116.33963,39.991474]},
  {"n":"水木锦堂自助铁板烧(五道口店)","d":786,"a":160,"c":["烧烤"],"s":["堂食"],"t":["适合聚餐"],"e":1,"l":[116.339465,39.992268]},
  {"n":"葫芦娃火锅(五道口店)","d":786,"a":100,"c":["火锅"],"s":["堂食"],"t":["辣","适合聚餐"],"e":1,"l":[116.339595,39.992283]},
@@ -1168,6 +1239,19 @@ const SHOPS_BJ = [
  {"n":"汤城小厨(五道口购物中心店)","d":786,"a":90,"c":["粤菜"],"s":["堂食"],"t":["清淡","适合聚餐"],"e":1,"l":[116.330713,39.99593]},
  {"n":"老车记铁板烧(成府路店)","d":786,"a":50,"c":["烧烤"],"s":["堂食"],"t":["适合聚餐"],"e":1,"l":[116.329884,39.998299]},
  {"n":"蛙遇·十三香炭火蛙锅(五道口店)","d":786,"a":80,"c":["中餐"],"s":["堂食"],"t":["辣","适合聚餐"],"e":1,"l":[116.338319,39.993122]},
+ {"n":"权茂京宴(五道口购物中心店)","d":786,"a":120,"c":["中餐"],"s":["堂食"],"t":["适合聚餐","有包间"],"l":[116.339372,39.991853]},
+ {"n":"石头先生的烤炉(五道口店)","d":786,"a":30,"c":["其他"],"s":["堂食","外卖"],"t":["适合一人食"],"l":[116.339517,39.992506]},
+ {"n":"星巴克(五道口购物中心店)","d":786,"a":null,"c":["其他"],"s":["堂食","外卖"],"t":["咖啡","适合聚餐"],"l":[116.334725,39.996372]},
+ {"n":"CoCo都可(五道口购物中心店)","d":786,"a":14,"c":["其他"],"s":["堂食","外卖"],"t":["奶茶","适合一人食"],"l":[116.339204,39.992002]},
+ {"n":"茶百道(五道口购物中心店)","d":786,"a":null,"c":["其他"],"s":["堂食","外卖"],"t":["奶茶","适合一人食"],"l":[116.339193,39.992057]},
+ {"n":"霸王茶姬(五道口购物中心店)","d":786,"a":null,"c":["其他"],"s":["堂食","外卖"],"t":["奶茶","适合一人食"],"l":[116.339571,39.992201]},
+ {"n":"茉酸奶(五道口购物中心店)","d":786,"a":null,"c":["其他"],"s":["堂食","外卖"],"t":["奶茶","适合一人食"],"l":[116.339194,39.992035]},
+ {"n":"Salud撒露欧洲冻酸奶(五道口购物中心店)","d":786,"a":28,"c":["其他"],"s":["堂食","外卖"],"t":["甜品","适合一人食"],"l":[116.343065,39.998207]},
+ {"n":"青初抹茶(五道口购物中心店)","d":786,"a":31,"c":["其他"],"s":["堂食","外卖"],"t":["甜品","适合一人食"],"l":[116.339242,39.991854]},
+ {"n":"欺负酸奶·奶茶(五道口购物中心店)","d":786,"a":16,"c":["其他"],"s":["堂食","外卖"],"t":["奶茶","适合一人食"],"l":[116.339336,39.991922]},
+ {"n":"鲜芋仙(五道口购物中心店)","d":786,"a":28,"c":["其他"],"s":["堂食","外卖"],"t":["甜品","适合聚餐"],"l":[116.339617,39.991857]},
+ {"n":"Seesaw Coffee(北京五道口购物中心店)","d":786,"a":38,"c":["其他"],"s":["堂食","外卖"],"t":["咖啡","适合一人食"],"l":[116.339588,39.992274]},
+ {"n":"一芳水果茶(五道口购物中心店)","d":786,"a":17,"c":["其他"],"s":["堂食","外卖"],"t":["奶茶","适合一人食"],"l":[116.339336,39.991922]},
  {"n":"赛百味(Subway)北京五道口购物中心店","d":786,"a":33,"c":["轻食"],"s":["轻食","堂食","外卖"],"t":["清淡","适合一人食"],"l":[116.338985,39.991846]},
  {"n":"呷哺呷哺(五道口华联店)","d":787,"a":38,"c":["火锅"],"s":["堂食"],"t":["适合一人食"],"e":1,"l":[116.338744,40.005979]},
  {"n":"萨莉亚(五道口店)","d":787,"a":35,"c":["西餐"],"s":["堂食"],"t":["适合一人食"],"e":1,"l":[116.347738,40.001332]},
@@ -1175,6 +1259,7 @@ const SHOPS_BJ = [
  {"n":"流忙村(五道口店)","d":820,"a":70,"c":["韩餐"],"s":["堂食"],"t":["适合聚餐"],"e":1,"l":[116.338857,39.993148]},
  {"n":"广味潮鲜·一品潮滋味(五道口店)","d":820,"a":80,"c":["粤菜"],"s":["堂食"],"t":["清淡"],"e":1,"l":[116.333332,39.992288]},
  {"n":"乐园夜市场(五道口店)","d":820,"a":120,"c":["韩餐"],"s":["堂食"],"t":["适合聚餐"],"e":1,"l":[116.336856,39.991883]},
+ {"n":"先启半步颠小酒馆(五道口店)","d":820,"a":88,"c":["川湘"],"s":["堂食"],"t":["辣","适合聚餐"],"l":[116.33857,39.993495]},
  {"n":"肯德基(五道口店)","d":860,"a":30,"c":["小吃快餐"],"s":["堂食","外卖"],"t":["适合一人食"],"e":1,"l":[116.334545,39.99636]},
  {"n":"管氏翅吧(五道口店)","d":860,"a":94,"c":["烧烤"],"s":["堂食"],"t":["适合聚餐"],"e":1,"l":[116.336463,39.993139]},
  {"n":"FOODBOWL超级碗(启迪科技大厦D座店)","d":920,"a":42,"c":["轻食"],"s":["轻食","堂食","外卖"],"t":["清淡","适合一人食"],"l":[116.331155,39.993294]},
@@ -1184,7 +1269,10 @@ const SHOPS_BJ = [
  {"n":"水平有限螺蛳粉","d":null,"a":34,"c":["粉面"],"s":["堂食","外卖"],"t":["适合一人食"],"l":[116.334241,39.99248]},
  {"n":"小炉匠炭火烤肉(五道口店)","d":null,"a":86,"c":["烧烤"],"s":["堂食"],"t":["适合聚餐"],"l":[116.334382,39.996236]},
  {"n":"大漠小栈创意新疆菜(五道口店)","d":null,"a":null,"c":["其他"],"s":["堂食"],"t":["适合聚餐"],"l":[116.337247,39.9964]},
- {"n":"皇家咖喱印度餐厅","d":null,"a":null,"c":["其他"],"s":["堂食"],"t":[],"l":[116.340388,39.999802]}
+ {"n":"皇家咖喱印度餐厅","d":null,"a":null,"c":["其他"],"s":["堂食"],"t":[],"l":[116.340388,39.999802]},
+ {"n":"秀儿四九城·新京菜(五道口店)","d":null,"a":180,"c":["中餐"],"s":["堂食"],"t":["适合聚餐","有包间"],"l":[116.333353,39.993749]},
+ {"n":"天厨妙香素食馆(五道口店)","d":null,"a":85,"c":["中餐"],"s":["堂食"],"t":["清淡","适合聚餐"],"l":[116.329179,39.995263]},
+ {"n":"Green House德式餐吧(五道口店)","d":null,"a":null,"c":["西餐"],"s":["堂食"],"t":["适合聚餐"],"l":[116.338985,39.991846]}
 ];
 
 const EXTRA_SHOP_COORDS = {"hz":{"沙县小吃集团(杭州第139号店)":[120.225204,30.207614]},"sh":{"赛百味 SUBWAY(今潮8弄店)":[121.484312,31.251358],"重庆酸辣粉(塘沽路分店)":[121.482525,31.244175]},"sz":{"PiKU正宗老北京铜锅涮羊肉":[113.947184,22.527797],"九州丰和智慧食堂(百度国际大厦西塔楼店)":[113.942482,22.524399],"华科研饕荟·海鲜火锅·私房菜":[113.944425,22.529725],"老开封羊肉烩面·胡辣汤(北理工创新大厦店)":[113.942225,22.527175],"西北楼兰州牛肉面(迅雷大厦店)":[113.946212,22.532247],"赛百味生态科技园店":[113.953675,22.530925],"金百味中式(留创店)":[113.947575,22.530475]},"bj":{"AU咖啡(清华同方店)":[116.339326,39.999848],"CoCo都可(五道口购物中心店)":[116.339204,39.992002],"DAWN CITY COFFEE & Etc·稻诚咖啡":[116.342508,39.997202],"Green House德式餐吧(五道口店)":[116.338985,39.991846],"LUSH(五道口店)":[116.336624,39.992444],"MANNER COFFEE(荷清路店)":[116.338708,39.995782],"Manner Coffee(五道口购物中心店)":[116.339588,39.992274],"Ricci Cafe(科技大厦店)":[116.340603,39.995999],"Salud撒露欧洲冻酸奶(五道口购物中心店)":[116.343065,39.998207],"Seesaw Coffee(北京五道口购物中心店)":[116.339588,39.992274],"TORCH CAFE火炬咖啡(五道口店)":[116.338073,40.001965],"一点点金融学院店(成府路店)":[116.339989,40.001978],"一芳水果茶(五道口购物中心店)":[116.339336,39.991922],"三顺韩式炸鸡店":[116.342068,40.001058],"先启半步颠小酒馆(五道口店)":[116.33857,39.993495],"八大碗李店(御都美食城店)":[116.335037,39.998314],"兰喵酸奶(五道口店)":[116.339593,39.992343],"喜茶(北京清华东南门店)":[116.334248,39.996114],"夜焰串吧":[116.335024,39.998368],"天厨妙香素食馆(五道口店)":[116.329179,39.995263],"奈雪的茶(北京清华南门PRO店)":[116.336064,39.99677],"好私烧便当":[116.335476,40.000438],"学者驿站咖啡":[116.341968,40.001137],"宽板凳老灶火锅(清华同方店)":[116.335141,39.997995],"山里城重庆小面":[116.342357,39.977517],"巴依老爷(清华东门店)":[116.334724,39.996511],"常记蚝味鲜(五道口店)":[116.334967,39.998749],"库迪咖啡(清华同方D座西大堂店)":[116.338712,39.998303],"御都食府(清华同方科技广场店)":[116.342116,40.001018],"拾觉奶茶店(五道口店)":[116.33572,39.993021],"擎小儿牛肉面":[116.341917,40.001176],"方砖厂69号炸酱面(五道口店)":[116.335986,39.993063],"昆朝·韩国料理(五道口店)":[116.340545,39.9996],"星巴克(五道口购物中心店)":[116.334725,39.996372],"权茂京宴(五道口购物中心店)":[116.339372,39.991853],"杨平牛肠(五道口店)":[116.3403,39.999599],"欺负酸奶·奶茶(五道口购物中心店)":[116.339336,39.991922],"正谈炸鸡·料理(五道口店)":[116.340325,39.999575],"永济面都饺子刀削面(王庄路)":[116.33632,40.001251],"江南烤肉":[116.343065,39.999621],"沙县小吃(王庄路店)":[116.340222,39.997976],"清月里地摊烤肉小火锅(五道口店)":[116.338702,39.993261],"漫咖啡(清华同方店)":[116.342018,40.001098],"烧鸟职人·居酒屋(五道口店)":[116.336967,39.991841],"牛鼎鸿兰州牛肉面(总店)":[116.340344,39.99978],"瑞幸咖啡(成府路店)":[116.334978,39.993032],"瑞幸咖啡(清华同方科技广场A座店)":[116.339326,39.999848],"石头先生的烤炉(五道口店)":[116.339517,39.992506],"秀儿四九城·新京菜(五道口店)":[116.333353,39.993749],"穆沙烧烤·新疆菜(五道口清华同方店)":[116.338611,39.992552],"穆沙西域主题餐厅(清华同方科技广场店)":[116.335163,39.999886],"红辣椒湘菜家常菜(五道口店)":[116.338801,39.993577],"老佛爷铜炉蛙锅(五道口店)":[116.339325,39.999825],"肉家乐炭火烤肉(王庄路店)":[116.343011,39.998047],"芈重山老火锅(五道口店)":[116.336656,39.993304],"茉酸奶(五道口购物中心店)":[116.339194,39.992035],"茶百道(五道口购物中心店)":[116.339193,39.992057],"蜜雪冰城(东源大厦店)":[116.340354,39.99944],"蜜雪冰城(北京语言大学店)":[116.340354,39.99944],"赏园餐厅":[116.319909,39.984843],"赛百味(清华科技园店)":[116.332112,39.993716],"遇叶日本料理(清华同方店)":[116.342947,39.99789],"酒道口KOREANPUB(五道口店)":[116.339588,39.992274],"酷烤餐厅(五道口店)":[116.336509,39.993335],"醉爱黄焖鸡米饭排骨米饭":[116.335163,39.997942],"金谷园饺子馆(五道口店)":[116.336462,39.993186],"金驼源美食坊(五道口店)":[116.339248,39.992155],"雕刻时光咖啡馆(五道口店)":[116.342428,40.000717],"雪冰咖啡(五道口店)":[116.338592,39.993285],"霸王茶姬(五道口购物中心店)":[116.339571,39.992201],"青初抹茶(五道口购物中心店)":[116.339242,39.991854],"首尔798创意韩国料理(五道口东源大厦店)":[116.336379,39.993122],"高兴火锅(五道口店)":[116.338702,39.993261],"鲜芋仙(五道口购物中心店)":[116.339617,39.991857]}};
@@ -1409,10 +1497,16 @@ async function initCloudAndAuth(){
   const headers = {};
   if(state.authToken) headers["Authorization"] = "Bearer " + state.authToken;
 
-  // 1. 检查 URL 是否带有飞书 OAuth 回调 code
+  // 1. 检查 URL 是否带有飞书 OAuth 回调 code（读取后立即同步清理地址栏，避免 initAutoShake 拿旧 URL 计算 JSAPI 签名失效）
   const params = new URLSearchParams(location.search);
   const oauthCode = params.get("code");
   const oauthState = params.get("state");
+  if(oauthCode || oauthState){
+    params.delete("code");
+    params.delete("state");
+    const qs = params.toString();
+    history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
+  }
   if(oauthState && AREAS[oauthState]){
     state.area = oauthState;
     try{ localStorage.setItem(LS_AREA, oauthState); }catch(e){}
@@ -1434,11 +1528,6 @@ async function initCloudAndAuth(){
         toast("欢迎，" + d.user.name);
       }
     }catch(e){}
-    // 清理地址栏里的 code 参数
-    params.delete("code");
-    params.delete("state");
-    const qs = params.toString();
-    history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
   }
 
   // 1.5 提前发起云端数据拉取：不等 /api/auth 与属地识别，两路并行可省 1~2 秒
@@ -1581,6 +1670,12 @@ function switchArea(k, isManual, isGeoAuto){
   if(k===state.area) return;
   state.area = k;
   state.catFilter = null;
+  state.distAll = false;
+  state.rankQuery = "";
+  const rsIn = document.getElementById("rankSearchIn");
+  const rsCl = document.getElementById("rankSearchClear");
+  if(rsIn) rsIn.value = "";
+  if(rsCl) rsCl.style.display = "none";
   state.mapCat = "all";
   state.mapPick = null;
   if(!state.meet.dirty) syncMeetWithArea(k);
@@ -1920,6 +2015,10 @@ function handleShakeAcc(cur, threshold){
   if(!prevAcc){ prevAcc = cur; return; }
   const dx = cur.x-prevAcc.x, dy = cur.y-prevAcc.y, dz = cur.z-prevAcc.z;
   prevAcc = cur;
+  if(state.tab!=="eat") return;
+  if(document.getElementById("mask").classList.contains("on")) return;
+  if(document.getElementById("lb").classList.contains("on")) return;
+  if(document.getElementById("areaWrap").classList.contains("open")) return;
   const d = Math.sqrt(dx*dx + dy*dy + dz*dz);
   const now = Date.now();
   if(d>threshold && now-lastShakeAt>1500){
@@ -2090,20 +2189,53 @@ async function initAutoShake(){
 function renderRank(){
   const body = document.getElementById("rankBody");
   const shops = curShops();
-  if(state.rank!=="map" && vastMapInst){
+  const q = String(state.rankQuery || "").trim().toLowerCase();
+  const segEl = document.getElementById("segRank");
+  if(segEl) segEl.style.display = q ? "none" : "";
+
+  if((q || state.rank!=="map") && vastMapInst){
     try{ vastMapInst.remove(); }catch(e){}
     vastMapInst = null; vastMapLayerGroup = null;
   }
+
+  if(q){
+    const matched = shops.filter(s=>{
+      const hay = (s.n + " " + (s.c||[]).join(" ") + " " + (s.t||[]).join(" ") + " " + (s.s||[]).join(" ")).toLowerCase();
+      return hay.indexOf(q) >= 0;
+    }).sort((a,b)=>(a.d==null?1e9:a.d)-(b.d==null?1e9:b.d));
+    if(!matched.length){
+      body.innerHTML = `<div class="empty"><div class="ic">🔍</div><h3>没搜到「${esc(state.rankQuery)}」</h3>
+        <p>试试换个关键词（如：面、湘菜、轻食、清真）。</p></div>`;
+    }else{
+      body.innerHTML = `
+        <div style="font-size:12px;color:var(--sub);margin:0 2px 9px">共搜到 <b>${matched.length}</b> 家门店，点击即可看评或写评价</div>
+        <div class="ranklist">${matched.map((s,i)=>{
+          const st = stats(s.n);
+          return `<div class="ritem" data-n="${encodeURIComponent(s.n)}">
+            <span class="rank ${i<3?"top":""}">${i+1}</span>
+            <span class="info"><b class="n">${esc(s.n)}</b><span class="m">${esc(s.c[0])} · ${priceText(s.a)}</span>${st.dims?`<span class="dims">${dimsText(st.dims)}</span>`:""}</span>
+            <span class="side"><b class="v">${s.d==null?"—":s.d+"m"}</b><span class="s">${st.count?st.avg.toFixed(1)+"分":"待评"}</span></span>
+          </div>`;
+        }).join("")}</div>`;
+    }
+    return;
+  }
+
   if(state.rank==="dist"){
-    const list = shops.slice().sort((a,b)=>(a.d==null?1e9:a.d)-(b.d==null?1e9:b.d)).slice(0,20);
+    const sorted = shops.slice().sort((a,b)=>(a.d==null?1e9:a.d)-(b.d==null?1e9:b.d));
+    const limit = state.distAll ? sorted.length : 30;
+    const list = sorted.slice(0, limit);
+    const moreHtml = (!state.distAll && sorted.length > limit)
+      ? `<button type="button" class="more-btn" data-act="dist-more">展开全部 ${sorted.length} 家周边门店 ▾</button>`
+      : "";
     body.innerHTML = `<div class="ranklist">${list.map((s,i)=>{
       const st = stats(s.n);
       return `<div class="ritem" data-n="${encodeURIComponent(s.n)}">
         <span class="rank ${i<3?"top":""}">${i+1}</span>
-        <span class="info"><b class="n">${s.n}</b><span class="m">${s.c[0]} · ${priceText(s.a)}</span>${st.dims?`<span class="dims">${dimsText(st.dims)}</span>`:""}</span>
+        <span class="info"><b class="n">${esc(s.n)}</b><span class="m">${esc(s.c[0])} · ${priceText(s.a)}</span>${st.dims?`<span class="dims">${dimsText(st.dims)}</span>`:""}</span>
         <span class="side"><b class="v">${s.d==null?"—":s.d+"m"}</b><span class="s">${st.count?st.avg.toFixed(1)+"分":"待评"}</span></span>
       </div>`;
-    }).join("")}</div>`;
+    }).join("")}${moreHtml}</div>`;
   }else if(state.rank==="score"){
     const scored = shops.map(s=>({s,st:stats(s.n)})).filter(x=>x.st.count>0).sort((a,b)=>b.st.avg-a.st.avg);
     if(!scored.length){
@@ -2113,7 +2245,7 @@ function renderRank(){
       body.innerHTML = `<div class="ranklist">${scored.map((x,i)=>`
         <div class="ritem" data-n="${encodeURIComponent(x.s.n)}">
           <span class="rank ${i<3?"top":""}">${i+1}</span>
-          <span class="info"><b class="n">${x.s.n}</b><span class="m">${x.s.c[0]} · ${priceText(x.s.a)}</span><span class="dims">${dimsText(x.st.dims)}</span></span>
+          <span class="info"><b class="n">${esc(x.s.n)}</b><span class="m">${esc(x.s.c[0])} · ${priceText(x.s.a)}</span><span class="dims">${dimsText(x.st.dims)}</span></span>
           <span class="side"><b class="v">${x.st.avg.toFixed(1)}</b><span class="s">${x.st.count} 条</span></span>
         </div>`).join("")}</div>`;
     }
@@ -2476,8 +2608,9 @@ function openSheet(shop){
   document.getElementById("sheetMeta").textContent =
     `${shop.c[0]} · ${distText(shop.d,shop.e)} · ${priceText(shop.a)}` + (st.count?` · ${st.avg.toFixed(1)} 分（${st.count} 条）`:" · 还没有评价");
   document.getElementById("sheetBody").innerHTML = `
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
-      ${st.dims? `<div class="r-dims" style="margin:0;padding:8px 11px;background:#FCF8F4;border-radius:10px;flex:1">${dimsText(st.dims)}</div>` : `<span style="font-size:12px;color:var(--sub)">从 ${esc(curArea().building)} 出发可一键导航</span>`}
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px;flex-wrap:wrap">
+      ${st.dims? `<div class="r-dims" style="margin:0;padding:8px 11px;background:#FCF8F4;border-radius:10px;flex:1;min-width:170px">${dimsText(st.dims)}</div>` : `<span style="font-size:12px;color:var(--sub);flex:1">从 ${esc(curArea().building)} 出发</span>`}
+      ${getShopLoc(shop) ? `<button type="button" class="btn btn-line btn-sm" id="sheetMapBtn" style="flex:none">📍 地图位置</button>` : ""}
       <button type="button" class="btn btn-pk btn-sm" id="sheetNavBtn" style="flex:none">🗺️ 步行导航</button>
     </div>
     <div class="card" style="margin-bottom:14px">
@@ -2530,6 +2663,29 @@ function bindSheet(){
   document.getElementById("submitRev").onclick = submitRev;
   const navB = document.getElementById("sheetNavBtn");
   if(navB) navB.onclick = ()=>openAmapNav(state.sheetShop);
+  const mapB = document.getElementById("sheetMapBtn");
+  if(mapB) mapB.onclick = ()=>jumpToShopOnMap(state.sheetShop);
+}
+function jumpToShopOnMap(shop){
+  if(!shop) return;
+  document.getElementById("mask").classList.remove("on");
+  state.tab = "rank";
+  state.rank = "map";
+  state.rankQuery = "";
+  const rsIn = document.getElementById("rankSearchIn");
+  const rsCl = document.getElementById("rankSearchClear");
+  if(rsIn) rsIn.value = "";
+  if(rsCl) rsCl.style.display = "none";
+  state.mapCat = "all";
+  state.mapPick = shop;
+  document.querySelectorAll("#tabbar button").forEach(x=>x.classList.toggle("on", x.dataset.tab==="rank"));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on", v.id==="view-rank"));
+  document.querySelectorAll("#segRank button").forEach(x=>x.classList.toggle("on", x.dataset.v==="map"));
+  renderRank();
+  setTimeout(()=>{
+    const pt = getShopLoc(shop);
+    if(vastMapInst && pt) vastMapInst.setView([pt[1], pt[0]], 17, {animate:true});
+  }, 180);
 }
 
 /* ====== 图片：压缩 + 预览 ====== */
@@ -2757,10 +2913,19 @@ function renderRevList(shop){
 }
 
 /* ====== 多人约饭 · 公平选点 (Where to Eat) ====== */
+const CITY_MEET_PRESETS = {
+  "杭州": AREAS.hz.meetSeeds,
+  "上海": AREAS.sh.meetSeeds,
+  "深圳": AREAS.sz.meetSeeds,
+  "北京": AREAS.bj.meetSeeds,
+  "广州": [{name:"我",location:"珠江新城地铁站"},{name:"同事A",location:"体育西路地铁站"},{name:"同事B",location:"琶洲地铁站"}]
+};
+const MODE_ICON_MAP = { transit:"🚇", driving:"🚕", bicycle:"🚲", walking:"🚶" };
 function syncMeetWithArea(areaKey){
   const a = AREAS[areaKey] || AREAS.hz;
   state.meet.city = a.city;
   state.meet.participants = a.meetSeeds.map(p=>({name:p.name, location:p.location}));
+  state.meet.userEditedLocs = false;
   state.meet.result = null;
 }
 function updateMeetKeyUI(){
@@ -2889,10 +3054,13 @@ function renderMeetResultBox(){
   const candHtml = res.candidates.map((c, idx)=>{
     const baseN = String(c.name||"").replace(/\(.*?\)|（.*?）/g,"");
     const inVast = shopSet.has(baseN);
+    const recKey = c.recommendedModeKey || (c.recommendedMode==="驾车/打车"?"driving":c.recommendedMode==="地铁公交"?"transit":c.recommendedMode==="步行"?"walking":"bicycle");
     const routesHtml = (c.routes||[]).map(person=>{
-      const entries = Object.values(person.modes||{}).filter(Boolean);
-      const headRight = entries.map(m=>`${Math.round(m.minutes)}分钟${m.departure?`(${m.departure}出发)`:""}`).join(" / ");
-      const det = entries.map(m=>m.detail).filter(Boolean).join(" ｜ ");
+      const entries = Object.entries(person.modes||{})
+        .filter(([,v])=>Boolean(v))
+        .sort(([ka],[kb])=>(ka===recKey?-1:kb===recKey?1:0));
+      const headRight = entries.map(([k,m])=>`${MODE_ICON_MAP[k]||""}${Math.round(m.minutes)}分钟${m.departure?`(${m.departure}出发)`:""}`).join(" / ");
+      const det = entries.map(([,m])=>m.detail).filter(Boolean).join(" ｜ ");
       return `<div class="meet-r-row">
         <div class="meet-r-hd"><span>${esc(person.name)}</span><em>${esc(headRight || "—")}</em></div>
         ${det?`<div class="meet-r-dt">${esc(det)}</div>`:""}
@@ -2933,14 +3101,14 @@ function renderMeetResultBox(){
     btn.onclick = ()=>{
       const c = res.candidates[+btn.dataset.meetCopy];
       if(!c) return;
+      const recKey = c.recommendedModeKey || (c.recommendedMode==="驾车/打车"?"driving":c.recommendedMode==="地铁公交"?"transit":c.recommendedMode==="步行"?"walking":"bicycle");
       const lines = [
         `【VAST 约饭 · 公平选点】${res.city || state.meet.city} · ${c.name}`,
         `📍 ${c.detail || ""}`,
         `⏱️ ${c.recommendedMode}：平均 ${Math.round(c.avg)} 分钟｜最慢 ${Math.round(c.max)} 分钟｜时差 ${Math.round(c.spread)} 分钟`,
         ...(c.routes||[]).map(p=>{
-          const ms = Object.values(p.modes||{}).filter(Boolean);
-          const m0 = ms[0];
-          return m0 ? `· ${p.name}：约 ${Math.round(m0.minutes)} 分钟${m0.departure?`（建议 ${m0.departure} 出发）`:""}｜${m0.detail}` : `· ${p.name}：路线待查`;
+          const mBest = (p.modes && p.modes[recKey]) || Object.values(p.modes||{}).filter(Boolean)[0];
+          return mBest ? `· ${p.name}：约 ${Math.round(mBest.minutes)} 分钟${mBest.departure?`（建议 ${mBest.departure} 出发）`:""}｜${mBest.detail}` : `· ${p.name}：路线待查`;
         }),
         c.amapUrl ? `🗺️ 导航：${c.amapUrl}` : ""
       ].filter(Boolean);
@@ -2956,6 +3124,7 @@ function bindMeetEvents(){
     if(e.target.dataset.mpName !== undefined){
       state.meet.participants[+e.target.dataset.mpName].name = e.target.value;
     }else if(e.target.dataset.mpLoc !== undefined){
+      state.meet.userEditedLocs = true;
       state.meet.participants[+e.target.dataset.mpLoc].location = e.target.value;
     }
   });
@@ -2963,12 +3132,14 @@ function bindMeetEvents(){
     const del = e.target.closest("[data-mp-del]");
     if(!del || state.meet.participants.length<=2) return;
     state.meet.dirty = true;
+    state.meet.userEditedLocs = true;
     state.meet.participants.splice(+del.dataset.mpDel, 1);
     renderMeetParticipants();
   });
   document.getElementById("meetAddBtn").onclick = ()=>{
     if(state.meet.participants.length>=6) return;
     state.meet.dirty = true;
+    state.meet.userEditedLocs = true;
     state.meet.participants.push({name:`同伴${state.meet.participants.length}`, location:""});
     renderMeetParticipants();
     const ins = list.querySelectorAll("[data-mp-loc]");
@@ -2983,8 +3154,14 @@ function bindMeetEvents(){
   document.getElementById("meetCityChips").onclick = e=>{
     const b = e.target.closest("[data-mcity]");
     if(!b) return;
+    const nextCity = b.dataset.mcity;
+    if(nextCity === state.meet.city) return;
     state.meet.dirty = true;
-    state.meet.city = b.dataset.mcity;
+    state.meet.city = nextCity;
+    state.meet.result = null;
+    if(!state.meet.userEditedLocs && CITY_MEET_PRESETS[nextCity]){
+      state.meet.participants = CITY_MEET_PRESETS[nextCity].map(p=>({name:p.name, location:p.location}));
+    }
     renderMeetView();
   };
   document.getElementById("meetFoodChips").onclick = e=>{
@@ -3066,7 +3243,25 @@ document.addEventListener("click", e=>{
   if(wrap && !wrap.contains(e.target)) wrap.classList.remove("open");
 });
 
+document.getElementById("rankSearchIn").oninput = e=>{
+  state.rankQuery = e.target.value || "";
+  document.getElementById("rankSearchClear").style.display = state.rankQuery ? "" : "none";
+  renderRank();
+};
+document.getElementById("rankSearchClear").onclick = ()=>{
+  state.rankQuery = "";
+  document.getElementById("rankSearchIn").value = "";
+  document.getElementById("rankSearchClear").style.display = "none";
+  renderRank();
+};
+
 document.getElementById("rankBody").onclick = e=>{
+  const moreBtn = e.target.closest("[data-act='dist-more']");
+  if(moreBtn){
+    state.distAll = true;
+    renderRank();
+    return;
+  }
   const backBtn = e.target.closest("[data-act='cat-back']");
   if(backBtn){
     state.catFilter = null;
@@ -3090,7 +3285,11 @@ document.getElementById("rankBody").onclick = e=>{
   const item = e.target.closest(".ritem");
   if(!item) return;
   const name = decodeURIComponent(item.dataset.n);
-  const shop = curShops().find(s=>s.n===name);
+  let shop = curShops().find(s=>s.n===name);
+  if(!shop && state.cloudWaimaiByArea && state.cloudWaimaiByArea[state.area]){
+    const wm = state.cloudWaimaiByArea[state.area].find(w=>w.n===name);
+    if(wm) shop = {n:wm.n, d:null, a:wm.a!=null?wm.a:null, c:[wm.c||"外卖"], s:["外卖"], t:wm.t?[wm.t]:[]};
+  }
   if(shop) openSheet(shop);
   else toast("这家还没进店铺库，暂时看不了详情");
 };

@@ -153,6 +153,7 @@ async function buildRecommendation(payload, key, geocoded) {
       lat: person.point.lat,
     })),
     recommendedMode: modeLabel(selected.score.mode),
+    recommendedModeKey: selected.score.mode,
     strategy: payload.strategy || "max",
     plans: summarizeRoutes(selected.routes, payload.modes),
     candidates: finalists.map((candidate, index) => ({
@@ -163,6 +164,7 @@ async function buildRecommendation(payload, key, geocoded) {
       cost: candidate.restaurant.cost,
       location: candidate.restaurant.location,
       recommendedMode: modeLabel(candidate.score.mode),
+      recommendedModeKey: candidate.score.mode,
       spread: candidate.score.spread,
       max: candidate.score.max,
       avg: candidate.score.avg,
