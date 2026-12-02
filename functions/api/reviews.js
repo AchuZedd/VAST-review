@@ -6,7 +6,9 @@ import {
   isCloudConfigured,
   jsonResponse,
   listAllBitableRecords,
+  signRecordToken,
   uploadBase64ImageToBitable,
+  verifyRecordToken,
 } from "../_lib/feishu.js";
 
 const VALID_AREAS = new Set(["hz", "sh", "sz", "bj"]);
@@ -263,16 +265,137 @@ export async function onRequest(context) {
     }
   }
 
-  if (request.method === "POST") {
+  if (request.method === "POST" || request.method === "PUT" || request.method === "DELETE") {
     const user = await getRequestUser(request, cfg);
-    if (!user && !cfg.allowGuestReview) {
-      return jsonResponse({ ok: false, needLogin: true, error: "请先使用飞书登录再提交评价" }, 401);
-    }
-
     let body = {};
     try {
       body = await request.json();
     } catch {}
+
+    const action =
+      request.method === "DELETE" || body.action === "delete"
+        ? "delete"
+        : request.method === "PUT" || body.action === "update"
+        ? "update"
+        : "create";
+
+    if (action === "delete" || action === "update") {
+      const recordId = String(body.recordId || "").trim();
+      const editToken = String(body.editToken || "").trim();
+      if (!/^rec[A-Za-z0-9]+$/.test(recordId)) {
+        return jsonResponse({ ok: false, error: "无效的评价记录 ID" }, 400);
+      }
+
+      try {
+        const tenantToken = await getTenantAccessToken(cfg);
+        const recUrl = `${cfg.feishuBase}/open-apis/bitable/v1/apps/${encodeURIComponent(cfg.bitableAppToken)}/tables/${encodeURIComponent(cfg.reviewsTableId)}/records/${encodeURIComponent(recordId)}`;
+        const getResp = await fetch(recUrl, {
+          headers: { Authorization: `Bearer ${tenantToken}` },
+        });
+        const getData = await getResp.json();
+        if (getData.code !== 0 || !getData.data?.record) {
+          return jsonResponse({ ok: false, error: "未找到该条评价或已被删除" }, 404);
+        }
+
+        const existingFields = getData.data.record.fields || {};
+        const ownerOpenId = asText(existingFields["评价人OpenID"]).trim();
+        const isFeishuOwner = Boolean(user?.openId && ownerOpenId && user.openId === ownerOpenId);
+        const hasValidToken = await verifyRecordToken(recordId, editToken, cfg.appSecret);
+        if (!isFeishuOwner && !hasValidToken) {
+          return jsonResponse({ ok: false, error: "只能修改或删除自己发布的评价" }, 403);
+        }
+
+        if (action === "delete") {
+          const delResp = await fetch(recUrl, {
+            method: "DELETE",
+            headers: { Authorization: `Bearer ${tenantToken}` },
+          });
+          const delData = await delResp.json();
+          if (delData.code !== 0) {
+            throw new Error(`删除评价失败: ${delData.msg || JSON.stringify(delData)}`);
+          }
+          waitUntil(context, purgeReviewsCache(url.origin));
+          return jsonResponse({ ok: true, deletedId: recordId });
+        }
+
+        // action === "update"
+        const taste = Math.min(5, Math.max(1, Number(body.taste) || 0));
+        const value = Math.min(5, Math.max(1, Number(body.value) || 0));
+        const speed = Math.min(5, Math.max(1, Number(body.speed) || 0));
+        const envVal = Math.min(5, Math.max(1, Number(body.env) || 0));
+        const again = Boolean(body.again);
+        const text = String(body.text || "").trim();
+        const rawPhotos = Array.isArray(body.photos) ? body.photos.slice(0, 3) : [];
+        if (!taste || !value || !speed || !envVal || text.length < 8) {
+          return jsonResponse({ ok: false, error: "请打满四个维度且评语不少于 8 个字" }, 400);
+        }
+
+        const resolvedTokens = await Promise.all(
+          rawPhotos.map(async (p, i) => {
+            const s = String(p || "").trim();
+            const existingMatch = /^\/api\/photo\?token=([A-Za-z0-9_-]{10,128})$/.exec(s);
+            if (existingMatch) return existingMatch[1];
+            return uploadBase64ImageToBitable(s, i + 1, cfg.bitableAppToken, tenantToken, cfg.feishuBase).catch(() => null);
+          })
+        );
+        const fileTokens = resolvedTokens.filter(Boolean);
+        const avg = Math.round(((taste + value + speed + envVal) / 4) * 10) / 10;
+        const now = Date.now();
+        const authorName = user?.name || asText(existingFields["评价人"]).trim() || "同事";
+
+        const updateFields = {
+          综合分: avg,
+          口味: taste,
+          性价比: value,
+          出餐速度: speed,
+          环境: envVal,
+          还会再来: again,
+          一句话评价: text,
+          评价时间: now,
+          实拍图: fileTokens.map((t) => ({ file_token: t })),
+        };
+
+        const putResp = await fetch(recUrl, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json; charset=utf-8",
+            Authorization: `Bearer ${tenantToken}`,
+          },
+          body: JSON.stringify({ fields: updateFields }),
+        });
+        const putData = await putResp.json();
+        if (putData.code !== 0) {
+          throw new Error(`更新评价失败: ${putData.msg || JSON.stringify(putData)}`);
+        }
+
+        waitUntil(context, purgeReviewsCache(url.origin));
+        const nextEditToken = await signRecordToken(recordId, cfg.appSecret);
+        return jsonResponse({
+          ok: true,
+          editToken: nextEditToken,
+          review: {
+            id: recordId,
+            taste,
+            value,
+            speed,
+            env: envVal,
+            again,
+            text,
+            by: authorName,
+            openId: ownerOpenId,
+            ts: now,
+            photos: fileTokens.map((t) => `/api/photo?token=${encodeURIComponent(t)}`),
+          },
+        });
+      } catch (err) {
+        return jsonResponse({ ok: false, error: err.message || "操作评价失败" }, 500);
+      }
+    }
+
+    // action === "create"
+    if (!user && !cfg.allowGuestReview) {
+      return jsonResponse({ ok: false, needLogin: true, error: "请先使用飞书登录再提交评价" }, 401);
+    }
 
     const area = VALID_AREAS.has(body.area) ? body.area : "hz";
     const shop = String(body.shop || "").trim();
@@ -338,10 +461,16 @@ export async function onRequest(context) {
       // 提交成功后清除边缘缓存，让下一个打开的同事立刻看到这条新评价
       waitUntil(context, purgeReviewsCache(url.origin));
 
+      const newRecordId = createData.data?.record?.record_id || String(now);
+      const editToken = /^rec[A-Za-z0-9]+$/.test(newRecordId)
+        ? await signRecordToken(newRecordId, cfg.appSecret)
+        : "";
+
       return jsonResponse({
         ok: true,
+        editToken,
         review: {
-          id: createData.data?.record?.record_id || String(now),
+          id: newRecordId,
           taste,
           value,
           speed,

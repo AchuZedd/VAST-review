@@ -223,6 +223,17 @@ export async function verifySession(token, secret) {
   }
 }
 
+export async function signRecordToken(recordId, secret) {
+  if (!recordId || !secret) return "";
+  return hmacSign(`vastdp_rec:${recordId}`, secret);
+}
+
+export async function verifyRecordToken(recordId, token, secret) {
+  if (!recordId || !token || !secret || typeof token !== "string") return false;
+  const expected = await signRecordToken(recordId, secret);
+  return Boolean(expected && token === expected);
+}
+
 export async function getRequestUser(request, cfg) {
   const authHeader = request.headers.get("authorization") || "";
   if (authHeader.startsWith("Bearer ")) {

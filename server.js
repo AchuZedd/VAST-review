@@ -116,7 +116,7 @@ const server = http.createServer(async (req, res) => {
       return await authHandler(req, res);
     }
     if (url.pathname === "/api/reviews") {
-      if (req.method === "POST") req.body = await readJsonBody(req);
+      if (["POST", "PUT", "DELETE"].includes(req.method)) req.body = await readJsonBody(req);
       return await reviewsHandler(req, res);
     }
     if (url.pathname === "/api/photo") {

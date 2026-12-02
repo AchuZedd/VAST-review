@@ -184,6 +184,19 @@ export function verifySession(token, secret) {
   }
 }
 
+export function signRecordToken(recordId, secret) {
+  if (!recordId || !secret) return "";
+  return crypto.createHmac("sha256", secret).update(`vastdp_rec:${recordId}`).digest("base64url");
+}
+
+export function verifyRecordToken(recordId, token, secret) {
+  if (!recordId || !token || !secret || typeof token !== "string") return false;
+  const expected = signRecordToken(recordId, secret);
+  const a = Buffer.from(token);
+  const b = Buffer.from(expected);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
 export function getRequestUser(req, cfg = getConfig()) {
   const authHeader = req.headers.authorization || "";
   if (authHeader.startsWith("Bearer ")) {

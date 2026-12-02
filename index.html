@@ -318,6 +318,23 @@
   .btn-pk{background:#FFF2E9;color:var(--brand-dark);border:1px solid #FFD2B8}
   .pill.green{background:#E8F7EF;color:#218756}
   .pill.gold{background:#FFF6E3;color:#B87400}
+  .pill.danger{background:#FFECEC;color:#C93535;border:1px solid #FFD2D2}
+  .thunder-tag{
+    display:inline-flex;align-items:center;gap:2px;font-size:10.5px;font-weight:700;
+    color:#C93535;background:#FFECEC;padding:1.5px 6px;border-radius:6px;margin-left:5px;vertical-align:1px;
+  }
+  .thunder-banner{
+    background:#FFF1F1;border:1px solid #FFD6D6;color:#A82828;border-radius:11px;
+    padding:9px 12px;font-size:12px;line-height:1.55;margin-bottom:12px;font-weight:500;
+  }
+  .rev-acts{display:inline-flex;align-items:center;gap:6px;margin-left:8px}
+  .rev-act-btn{
+    border:none;background:#F3ECE6;color:#6E5D4F;font-family:inherit;font-size:10.5px;font-weight:600;
+    padding:2.5px 7px;border-radius:6px;cursor:pointer;
+  }
+  .rev-act-btn.del{color:#C93535;background:#FFEEEE}
+  .score-subbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+  .v-shop-dot.thunder{background:#D93838;width:16px;height:16px}
   .r-actions-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px}
   .r-actions-3 .btn{width:100%;font-size:12.5px;padding:10px 6px;border-radius:12px}
   .pk-wrap{text-align:left;animation:pop .28s cubic-bezier(.2,.9,.3,1.2)}
@@ -631,6 +648,15 @@
         <div class="slider-row">
           <input type="range" id="budget" min="15" max="200" step="5" value="80">
           <b id="budgetVal">¥80</b>
+        </div>
+      </div>
+      <div class="card">
+        <div class="switch-row" style="padding:0;gap:12px">
+          <div style="flex:1">
+            <h3>🛡️ 摇店自动排雷</h3>
+            <span class="sub" style="margin:3px 0 0">开启后，「摇一家」与「二选一」自动跳过均分 ≤ 2.8 或多人全员不回购的踩雷店。</span>
+          </div>
+          <button type="button" class="switch on" id="skipBadSw"></button>
         </div>
       </div>
       <div class="card">
@@ -1309,12 +1335,12 @@ const AVOID_MATCH = {
 };
 
 /* ====== 状态 ====== */
-const LS_AREA = "vastdp_area_v1", LS_TASTE = "vastdp_taste_v1", LS_TOKEN = "vastdp_auth_token_v1", LS_NICK = "vastdp_nick_v1";
-const SS_DRAFT = "vastdp_rev_draft_v1", SS_AUTO_AUTH = "vastdp_auto_auth_v1", SS_MANUAL_AREA = "vastdp_manual_area_v1", SS_GEO_CACHE = "vastdp_geo_cache_v1", SS_AMAP_KEY = "vastdp_amap_key_v1";
+const LS_AREA = "vastdp_area_v1", LS_TASTE = "vastdp_taste_v1", LS_TOKEN = "vastdp_auth_token_v1", LS_NICK = "vastdp_nick_v1", LS_REV_TOKENS = "vastdp_rev_tokens_v1";
+const SS_DRAFT = "vastdp_rev_draft_v1", SS_AUTO_AUTH = "vastdp_auto_auth_v1", SS_MANUAL_AREA = "vastdp_manual_area_v1", SS_GEO_CACHE = "vastdp_geo_cache_v1", SS_AMAP_KEY = "vastdp_amap_key_v1", SS_DEEP_SHOP = "vastdp_deep_shop_v1";
 let state = {
-  area:"hz", tab:"eat", scene:"all", price:9999, dist:99999, prefer:"random", rank:"dist",
-  taste:{avoid:[],budget:80},
-  reviews:{}, current:null, pkPair:null, sheetShop:null,
+  area:"hz", tab:"eat", scene:"all", price:9999, dist:99999, prefer:"random", rank:"dist", scoreFilter:"red",
+  taste:{avoid:[],budget:80,skipBad:true},
+  reviews:{}, revTokens:{}, editingRev:null, current:null, pkPair:null, sheetShop:null,
   mapCat:"all", mapPick:null,
   hasAmapKey:false,
   meet:{
@@ -1432,14 +1458,70 @@ function loadReviews(){
   }
   try{ state.reviews = JSON.parse(localStorage.getItem(curArea().revKey)||"{}")||{} }catch(e){ state.reviews={} }
 }
+function captureDeepLinkShop(){
+  try{
+    const params = new URLSearchParams(location.search);
+    const shopQ = (params.get("shop") || "").trim();
+    if(shopQ){
+      const areaQ = params.get("area");
+      const targetArea = (areaQ && AREAS[areaQ]) ? areaQ : state.area;
+      sessionStorage.setItem(SS_DEEP_SHOP, JSON.stringify({area:targetArea, shop:shopQ}));
+      params.delete("shop");
+      const qs = params.toString();
+      history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
+    }
+  }catch(e){}
+}
+function findShopAnywhere(name){
+  let shop = curShops().find(s=>s.n===name);
+  if(!shop && state.cloudWaimaiByArea && state.cloudWaimaiByArea[state.area]){
+    const wm = state.cloudWaimaiByArea[state.area].find(w=>w.n===name);
+    if(wm) shop = {n:wm.n, d:null, a:wm.a!=null?wm.a:null, c:[wm.c||"外卖"], s:["外卖"], t:wm.t?[wm.t]:[]};
+  }
+  return shop || null;
+}
+function tryOpenDeepLinkShop(finalAttempt){
+  try{
+    const raw = sessionStorage.getItem(SS_DEEP_SHOP);
+    if(!raw) return;
+    const item = JSON.parse(raw);
+    if(!item || !item.shop) { sessionStorage.removeItem(SS_DEEP_SHOP); return; }
+    if(item.area && AREAS[item.area] && item.area !== state.area){
+      switchArea(item.area, true, false);
+    }
+    const shop = findShopAnywhere(item.shop);
+    if(shop){
+      sessionStorage.removeItem(SS_DEEP_SHOP);
+      openSheet(shop);
+    }else if(finalAttempt){
+      sessionStorage.removeItem(SS_DEEP_SHOP);
+      toast("未找到分享的门店：" + item.shop);
+    }
+  }catch(e){}
+}
+function saveRevToken(id, token){
+  if(!id || !token) return;
+  state.revTokens[id] = token;
+  try{ localStorage.setItem(LS_REV_TOKENS, JSON.stringify(state.revTokens)); }catch(e){}
+}
+function buildShopUrl(shopName, areaKey){
+  const base = location.protocol==="file:" ? "https://vast-review.pages.dev/" : (location.origin + location.pathname);
+  return `${base}?area=${encodeURIComponent(areaKey || state.area)}&shop=${encodeURIComponent(shopName)}`;
+}
+
 function load(){
   state.area = detectInitialArea();
+  captureDeepLinkShop();
   try{ state.authToken = localStorage.getItem(LS_TOKEN)||""; }catch(e){}
   try{ state.nick = localStorage.getItem(LS_NICK)||""; }catch(e){}
+  try{ state.revTokens = JSON.parse(localStorage.getItem(LS_REV_TOKENS)||"{}")||{}; }catch(e){ state.revTokens={}; }
   loadReviews();
   try{
     const t = JSON.parse(localStorage.getItem(LS_TASTE)||"null");
-    if(t) state.taste = Object.assign(state.taste,t);
+    if(t){
+      state.taste = Object.assign(state.taste,t);
+      if(typeof state.taste.skipBad !== "boolean") state.taste.skipBad = true;
+    }
   }catch(e){}
 }
 function save(){
@@ -1572,6 +1654,7 @@ async function initCloudAndAuth(){
 
   // 3. 等待云端数据就绪（请求早已在函数开头并发发出，此处通常无需再等网络）
   await cloudDataReady;
+  tryOpenDeepLinkShop(true);
 
   // 4. 若登录前有未提交的评价草稿，自动恢复打开
   try{
@@ -1629,6 +1712,14 @@ async function syncCloudReviews(includeShops){
     renderRank();
     renderMe();
     if(state.current) renderResult(state.current);
+    if(document.getElementById("mask").classList.contains("on") && state.sheetShop && !state.editingRev){
+      const latestShop = findShopAnywhere(state.sheetShop.n) || state.sheetShop;
+      state.sheetShop = latestShop;
+      const st = stats(latestShop.n);
+      document.getElementById("sheetMeta").textContent =
+        `${latestShop.c[0]} · ${distText(latestShop.d,latestShop.e)} · ${priceText(latestShop.a)}` + (st.count?` · ${st.avg.toFixed(1)} 分（${st.count} 条）`:" · 还没有评价");
+      renderRevList(latestShop);
+    }
   }catch(e){}
 }
 
@@ -1713,15 +1804,29 @@ function priceText(a){ return a==null? "人均待核" : "¥"+a+"/人"; }
 function distText(d,e){ if(d==null) return "距离待核"; const pre = e? "≈" : ""; return d<1000? pre+d+" 米" : pre+(d/1000).toFixed(1)+" 公里"; }
 function stats(name){
   const list = state.reviews[name]||[];
-  if(!list.length) return {count:0,avg:0,dims:null};
+  if(!list.length) return {count:0,avg:0,againCount:0,againRate:0,dims:null};
   const sum = list.reduce((s,r)=>s+(r.taste+r.value+r.speed+r.env)/4,0);
+  const againCount = list.filter(r=>Boolean(r.again)).length;
   const dims = {
     taste: list.reduce((s,r)=>s+(+r.taste||0),0)/list.length,
     value: list.reduce((s,r)=>s+(+r.value||0),0)/list.length,
     speed: list.reduce((s,r)=>s+(+r.speed||0),0)/list.length,
     env:   list.reduce((s,r)=>s+(+r.env||0),0)/list.length
   };
-  return {count:list.length,avg:Math.round(sum/list.length*10)/10,dims};
+  return {
+    count:list.length,
+    avg:Math.round(sum/list.length*10)/10,
+    againCount,
+    againRate:Math.round(againCount/list.length*100),
+    dims
+  };
+}
+function isThunder(st){
+  if(!st || !st.count) return false;
+  return st.avg <= 2.8 || (st.count >= 2 && st.avg <= 3.1 && st.againCount === 0);
+}
+function thunderBadge(st){
+  return isThunder(st) ? `<span class="thunder-tag">⚡避雷</span>` : "";
 }
 function dimsText(d){ return d? `口味${d.taste.toFixed(1)} · 性价比${d.value.toFixed(1)} · 出餐${d.speed.toFixed(1)} · 环境${d.env.toFixed(1)}` : ""; }
 function revDims(r){ return `口味${r.taste} · 性价比${r.value} · 出餐${r.speed} · 环境${r.env}`; }
@@ -1787,12 +1892,13 @@ function weightedPick(pool, excludeName, preferDiffCat){
   const weights = list.map(s=>{
     const st = stats(s.n);
     let w = 1;
-    if(state.prefer==="explore"){
+    if(isThunder(st)){
+      w = 0.12;
+    }else if(state.prefer==="explore"){
       w = st.count===0 ? 12 : (st.count===1 ? 2.2 : 0.35);
     }else if(state.prefer==="top"){
       if(st.count>0){
-        const againCnt = (state.reviews[s.n]||[]).filter(r=>r.again).length;
-        w = st.avg>=3.8 ? Math.pow(st.avg, 2.6)*3 + againCnt*4 : 0.25;
+        w = st.avg>=3.8 ? Math.pow(st.avg, 2.6)*3 + st.againCount*4 : 0.25;
       }else{
         w = (s.d!=null && s.d<=450) ? 1.3 : 0.5;
       }
@@ -1808,6 +1914,17 @@ function weightedPick(pool, excludeName, preferDiffCat){
   }
   return list[list.length-1];
 }
+function getMealPool(){
+  const all = candidates();
+  const meals = all.filter(s=>!isDrinkShop(s));
+  if(!meals.length) return { pool:[], reason: all.length ? "符合条件的都是咖啡/奶茶，摇一摇只摇正餐" : "条件太严了，放宽一点再摇" };
+  if(state.taste.skipBad !== false){
+    const safe = meals.filter(s=>!isThunder(stats(s.n)));
+    if(!safe.length) return { pool:[], reason:"当前筛选下仅剩低分避雷店，已帮你拦住，放宽条件再摇吧" };
+    return { pool:safe, reason:"" };
+  }
+  return { pool:meals, reason:"" };
+}
 function preferHintText(pool){
   if(state.prefer==="explore"){
     const unrev = pool.filter(s=>stats(s.n).count===0).length;
@@ -1821,9 +1938,8 @@ function preferHintText(pool){
 }
 function roll(){
   if(rolling) return;
-  const all = candidates();
-  const pool = all.filter(s=>!isDrinkShop(s));
-  if(!pool.length){ toast(all.length ? "符合条件的都是咖啡/奶茶，摇一摇只摇正餐，榜单里仍能看到它们" : "条件太严了，放宽一点再摇"); return; }
+  const { pool, reason } = getMealPool();
+  if(!pool.length){ toast(reason); return; }
   rolling = true;
   state.pkPair = null;
   const card = document.getElementById("rollCard");
@@ -1855,9 +1971,8 @@ function commit(pool){
 }
 function rollPK(){
   if(rolling) return;
-  const all = candidates();
-  const pool = all.filter(s=>!isDrinkShop(s));
-  if(!pool.length){ toast(all.length ? "符合条件的都是咖啡/奶茶，放宽条件再试" : "条件太严了，放宽一点再PK"); return; }
+  const { pool, reason } = getMealPool();
+  if(!pool.length){ toast(reason); return; }
   if(pool.length===1){
     state.current = pool[0]; state.pkPair = null;
     renderResult(pool[0]);
@@ -1942,7 +2057,12 @@ function renderPK(a, b){
   document.getElementById("pkSingleBtn").onclick = roll;
   document.getElementById("pkVoteBtn").onclick = ()=>{
     const fmt = (s, st)=>`${s.c[0]} · ${s.d!=null?"步行"+walkMin(s.d)+"分钟":"附近"} · ${s.a!=null?"¥"+s.a+"/人":"人均待核"}${st.count?" · 同事"+st.avg.toFixed(1)+"分":""}`;
-    const txt = `【${curArea().label} · 午饭二选一】今天纠结这两家，大家投哪个？\n🅰️ ${a.n}（${fmt(a, sa)}）\n🅱️ ${b.n}（${fmt(b, sb)}）\n群里扣 A 或 B 走起！`;
+    const txt = [
+      `【${curArea().label} · 午饭二选一】今天纠结这两家，大家投哪个？`,
+      `🅰️ ${a.n}（${fmt(a, sa)}）\n   👉 ${buildShopUrl(a.n)}`,
+      `🅱️ ${b.n}（${fmt(b, sb)}）\n   👉 ${buildShopUrl(b.n)}`,
+      `群里扣 A 或 B 走起！`
+    ].join("\n");
     copyText(txt);
   };
 }
@@ -1951,9 +2071,11 @@ function renderResult(pick){
   const card = document.getElementById("rollCard");
   const last = (state.reviews[pick.n]||[])[0];
   const pics = (state.reviews[pick.n]||[]).reduce((a,r)=>a.concat(r.photos||[]),[]);
-  const extraPill = st.count===0
-    ? `<span class="pill green">🌱 待开荒首评</span>`
-    : (st.avg>=4.3 ? `<span class="pill gold">⭐ 高分口碑</span>` : "");
+  const extraPill = isThunder(st)
+    ? `<span class="pill danger">⚡ 避雷预警 ${st.avg.toFixed(1)}分</span>`
+    : (st.count===0
+      ? `<span class="pill green">🌱 待开荒首评</span>`
+      : (st.avg>=4.3 ? `<span class="pill gold">🔥 红榜口碑</span>` : ""));
   card.innerHTML = `
     <div class="result">
       <div class="r-top">
@@ -1985,7 +2107,7 @@ function renderResult(pick){
   document.getElementById("toPkBtn").onclick = rollPK;
   document.getElementById("navBtn").onclick = ()=>openAmapNav(pick);
   document.getElementById("inviteBtn").onclick = ()=>{
-    const txt = `【${curArea().label}】今天吃 ${pick.n}（${pick.d!=null?"步行 "+walkMin(pick.d)+" 分钟 · ":""}${pick.a==null?"人均待核":"人均 ¥"+pick.a}），有人一起吗？`;
+    const txt = `【${curArea().label}】今天吃 ${pick.n}（${pick.d!=null?"步行 "+walkMin(pick.d)+" 分钟 · ":""}${pick.a==null?"人均待核":"人均 ¥"+pick.a}），有人一起吗？\n👉 评价与导航：${buildShopUrl(pick.n)}`;
     copyText(txt);
   };
   document.getElementById("rateBtn").onclick = ()=>openSheet(pick);
@@ -2213,7 +2335,7 @@ function renderRank(){
           const st = stats(s.n);
           return `<div class="ritem" data-n="${encodeURIComponent(s.n)}">
             <span class="rank ${i<3?"top":""}">${i+1}</span>
-            <span class="info"><b class="n">${esc(s.n)}</b><span class="m">${esc(s.c[0])} · ${priceText(s.a)}</span>${st.dims?`<span class="dims">${dimsText(st.dims)}</span>`:""}</span>
+            <span class="info"><b class="n">${esc(s.n)}${thunderBadge(st)}</b><span class="m">${esc(s.c[0])} · ${priceText(s.a)}</span>${st.dims?`<span class="dims">${dimsText(st.dims)}</span>`:""}</span>
             <span class="side"><b class="v">${s.d==null?"—":s.d+"m"}</b><span class="s">${st.count?st.avg.toFixed(1)+"分":"待评"}</span></span>
           </div>`;
         }).join("")}</div>`;
@@ -2232,20 +2354,43 @@ function renderRank(){
       const st = stats(s.n);
       return `<div class="ritem" data-n="${encodeURIComponent(s.n)}">
         <span class="rank ${i<3?"top":""}">${i+1}</span>
-        <span class="info"><b class="n">${esc(s.n)}</b><span class="m">${esc(s.c[0])} · ${priceText(s.a)}</span>${st.dims?`<span class="dims">${dimsText(st.dims)}</span>`:""}</span>
+        <span class="info"><b class="n">${esc(s.n)}${thunderBadge(st)}</b><span class="m">${esc(s.c[0])} · ${priceText(s.a)}</span>${st.dims?`<span class="dims">${dimsText(st.dims)}</span>`:""}</span>
         <span class="side"><b class="v">${s.d==null?"—":s.d+"m"}</b><span class="s">${st.count?st.avg.toFixed(1)+"分":"待评"}</span></span>
       </div>`;
     }).join("")}${moreHtml}</div>`;
   }else if(state.rank==="score"){
-    const scored = shops.map(s=>({s,st:stats(s.n)})).filter(x=>x.st.count>0).sort((a,b)=>b.st.avg-a.st.avg);
-    if(!scored.length){
-      body.innerHTML = `<div class="empty"><div class="ic">⭐</div><h3>还没有评分</h3>
-        <p>评分只来自于同事吃完后的评价。<br>你现在去评一家，它就能上榜。</p></div>`;
+    const allScored = shops.map(s=>({s,st:stats(s.n)})).filter(x=>x.st.count>0);
+    const redList = allScored.filter(x=>!isThunder(x.st)).sort((a,b)=>b.st.avg-a.st.avg || b.st.count-a.st.count);
+    const blackList = allScored.filter(x=>isThunder(x.st)).sort((a,b)=>a.st.avg-b.st.avg || b.st.count-a.st.count);
+    const sf = state.scoreFilter || "red";
+    const subBar = `
+      <div class="score-subbar">
+        <div class="cat-sort">
+          <button type="button" class="${sf==="red"?"on":""}" data-scoref="red">🔥 红榜口碑 (${redList.length})</button>
+          <button type="button" class="${sf==="black"?"on":""}" data-scoref="black">⚡ 避雷提醒 (${blackList.length})</button>
+        </div>
+        <span style="font-size:11px;color:var(--sub)">${sf==="black"?"均分≤2.8或多人不回购":"按同事真实评分排序"}</span>
+      </div>`;
+    if(sf==="black"){
+      if(!blackList.length){
+        body.innerHTML = subBar + `<div class="empty"><div class="ic">🛡️</div><h3>目前还没有踩雷店</h3>
+          <p>当前工区还没有均分 ≤ 2.8 的低分店。<br>如果吃到坑店记得来真实打分，帮全员排雷！</p></div>`;
+      }else{
+        body.innerHTML = subBar + `<div class="ranklist">${blackList.map((x,i)=>`
+          <div class="ritem" data-n="${encodeURIComponent(x.s.n)}">
+            <span class="rank" style="background:#FFECEC;color:#C93535">⚡</span>
+            <span class="info"><b class="n">${esc(x.s.n)}${thunderBadge(x.st)}</b><span class="m">${esc(x.s.c[0])} · ${priceText(x.s.a)} · ${x.st.againRate}%会再来</span><span class="dims">${dimsText(x.st.dims)}</span></span>
+            <span class="side"><b class="v" style="color:#C93535">${x.st.avg.toFixed(1)}</b><span class="s">${x.st.count} 条</span></span>
+          </div>`).join("")}</div>`;
+      }
+    }else if(!redList.length){
+      body.innerHTML = subBar + `<div class="empty"><div class="ic">⭐</div><h3>还没有口碑上榜店</h3>
+        <p>评分只来自于同事吃完后的真实评价。<br>你现在去评一家，它就能上榜。</p></div>`;
     }else{
-      body.innerHTML = `<div class="ranklist">${scored.map((x,i)=>`
+      body.innerHTML = subBar + `<div class="ranklist">${redList.map((x,i)=>`
         <div class="ritem" data-n="${encodeURIComponent(x.s.n)}">
           <span class="rank ${i<3?"top":""}">${i+1}</span>
-          <span class="info"><b class="n">${esc(x.s.n)}</b><span class="m">${esc(x.s.c[0])} · ${priceText(x.s.a)}</span><span class="dims">${dimsText(x.st.dims)}</span></span>
+          <span class="info"><b class="n">${esc(x.s.n)}</b><span class="m">${esc(x.s.c[0])} · ${priceText(x.s.a)}${x.st.againCount?` · ${x.st.againRate}%再来`:""}</span><span class="dims">${dimsText(x.st.dims)}</span></span>
           <span class="side"><b class="v">${x.st.avg.toFixed(1)}</b><span class="s">${x.st.count} 条</span></span>
         </div>`).join("")}</div>`;
     }
@@ -2297,7 +2442,7 @@ function renderRank(){
           const tagStr = (s.t&&s.t.length) ? " · " + s.t.slice(0,2).join(" / ") : "";
           return `<div class="ritem" data-n="${encodeURIComponent(s.n)}">
             <span class="rank ${i<3?"top":""}">${i+1}</span>
-            <span class="info"><b class="n">${esc(s.n)}</b><span class="m">${priceText(s.a)}${esc(tagStr)}</span>${st.dims?`<span class="dims">${dimsText(st.dims)}</span>`:""}</span>
+            <span class="info"><b class="n">${esc(s.n)}${thunderBadge(st)}</b><span class="m">${priceText(s.a)}${esc(tagStr)}</span>${st.dims?`<span class="dims">${dimsText(st.dims)}</span>`:""}</span>
             <span class="side"><b class="v">${s.d==null?"—":s.d+"m"}</b><span class="s">${st.count?st.avg.toFixed(1)+"分":"待评"}</span></span>
           </div>`;
         }).join("")}</div>`;
@@ -2383,11 +2528,12 @@ function renderMapSection(body, shops){
           <button type="button" class="map-btn" id="mapRecenterBtn">◎ 回工区</button>
         </div>
         <div class="map-legend">
-          <span><i style="background:#FF5A1F"></i>工区中心</span>
-          <span><i style="background:#FF6B2C"></i>同事已评</span>
-          <span><i style="background:#2FA36B"></i>轻食沙拉</span>
-          <span><i style="background:#6E5D4F"></i>待开荒</span>
-          <span style="margin-left:auto">虚线圈 300m / 500m</span>
+          <span><i style="background:#FF5A1F"></i>工区</span>
+          <span><i style="background:#FF6B2C"></i>高分</span>
+          <span><i style="background:#D93838"></i>避雷</span>
+          <span><i style="background:#2FA36B"></i>轻食</span>
+          <span><i style="background:#6E5D4F"></i>待评</span>
+          <span style="margin-left:auto">虚线圈 300/500m</span>
         </div>
       </div>
       <div id="mapPickBox"></div>`;
@@ -2473,7 +2619,7 @@ function drawMapMarkers(L, filtered, area){
         iconSize:[0,0], iconAnchor:[0,0]
       });
     }else{
-      const cls = st.count>0 ? "scored" : (s.c && s.c[0]==="轻食" ? "qingshi" : "");
+      const cls = isThunder(st) ? "thunder" : (st.count>0 ? "scored" : (s.c && s.c[0]==="轻食" ? "qingshi" : ""));
       icon = L.divIcon({
         className:"",
         html:`<div class="v-shop-dot ${cls}"></div>`,
@@ -2526,7 +2672,7 @@ function renderMapPickCard(){
   document.getElementById("mpOpenBtn").onclick = ()=>openSheet(s);
   document.getElementById("mpNavBtn").onclick = ()=>openAmapNav(s);
   document.getElementById("mpInvBtn").onclick = ()=>{
-    const txt = `【${curArea().label}】今天去吃 ${s.n}（${s.d!=null?"步行 "+walkMin(s.d)+" 分钟 · ":""}${s.a==null?"人均待核":"人均 ¥"+s.a}），有人一起吗？`;
+    const txt = `【${curArea().label}】今天去吃 ${s.n}（${s.d!=null?"步行 "+walkMin(s.d)+" 分钟 · ":""}${s.a==null?"人均待核":"人均 ¥"+s.a}），有人一起吗？\n👉 评价与导航：${buildShopUrl(s.n)}`;
     copyText(txt);
   };
 }
@@ -2573,16 +2719,25 @@ function renderMe(){
   document.getElementById("budgetVal").textContent = "¥"+state.taste.budget;
   budget.oninput = ()=>{ state.taste.budget = +budget.value; document.getElementById("budgetVal").textContent="¥"+budget.value; save(); };
 
+  const skipSw = document.getElementById("skipBadSw");
+  if(skipSw){
+    skipSw.classList.toggle("on", state.taste.skipBad !== false);
+    skipSw.onclick = ()=>{
+      state.taste.skipBad = !(state.taste.skipBad !== false);
+      skipSw.classList.toggle("on", state.taste.skipBad);
+      save();
+      toast(state.taste.skipBad ? "已开启摇店自动排雷" : "已关闭摇店自动排雷");
+    };
+  }
+
   const mine = [];
-  Object.keys(state.reviews).forEach(n=>state.reviews[n].forEach(r=>{
+  Object.keys(state.reviews).forEach(n=>state.reviews[n].forEach((r, idx)=>{
     if(state.cloudEnabled){
-      if(state.user && ((r.openId && r.openId===state.user.openId) || r.by===state.user.name)){
-        mine.push(Object.assign({shop:n},r));
-      }else if(!state.user && state.nick && r.by===state.nick){
-        mine.push(Object.assign({shop:n},r));
+      if(canManageRev(r) || (state.user && r.by===state.user.name) || (!state.user && state.nick && r.by===state.nick)){
+        mine.push(Object.assign({shop:n, _idx:idx, _ref:r}, r));
       }
     }else{
-      mine.push(Object.assign({shop:n},r));
+      mine.push(Object.assign({shop:n, _idx:idx, _ref:r}, r));
     }
   }));
   mine.sort((a,b)=>b.ts-a.ts);
@@ -2590,31 +2745,73 @@ function renderMe(){
   document.getElementById("myRevSub").textContent = mine.length
     ? `在${curArea().label}已经评了 ${mine.length} 条。`
     : "还没评过。吃完顺手评一句，全公司同事都能看到！";
-  wrap.innerHTML = mine.map(r=>`
+  wrap.innerHTML = mine.map((r, mi)=>`
     <div class="revitem">
-      <div class="h"><b>${esc(r.shop)}</b><em>${((r.taste+r.value+r.speed+r.env)/4).toFixed(1)} 分</em></div>
+      <div class="h">
+        <b>${esc(r.shop)}</b>
+        <span>
+          <em>${((r.taste+r.value+r.speed+r.env)/4).toFixed(1)} 分</em>
+          ${canManageRev(r._ref) ? `<span class="rev-acts"><button type="button" class="rev-act-btn" data-myedit="${mi}">编辑</button><button type="button" class="rev-act-btn del" data-mydel="${mi}">删除</button></span>` : ""}
+        </span>
+      </div>
       <div class="dims">${revDims(r)}</div>
       <p>${esc(r.text)}</p>
       ${(r.photos&&r.photos.length)? `<div class="photo-grid">${r.photos.map(p=>`<img src="${esc(p)}" alt="我拍的" data-src="${esc(p)}" onclick="openLB(this.dataset.src)">`).join("")}</div>` : ""}
     </div>`).join("");
+  wrap.querySelectorAll("[data-myedit]").forEach(btn=>{
+    btn.onclick = ()=>{
+      const item = mine[+btn.dataset.myedit];
+      if(!item) return;
+      const shop = findShopAnywhere(item.shop) || {n:item.shop, d:null, a:null, c:["餐饮"], s:["堂食"], t:[]};
+      openSheet(shop, item._ref);
+    };
+  });
+  wrap.querySelectorAll("[data-mydel]").forEach(btn=>{
+    btn.onclick = ()=>{
+      const item = mine[+btn.dataset.mydel];
+      if(item) deleteRev(item.shop, item._ref);
+    };
+  });
+}
+
+function canManageRev(r){
+  if(!r || r.pending) return false;
+  if(!state.cloudEnabled) return true;
+  if(state.user && state.user.openId && r.openId && state.user.openId === r.openId) return true;
+  if(r.id && state.revTokens && state.revTokens[r.id]) return true;
+  return false;
 }
 
 /* ====== 详情 / 评价 sheet ====== */
-function openSheet(shop){
+function openSheet(shop, editRev){
   state.sheetShop = shop;
-  form = {taste:0,value:0,speed:0,env:0,again:false,text:"",photos:[]};
+  state.editingRev = editRev || null;
+  form = editRev
+    ? {
+        taste: editRev.taste||0, value: editRev.value||0, speed: editRev.speed||0, env: editRev.env||0,
+        again: Boolean(editRev.again), text: editRev.text||"", photos: (editRev.photos||[]).slice(0,3)
+      }
+    : {taste:0,value:0,speed:0,env:0,again:false,text:"",photos:[]};
   const st = stats(shop.n);
   document.getElementById("sheetName").textContent = shop.n;
   document.getElementById("sheetMeta").textContent =
     `${shop.c[0]} · ${distText(shop.d,shop.e)} · ${priceText(shop.a)}` + (st.count?` · ${st.avg.toFixed(1)} 分（${st.count} 条）`:" · 还没有评价");
+  const thunderWarn = isThunder(st)
+    ? `<div class="thunder-banner">⚡ <b>同事避雷预警</b>：当前综合均分 ${st.avg.toFixed(1)} 分（${st.againRate}% 会再来），点餐前建议先看下方评价防踩坑。</div>`
+    : "";
   document.getElementById("sheetBody").innerHTML = `
+    ${thunderWarn}
     <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px;flex-wrap:wrap">
-      ${st.dims? `<div class="r-dims" style="margin:0;padding:8px 11px;background:#FCF8F4;border-radius:10px;flex:1;min-width:170px">${dimsText(st.dims)}</div>` : `<span style="font-size:12px;color:var(--sub);flex:1">从 ${esc(curArea().building)} 出发</span>`}
-      ${getShopLoc(shop) ? `<button type="button" class="btn btn-line btn-sm" id="sheetMapBtn" style="flex:none">📍 地图位置</button>` : ""}
-      <button type="button" class="btn btn-pk btn-sm" id="sheetNavBtn" style="flex:none">🗺️ 步行导航</button>
+      ${st.dims? `<div class="r-dims" style="margin:0;padding:8px 11px;background:#FCF8F4;border-radius:10px;flex:1;min-width:160px">${dimsText(st.dims)}</div>` : `<span style="font-size:12px;color:var(--sub);flex:1">从 ${esc(curArea().building)} 出发</span>`}
+      ${getShopLoc(shop) ? `<button type="button" class="btn btn-line btn-sm" id="sheetMapBtn" style="flex:none">📍 地图</button>` : ""}
+      <button type="button" class="btn btn-pk btn-sm" id="sheetNavBtn" style="flex:none">🗺️ 导航</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="sheetShareBtn" style="flex:none">🔗 分享</button>
     </div>
     <div class="card" style="margin-bottom:14px">
-      <h3>评一家</h3>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <h3>${editRev ? "✏️ 修改我的评价" : "评一家"}</h3>
+        ${editRev ? `<button type="button" class="rev-act-btn" id="cancelEditBtn">取消修改</button>` : ""}
+      </div>
       <span class="sub">四个维度各打一星到五星，写一句就够。</span>
       ${rateRow("taste","口味")}
       ${rateRow("value","性价比")}
@@ -2623,25 +2820,28 @@ function openSheet(shop){
     </div>
     <div class="switch-row">
       <span class="lb">还会再来吗</span>
-      <button class="switch" id="againSw"></button>
+      <button class="switch ${form.again?"on":""}" id="againSw"></button>
     </div>
-    ${(state.cloudEnabled && !state.user) ? `<input type="text" class="nick-in" id="revNick" maxlength="20" placeholder="你的署名 / 花名（选填，不填默认显示『热心同事』）" value="${esc(state.nick)}">` : ""}
-    <textarea id="revText" placeholder="一句话：点什么、好不好吃、值不值 / 排不排队"></textarea>
+    ${(!editRev && state.cloudEnabled && !state.user) ? `<input type="text" class="nick-in" id="revNick" maxlength="20" placeholder="你的署名 / 花名（选填，不填默认显示『热心同事』）" value="${esc(state.nick)}">` : ""}
+    <textarea id="revText" placeholder="一句话：点什么、好不好吃、值不值 / 排不排队">${esc(form.text)}</textarea>
     <input type="file" id="picInput" accept="image/*" multiple hidden>
     <button class="pickbtn" id="pickBtn"><span>📷</span><span>拍照 / 选图，最多 3 张（选填）</span></button>
     <div class="thumbs" id="thumbBox"></div>
     <p class="form-note" id="formNote">评语至少 8 个字。有图最好，别人一眼就知道份量和卖相。</p>
-    <button class="btn btn-primary" id="submitRev">提交评价</button>
+    <button class="btn btn-primary" id="submitRev">${editRev ? "保存修改" : "提交评价"}</button>
     <div class="revlist" id="revList"></div>`;
   bindSheet();
+  renderThumbs();
   renderRevList(shop);
   document.getElementById("mask").classList.add("on");
+  if(editRev) document.getElementById("sheetBody").scrollTop = 0;
 }
 function rateRow(k,label){
+  const curV = form[k] || 0;
   return `<div class="rate-row">
     <span class="lb">${label}</span>
     <span class="stars" data-k="${k}">
-      ${[1,2,3,4,5].map(v=>`<button data-v="${v}">★</button>`).join("")}
+      ${[1,2,3,4,5].map(v=>`<button class="${v<=curV?"on":""}" data-v="${v}">★</button>`).join("")}
     </span>
   </div>`;
 }
@@ -2665,6 +2865,16 @@ function bindSheet(){
   if(navB) navB.onclick = ()=>openAmapNav(state.sheetShop);
   const mapB = document.getElementById("sheetMapBtn");
   if(mapB) mapB.onclick = ()=>jumpToShopOnMap(state.sheetShop);
+  const shareB = document.getElementById("sheetShareBtn");
+  if(shareB) shareB.onclick = ()=>{
+    const s = state.sheetShop;
+    if(!s) return;
+    const st = stats(s.n);
+    const txt = `【${curArea().label}】推荐看看这家：${s.n}（${s.c[0]}${s.d!=null?" · 步行 "+walkMin(s.d)+" 分钟":""}${s.a!=null?" · ¥"+s.a+"/人":""}${st.count?" · 同事 "+st.avg.toFixed(1)+" 分":""}）\n👉 直达评价与导航：${buildShopUrl(s.n)}`;
+    copyText(txt);
+  };
+  const cancelB = document.getElementById("cancelEditBtn");
+  if(cancelB) cancelB.onclick = ()=>openSheet(state.sheetShop, null);
 }
 function jumpToShopOnMap(shop){
   if(!shop) return;
@@ -2746,24 +2956,92 @@ function openLB(src){
 // 乐观提交覆盖层：同步中的评价、以及刚同步成功的评价，在云端全量刷新时重新合并，
 // 避免「启动时的 /api/reviews 响应读的是写入前快照，晚到后把刚提交的评价冲掉」的竞态。
 const reviewOverlay = []; // {area, shop, review, syncedUntil}
+const deletedReviewIds = {}; // { [recordId]: expireAt }
 function applyReviewOverlay(){
   if(!state.cloudReviewsByArea) return;
   const now = Date.now();
+  Object.keys(deletedReviewIds).forEach(id=>{
+    if(deletedReviewIds[id] < now) delete deletedReviewIds[id];
+  });
+  AREA_ORDER.forEach(a=>{
+    const am = state.cloudReviewsByArea[a];
+    if(!am) return;
+    Object.keys(am).forEach(sn=>{
+      am[sn] = (am[sn]||[]).filter(x=>!x.id || !deletedReviewIds[x.id]);
+    });
+  });
   for(let i=reviewOverlay.length-1;i>=0;i--){
     const o = reviewOverlay[i];
     if(o.syncedUntil && o.syncedUntil < now){ reviewOverlay.splice(i,1); continue; }
     const am = state.cloudReviewsByArea[o.area] || (state.cloudReviewsByArea[o.area]={});
     const l = am[o.shop] || (am[o.shop]=[]);
-    if(!o.review.pending && l.some(x=>x.id===o.review.id)){
-      reviewOverlay.splice(i,1); continue; // 服务端已包含这条，交给云端数据即可
+    const existIdx = o.review.id ? l.findIndex(x=>x.id===o.review.id) : -1;
+    if(existIdx >= 0){
+      // 若为刚修改过的覆盖版本，60s 内用最新修改覆盖旧快照
+      l[existIdx] = o.review;
+    }else{
+      l.unshift(o.review);
     }
-    if(!l.includes(o.review) && !l.some(x=>x.id===o.review.id)) l.unshift(o.review);
+  }
+}
+async function deleteRev(shopName, rev){
+  if(!rev || !canManageRev(rev)) return;
+  if(!confirm("确定删除这条评价吗？删除后无法恢复。")) return;
+  const rerenderAll = ()=>{
+    loadReviews(); refreshStats();
+    if(state.tab==="rank") renderRank();
+    if(state.tab==="me") renderMe();
+    if(state.current && state.current.n===shopName) renderResult(state.current);
+    if(document.getElementById("mask").classList.contains("on") && state.sheetShop && state.sheetShop.n===shopName){
+      openSheet(state.sheetShop, null);
+    }
+  };
+  if(state.cloudEnabled){
+    const areaKey = state.area;
+    const cl = (state.cloudReviewsByArea && state.cloudReviewsByArea[areaKey] || {})[shopName] || [];
+    const backupIdx = cl.indexOf(rev);
+    if(backupIdx >= 0) cl.splice(backupIdx, 1);
+    if(rev.id){
+      deletedReviewIds[rev.id] = Date.now() + 60000;
+      for(let i=reviewOverlay.length-1;i>=0;i--){
+        if(reviewOverlay[i].review && reviewOverlay[i].review.id===rev.id) reviewOverlay.splice(i,1);
+      }
+    }
+    rerenderAll();
+    toast("正在删除…");
+    try{
+      const headers = {"Content-Type":"application/json"};
+      if(state.authToken) headers["Authorization"] = "Bearer " + state.authToken;
+      const r = await fetch("/api/reviews", {
+        method:"POST",
+        headers,
+        body: JSON.stringify({
+          action:"delete",
+          recordId: rev.id,
+          editToken: (rev.id && state.revTokens[rev.id]) || ""
+        })
+      });
+      const d = await r.json().catch(()=>({}));
+      if(!r.ok || !d.ok) throw new Error(d.error || "删除失败");
+      toast("评价已删除");
+    }catch(err){
+      if(rev.id) delete deletedReviewIds[rev.id];
+      if(backupIdx >= 0) cl.splice(backupIdx, 0, rev);
+      rerenderAll();
+      toast(err.message || "删除失败，请稍后重试");
+    }
+  }else{
+    const l = state.reviews[shopName] || [];
+    const idx = l.indexOf(rev);
+    if(idx >= 0) l.splice(idx, 1);
+    save();
+    rerenderAll();
+    toast("评价已删除");
   }
 }
 async function submitRev(){
   const text = document.getElementById("revText").value.trim();
   const note = document.getElementById("formNote");
-  const btn = document.getElementById("submitRev");
   if(!form.taste || !form.value || !form.speed || !form.env){
     note.textContent = "四个维度都点一下，别漏。"; note.style.color = "#E9551A"; return;
   }
@@ -2771,6 +3049,89 @@ async function submitRev(){
     note.textContent = "再写几句，至少 8 个字，别人看的就是这句。"; note.style.color = "#E9551A"; return;
   }
   const shop = state.sheetShop;
+  const editingTarget = state.editingRev;
+
+  // —— 分支 A：修改本人已有评价 ——
+  if(editingTarget){
+    if(state.cloudEnabled){
+      const areaKey = state.area;
+      const cl = (state.cloudReviewsByArea && state.cloudReviewsByArea[areaKey] || {})[shop.n] || [];
+      const origSnapshot = Object.assign({}, editingTarget);
+      const updatedOptimistic = Object.assign({}, editingTarget, {
+        taste:form.taste, value:form.value, speed:form.speed, env:form.env,
+        again:form.again, text, photos:form.photos.slice(0,3), ts:Date.now(), pending:true
+      });
+      const idx = cl.indexOf(editingTarget);
+      if(idx >= 0) cl[idx] = updatedOptimistic;
+      const overlayEntry = {area:areaKey, shop:shop.n, review:updatedOptimistic, syncedUntil:Date.now()+60000};
+      reviewOverlay.push(overlayEntry);
+      state.editingRev = null;
+      loadReviews();
+      document.getElementById("mask").classList.remove("on");
+      refreshStats();
+      if(state.tab==="rank") renderRank();
+      if(state.tab==="me") renderMe();
+      if(state.current && state.current.n===shop.n) renderResult(state.current);
+      toast("修改已提交，正在后台同步…");
+
+      (async()=>{
+        const rerender = ()=>{
+          loadReviews(); refreshStats();
+          if(state.tab==="rank") renderRank();
+          if(state.tab==="me") renderMe();
+          if(state.current && state.current.n===shop.n) renderResult(state.current);
+        };
+        try{
+          const headers = {"Content-Type":"application/json"};
+          if(state.authToken) headers["Authorization"] = "Bearer " + state.authToken;
+          const r = await fetch("/api/reviews", {
+            method:"POST",
+            headers,
+            body: JSON.stringify({
+              action:"update",
+              recordId: origSnapshot.id,
+              editToken: (origSnapshot.id && state.revTokens[origSnapshot.id]) || "",
+              taste: updatedOptimistic.taste, value: updatedOptimistic.value,
+              speed: updatedOptimistic.speed, env: updatedOptimistic.env,
+              again: updatedOptimistic.again, text: updatedOptimistic.text,
+              photos: updatedOptimistic.photos
+            })
+          });
+          const d = await r.json().catch(()=>({}));
+          if(!r.ok || !d.ok) throw new Error(d.error || "修改失败");
+          if(d.editToken && d.review && d.review.id) saveRevToken(d.review.id, d.editToken);
+          overlayEntry.review = d.review;
+          overlayEntry.syncedUntil = Date.now() + 60000;
+          applyReviewOverlay();
+          rerender();
+          toast("评价修改已同步生效");
+        }catch(err){
+          const oi = reviewOverlay.indexOf(overlayEntry); if(oi>=0) reviewOverlay.splice(oi,1);
+          const curIdx = cl.indexOf(updatedOptimistic); if(curIdx>=0) cl[curIdx] = origSnapshot;
+          rerender();
+          openSheet(shop, origSnapshot);
+          const note2 = document.getElementById("formNote");
+          note2.textContent = "修改同步失败：" + (err.message || "网络异常");
+          note2.style.color = "#E9551A";
+        }
+      })();
+      return;
+    }else{
+      Object.assign(editingTarget, {
+        taste:form.taste, value:form.value, speed:form.speed, env:form.env,
+        again:form.again, text, photos:form.photos.slice(0,3), ts:Date.now()
+      });
+      state.editingRev = null;
+      save();
+      refreshStats();
+      document.getElementById("mask").classList.remove("on");
+      if(state.tab==="rank") renderRank();
+      if(state.tab==="me") renderMe();
+      if(state.current && state.current.n===shop.n) renderResult(state.current);
+      toast("评价已修改");
+      return;
+    }
+  }
 
   // 云端模式：写入飞书多维表格（乐观提交：立即关弹层并上屏，后台同步，不阻塞界面）
   if(state.cloudEnabled){
@@ -2845,6 +3206,7 @@ async function submitRev(){
           return;
         }
         if(!r.ok || !d.ok) throw new Error(d.error || "提交失败");
+        if(d.editToken && d.review && d.review.id) saveRevToken(d.review.id, d.editToken);
         overlayEntry.review = d.review;
         overlayEntry.syncedUntil = Date.now() + 60000; // 60s 内的全量刷新若读到写入前快照，也保住这条评价
         const cl = (state.cloudReviewsByArea[payload.area]||{})[shop.n];
@@ -2903,13 +3265,31 @@ function renderRevList(shop){
   const list = state.reviews[shop.n]||[];
   const box = document.getElementById("revList");
   if(!list.length){ box.innerHTML = `<h4>同事评价</h4><div class="empty" style="box-shadow:none;background:#FCF8F4"><p>还没有人评过这家。</p></div>`; return; }
-  box.innerHTML = `<h4>同事评价 · ${list.length} 条</h4>` + list.map(r=>`
+  box.innerHTML = `<h4>同事评价 · ${list.length} 条</h4>` + list.map((r, idx)=>`
     <div class="revitem" style="margin-bottom:8px">
-      <div class="h"><b>${esc(r.by)}${r.pending?' <span style="color:#B39A86;font-weight:500">· 同步中</span>':""}${r.again?' <span style="color:#2FA36B;font-weight:600">· 会再来</span>':""}</b><em>${((r.taste+r.value+r.speed+r.env)/4).toFixed(1)} 分</em></div>
+      <div class="h">
+        <b>${esc(r.by)}${r.pending?' <span style="color:#B39A86;font-weight:500">· 同步中</span>':""}${r.again?' <span style="color:#2FA36B;font-weight:600">· 会再来</span>':""}</b>
+        <span>
+          <em>${((r.taste+r.value+r.speed+r.env)/4).toFixed(1)} 分</em>
+          ${canManageRev(r) ? `<span class="rev-acts"><button type="button" class="rev-act-btn" data-revedit="${idx}">编辑</button><button type="button" class="rev-act-btn del" data-revdel="${idx}">删除</button></span>` : ""}
+        </span>
+      </div>
       <div class="dims">${revDims(r)}</div>
       <p>${esc(r.text)}</p>
       ${(r.photos&&r.photos.length)? `<div class="photo-grid">${r.photos.map(p=>`<img src="${esc(p)}" alt="评价图" data-src="${esc(p)}" onclick="openLB(this.dataset.src)">`).join("")}</div>` : ""}
     </div>`).join("");
+  box.querySelectorAll("[data-revedit]").forEach(btn=>{
+    btn.onclick = ()=>{
+      const target = list[+btn.dataset.revedit];
+      if(target) openSheet(shop, target);
+    };
+  });
+  box.querySelectorAll("[data-revdel]").forEach(btn=>{
+    btn.onclick = ()=>{
+      const target = list[+btn.dataset.revdel];
+      if(target) deleteRev(shop.n, target);
+    };
+  });
 }
 
 /* ====== 多人约饭 · 公平选点 (Where to Eat) ====== */
@@ -3201,10 +3581,10 @@ document.getElementById("rollCard").addEventListener("click", e=>{
 });
 document.getElementById("shakeBtn").onclick = toggleShake;
 updateShakeUI();
-document.getElementById("sheetClose").onclick = ()=>document.getElementById("mask").classList.remove("on");
+document.getElementById("sheetClose").onclick = ()=>{ state.editingRev = null; document.getElementById("mask").classList.remove("on"); };
 document.getElementById("lb").onclick = ()=>document.getElementById("lb").classList.remove("on");
 document.addEventListener("keydown", e=>{ if(e.key==="Escape") document.getElementById("lb").classList.remove("on"); });
-document.getElementById("mask").onclick = e=>{ if(e.target.id==="mask") e.currentTarget.classList.remove("on"); };
+document.getElementById("mask").onclick = e=>{ if(e.target.id==="mask"){ state.editingRev = null; e.currentTarget.classList.remove("on"); } };
 
 document.querySelectorAll("#view-eat .chips .chip").forEach(c=>{
   c.onclick = ()=>{
@@ -3256,6 +3636,12 @@ document.getElementById("rankSearchClear").onclick = ()=>{
 };
 
 document.getElementById("rankBody").onclick = e=>{
+  const scoreFilterBtn = e.target.closest("[data-scoref]");
+  if(scoreFilterBtn){
+    state.scoreFilter = scoreFilterBtn.dataset.scoref;
+    renderRank();
+    return;
+  }
   const moreBtn = e.target.closest("[data-act='dist-more']");
   if(moreBtn){
     state.distAll = true;
@@ -3295,7 +3681,7 @@ document.getElementById("rankBody").onclick = e=>{
 };
 
 /* ====== 启动 ====== */
-load(); syncMeetWithArea(state.area); bindMeetEvents(); updateSyncBadge(); renderAreaUI(); refreshStats(); renderMe(); renderRank(); initCloudAndAuth(); initAutoShake();
+load(); syncMeetWithArea(state.area); bindMeetEvents(); updateSyncBadge(); renderAreaUI(); refreshStats(); renderMe(); renderRank(); tryOpenDeepLinkShop(false); initCloudAndAuth(); initAutoShake();
 </script>
 </body>
 </html>
