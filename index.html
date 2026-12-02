@@ -1427,6 +1427,7 @@ function renderResult(pick){
 
 /* ====== 摇一摇（飞书 App 内原生加速度计自动开启，浏览器保留手动授权兜底） ====== */
 let shakeOn = false, prevAcc = null, lastShakeAt = 0, motionHits = 0, nativeShake = false;
+let nativeReady = false, lastNativeGestureRetry = 0, shakeDataSeen = false;
 function inFeishuMobile(){
   const ua = navigator.userAgent || "";
   return /Lark|Feishu/i.test(ua) && /Android|iPhone|iPad|HarmonyOS/i.test(ua);
@@ -1456,14 +1457,22 @@ function handleShakeAcc(cur, threshold){
     if(!rolling) roll();
   }
 }
-function onMotion(e){
+function noteShakeData(channel){
   motionHits++;
+  if(!shakeDataSeen){
+    shakeDataSeen = true;
+    console.log("shake sensor data received via " + channel);
+    if(shakeOn) updateShakeUI();
+  }
+}
+function onMotion(e){
+  noteShakeData("devicemotion");
   const a = e.accelerationIncludingGravity || e.acceleration;
   if(!a) return;
   handleShakeAcc({x:a.x||0, y:a.y||0, z:a.z||0}, 20);
 }
 function onNativeMotion(res){
-  motionHits++;
+  noteShakeData("feishu-native");
   handleShakeAcc({x:res.x||0, y:res.y||0, z:res.z||0}, 12);
 }
 /* 第三条通道：Generic Sensor API（Chrome 系 WebView 的现代传感器接口，与 devicemotion 实现不同） */
@@ -1473,7 +1482,7 @@ function startGenericSensor(){
   try{
     genericSensor = new window.Accelerometer({frequency:10});
     genericSensor.addEventListener("reading", ()=>{
-      motionHits++;
+      noteShakeData("generic-sensor");
       handleShakeAcc({x:genericSensor.x||0, y:genericSensor.y||0, z:genericSensor.z||0}, 12);
     });
     genericSensor.addEventListener("error", (e)=>{ console.error("Generic Accelerometer error", e.error); });
@@ -1484,7 +1493,15 @@ function startGenericSensor(){
 function stopGenericSensor(){
   if(genericSensor){ try{ genericSensor.stop(); }catch(e){} genericSensor = null; }
 }
-function setNativeShake(on, retried){
+function armShakeWatchdog(){
+  const baseline = motionHits;
+  setTimeout(()=>{
+    if(shakeOn && motionHits===baseline && !shakeDataSeen){
+      document.getElementById("shakeHint").textContent = "暂未收到传感器数据，轻点页面任意位置后再摇";
+    }
+  }, 5000);
+}
+function setNativeShake(on, retried, quiet){
   if(!window.tt) return;
   if(on){
     const opts = {
@@ -1493,22 +1510,24 @@ function setNativeShake(on, retried){
         window.__shakeErr = err;
         console.error("startAccelerometer fail", err);
         if(!retried){
-          // iOS 偶发残留「加速度计已开启」状态：先 stop 再 start 一次（不带 interval 参数）
+          // 先 stop 再 start 一次（不带 interval 参数），规避容器残留状态
           try{ window.tt.stopAccelerometer({}); }catch(e){}
-          setTimeout(()=>setNativeShake(true, true), 300);
+          setTimeout(()=>setNativeShake(true, true, quiet), 300);
           return;
         }
-        const detail = err ? String(err.errno || err.errCode || "") + " " + String(err.errMsg || err.errString || "") : "";
         nativeShake = false; shakeOn = false; updateShakeUI();
-        // 回退浏览器传感器通道（Android 无需授权；iOS 需点一次按钮授权）
+        // 回退浏览器双通道（Android 无需授权；iOS 需点一次按钮授权）
         if(shakeSupported() && !needShakePerm()){
           window.addEventListener("devicemotion", onMotion);
           startGenericSensor();
           shakeOn = true; updateShakeUI();
+          armShakeWatchdog();
         }
-        toast("原生开启失败 " + detail.trim() + "，已尝试备用通道");
-        // 诊断信息固定显示在按钮下方，便于截图反馈
-        document.getElementById("shakeHint").textContent = "诊断 原生失败[" + detail.trim() + "] UA:" + navigator.userAgent.slice(-60);
+        if(!quiet){
+          const detail = err ? String(err.errno || err.errCode || "") + " " + String(err.errMsg || err.errString || "") : "";
+          toast("原生开启失败，已启用备用通道");
+          document.getElementById("shakeHint").textContent = "备用通道已开；若无反应，轻点页面任意位置后再摇 [" + detail.trim() + "]";
+        }
       },
     };
     if(!retried) opts.interval = "normal";
@@ -1517,6 +1536,18 @@ function setNativeShake(on, retried){
     window.tt.stopAccelerometer({});
     shakeOn = false; prevAcc = null; updateShakeUI();
   }
+}
+/* TTWebView 偶发加载期启动失败：首次触摸页面任意位置即静默重试，不要求点特定按钮 */
+function retryNativeOnGesture(){
+  if(!nativeReady || nativeShake || Date.now()-lastNativeGestureRetry<4000) return;
+  lastNativeGestureRetry = Date.now();
+  nativeShake = true;
+  setNativeShake(true, false, true);
+}
+function bindNativeGestureRetry(){
+  document.addEventListener("pointerdown", retryNativeOnGesture, {passive:true});
+  document.addEventListener("touchstart", retryNativeOnGesture, {passive:true});
+  document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) retryNativeOnGesture(); });
 }
 async function toggleShake(){
   if(nativeShake){
@@ -1553,14 +1584,7 @@ async function toggleShake(){
   startGenericSensor();
   shakeOn = true; updateShakeUI();
   toast("开了，晃一下手机试试");
-  setTimeout(()=>{
-    if(shakeOn && !nativeShake && motionHits===0){
-      window.removeEventListener("devicemotion", onMotion);
-      shakeOn = false; updateShakeUI();
-      document.getElementById("shakeHint").textContent = "诊断 4秒无数据 devicemotion+GSA(" + ("Accelerometer" in window) + "/" + !!genericSensor + ") UA:" + navigator.userAgent.slice(-60);
-      toast("没检测到重力感应，得在手机上打开");
-    }
-  }, 4000);
+  armShakeWatchdog();
 }
 
 /* 飞书 App 内：页面加载即完成 JSAPI 鉴权并自动开启原生加速度计，无需点击、无系统权限弹窗 */
@@ -1578,11 +1602,14 @@ async function initAutoShake(){
       jsApiList: ["startAccelerometer", "stopAccelerometer", "onAccelerometerChange"],
     });
     window.h5sdk.ready(()=>{
+      nativeReady = true;
       window.tt.onAccelerometerChange(onNativeMotion);
       nativeShake = true;
-      setNativeShake(true);
+      bindNativeGestureRetry();
+      // 稍等容器稳定再启动；失败则依靠任意首次触摸静默重试
+      setTimeout(()=>setNativeShake(true), 250);
     });
-    window.h5sdk.error(()=>{ nativeShake = false; });
+    window.h5sdk.error(()=>{ nativeReady = false; nativeShake = false; });
   }catch(err){ /* 鉴权不可用时静默回退为手动按钮模式 */ }
 }
 
