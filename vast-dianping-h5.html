@@ -1222,6 +1222,7 @@ async function syncCloudReviews(includeShops){
     const d = await r.json();
     if(!d.ok || !d.enabled) return;
     state.cloudReviewsByArea = d.reviewsByArea || {hz:{},sh:{},sz:{},bj:{}};
+    applyReviewOverlay(); // 全量刷新时保留同步中/刚同步的评价，防止被旧快照冲掉
     state.cloudWaimaiByArea = d.waimaiByArea || null;
     if(d.extraShopsByArea){
       AREA_ORDER.forEach(k=>{
@@ -1710,6 +1711,23 @@ function openLB(src){
   document.getElementById("lbImg").src = src;
   lb.classList.add("on");
 }
+// 乐观提交覆盖层：同步中的评价、以及刚同步成功的评价，在云端全量刷新时重新合并，
+// 避免「启动时的 /api/reviews 响应读的是写入前快照，晚到后把刚提交的评价冲掉」的竞态。
+const reviewOverlay = []; // {area, shop, review, syncedUntil}
+function applyReviewOverlay(){
+  if(!state.cloudReviewsByArea) return;
+  const now = Date.now();
+  for(let i=reviewOverlay.length-1;i>=0;i--){
+    const o = reviewOverlay[i];
+    if(o.syncedUntil && o.syncedUntil < now){ reviewOverlay.splice(i,1); continue; }
+    const am = state.cloudReviewsByArea[o.area] || (state.cloudReviewsByArea[o.area]={});
+    const l = am[o.shop] || (am[o.shop]=[]);
+    if(!o.review.pending && l.some(x=>x.id===o.review.id)){
+      reviewOverlay.splice(i,1); continue; // 服务端已包含这条，交给云端数据即可
+    }
+    if(!l.includes(o.review) && !l.some(x=>x.id===o.review.id)) l.unshift(o.review);
+  }
+}
 async function submitRev(){
   const text = document.getElementById("revText").value.trim();
   const note = document.getElementById("formNote");
@@ -1722,7 +1740,7 @@ async function submitRev(){
   }
   const shop = state.sheetShop;
 
-  // 云端模式：写入飞书多维表格
+  // 云端模式：写入飞书多维表格（乐观提交：立即关弹层并上屏，后台同步，不阻塞界面）
   if(state.cloudEnabled){
     if(!state.user && !state.allowGuestReview){
       try{
@@ -1736,63 +1754,94 @@ async function submitRev(){
       setTimeout(()=>startFeishuLogin(false), 500);
       return;
     }
-    btn.disabled = true;
-    btn.style.opacity = ".6";
-    btn.textContent = form.photos.length ? "正在上传图片并写入多维表格…" : "正在同步到飞书多维表格…";
-    try{
-      const nickEl = document.getElementById("revNick");
-      const guestName = nickEl ? (nickEl.value.trim() || "热心同事") : "热心同事";
-      if(nickEl && nickEl.value.trim()){
-        state.nick = nickEl.value.trim();
-        try{ localStorage.setItem(LS_NICK, state.nick); }catch(e){}
-      }
-      const headers = {"Content-Type":"application/json"};
-      if(state.authToken) headers["Authorization"] = "Bearer " + state.authToken;
-      const r = await fetch("/api/reviews", {
-        method:"POST",
-        headers,
-        body:JSON.stringify({
-          area: state.area,
-          shop: shop.n,
-          taste: form.taste,
-          value: form.value,
-          speed: form.speed,
-          env: form.env,
-          again: form.again,
-          text,
-          guestName,
-          photos: form.photos.slice(0,3)
-        })
-      });
-      const d = await r.json();
-      if(r.status===401 || d.needLogin){
-        try{
-          sessionStorage.setItem(SS_DRAFT, JSON.stringify({
-            area: state.area,
-            shop: shop.n,
-            form: Object.assign({}, form, {text, photos:form.photos.slice(0,3)})
-          }));
-        }catch(e){}
-        toast("登录已过期，正在重新飞书登录…");
-        setTimeout(()=>startFeishuLogin(false), 500);
-        return;
-      }
-      if(!r.ok || !d.ok) throw new Error(d.error || "提交失败");
-
-      if(!state.cloudReviewsByArea) state.cloudReviewsByArea = {hz:{},sh:{},sz:{},bj:{}};
-      const areaMap = state.cloudReviewsByArea[state.area] || (state.cloudReviewsByArea[state.area]={});
-      const list = areaMap[shop.n] || (areaMap[shop.n]=[]);
-      list.unshift(d.review);
-      loadReviews();
-      toast("已同步到飞书多维表格，全员可见");
-    }catch(err){
-      btn.disabled = false;
-      btn.style.opacity = "1";
-      btn.textContent = "提交评价";
-      note.textContent = "同步失败：" + (err.message || "网络异常，请重试");
-      note.style.color = "#E9551A";
-      return;
+    const nickEl = document.getElementById("revNick");
+    const guestName = nickEl ? (nickEl.value.trim() || "热心同事") : "热心同事";
+    if(nickEl && nickEl.value.trim()){
+      state.nick = nickEl.value.trim();
+      try{ localStorage.setItem(LS_NICK, state.nick); }catch(e){}
     }
+    const payload = {
+      area: state.area, shop: shop.n,
+      taste: form.taste, value: form.value, speed: form.speed, env: form.env,
+      again: form.again, text, guestName, photos: form.photos.slice(0,3)
+    };
+
+    // 1. 立即关弹层 + 乐观上屏（照片先用本地预览图，同步成功后换成云端地址）
+    if(!state.cloudReviewsByArea) state.cloudReviewsByArea = {hz:{},sh:{},sz:{},bj:{}};
+    const areaMap = state.cloudReviewsByArea[payload.area] || (state.cloudReviewsByArea[payload.area]={});
+    const list = areaMap[shop.n] || (areaMap[shop.n]=[]);
+    const pendingEntry = {
+      id: "pending_" + Date.now(),
+      taste: payload.taste, value: payload.value, speed: payload.speed, env: payload.env,
+      again: payload.again, text: payload.text,
+      by: state.user ? state.user.name : guestName,
+      openId: state.user ? state.user.openId : "",
+      ts: Date.now(), photos: payload.photos.slice(), pending: true
+    };
+    list.unshift(pendingEntry);
+    const overlayEntry = {area: payload.area, shop: shop.n, review: pendingEntry, syncedUntil: 0};
+    reviewOverlay.push(overlayEntry);
+    loadReviews();
+    document.getElementById("mask").classList.remove("on");
+    refreshStats();
+    if(state.tab==="rank") renderRank();
+    if(state.tab==="me") renderMe();
+    if(state.current && state.current.n===shop.n) renderResult(state.current);
+    toast(payload.photos.length ? "已提交，评价与图片正在后台同步…" : "已提交，正在后台同步…");
+
+    // 2. 后台写入多维表格：成功替换为服务端数据；失败回滚并恢复表单供重试
+    (async()=>{
+      const rerender = ()=>{
+        loadReviews(); refreshStats();
+        if(state.tab==="rank") renderRank();
+        if(state.tab==="me") renderMe();
+        if(state.current && state.current.n===shop.n) renderResult(state.current);
+      };
+      try{
+        const headers = {"Content-Type":"application/json"};
+        if(state.authToken) headers["Authorization"] = "Bearer " + state.authToken;
+        const r = await fetch("/api/reviews", {method:"POST", headers, body: JSON.stringify(payload)});
+        const d = await r.json();
+        if(r.status===401 || d.needLogin){
+          const oi = reviewOverlay.indexOf(overlayEntry); if(oi>=0) reviewOverlay.splice(oi,1);
+          const cl = (state.cloudReviewsByArea[payload.area]||{})[shop.n];
+          if(cl){ const idx = cl.indexOf(pendingEntry); if(idx>=0) cl.splice(idx,1); }
+          rerender();
+          try{ sessionStorage.setItem(SS_DRAFT, JSON.stringify({area: payload.area, shop: payload.shop, form: Object.assign({}, payload)})); }catch(e){}
+          toast("需要飞书登录，登录后自动恢复这条评价");
+          setTimeout(()=>startFeishuLogin(false), 500);
+          return;
+        }
+        if(!r.ok || !d.ok) throw new Error(d.error || "提交失败");
+        overlayEntry.review = d.review;
+        overlayEntry.syncedUntil = Date.now() + 60000; // 60s 内的全量刷新若读到写入前快照，也保住这条评价
+        const cl = (state.cloudReviewsByArea[payload.area]||{})[shop.n];
+        if(cl){ const idx = cl.indexOf(pendingEntry); if(idx>=0) cl.splice(idx,1); }
+        applyReviewOverlay();
+        rerender();
+        toast("已同步到飞书多维表格，全员可见");
+      }catch(err){
+        const oi = reviewOverlay.indexOf(overlayEntry); if(oi>=0) reviewOverlay.splice(oi,1);
+        const cl = (state.cloudReviewsByArea[payload.area]||{})[shop.n];
+        if(cl){ const idx = cl.indexOf(pendingEntry); if(idx>=0) cl.splice(idx,1); }
+        rerender();
+        // 回滚后恢复表单，避免用户重写
+        openSheet(shop);
+        form.taste = payload.taste; form.value = payload.value; form.speed = payload.speed; form.env = payload.env;
+        form.again = payload.again; form.text = payload.text; form.photos = payload.photos.slice();
+        document.querySelectorAll(".stars").forEach(box=>{
+          const v = form[box.dataset.k]||0;
+          box.querySelectorAll("button").forEach(x=>x.classList.toggle("on", +x.dataset.v<=v));
+        });
+        document.getElementById("againSw").classList.toggle("on", payload.again);
+        document.getElementById("revText").value = payload.text;
+        renderThumbs();
+        const note2 = document.getElementById("formNote");
+        note2.textContent = "同步失败：" + (err.message || "网络异常") + "。内容已恢复，点提交可重试";
+        note2.style.color = "#E9551A";
+      }
+    })();
+    return;
   }else{
     // 本地降级模式：存入浏览器 localStorage
     const list = state.reviews[shop.n] || (state.reviews[shop.n]=[]);
@@ -1824,7 +1873,7 @@ function renderRevList(shop){
   if(!list.length){ box.innerHTML = `<h4>同事评价</h4><div class="empty" style="box-shadow:none;background:#FCF8F4"><p>还没有人评过这家。</p></div>`; return; }
   box.innerHTML = `<h4>同事评价 · ${list.length} 条</h4>` + list.map(r=>`
     <div class="revitem" style="margin-bottom:8px">
-      <div class="h"><b>${esc(r.by)}${r.again?' <span style="color:#2FA36B;font-weight:600">· 会再来</span>':""}</b><em>${((r.taste+r.value+r.speed+r.env)/4).toFixed(1)} 分</em></div>
+      <div class="h"><b>${esc(r.by)}${r.pending?' <span style="color:#B39A86;font-weight:500">· 同步中</span>':""}${r.again?' <span style="color:#2FA36B;font-weight:600">· 会再来</span>':""}</b><em>${((r.taste+r.value+r.speed+r.env)/4).toFixed(1)} 分</em></div>
       <div class="dims">${revDims(r)}</div>
       <p>${esc(r.text)}</p>
       ${(r.photos&&r.photos.length)? `<div class="photo-grid">${r.photos.map(p=>`<img src="${esc(p)}" alt="评价图" data-src="${esc(p)}" onclick="openLB(this.dataset.src)">`).join("")}</div>` : ""}

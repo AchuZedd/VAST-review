@@ -186,11 +186,13 @@ export default async function handler(req, res) {
 
     try {
       const tenantToken = await getTenantAccessToken(cfg);
-      const fileTokens = [];
-      for (let i = 0; i < rawPhotos.length; i++) {
-        const ft = await uploadBase64ImageToBitable(rawPhotos[i], i + 1, cfg.bitableAppToken, tenantToken);
-        if (ft) fileTokens.push(ft);
-      }
+      // 图片并行上传：带 3 张图时写入耗时从"三张相加"降为"最长一张"
+      const uploadResults = await Promise.all(
+        rawPhotos.map((p, i) =>
+          uploadBase64ImageToBitable(p, i + 1, cfg.bitableAppToken, tenantToken).catch(() => null)
+        )
+      );
+      const fileTokens = uploadResults.filter(Boolean);
 
       const avg = Math.round(((taste + value + speed + envVal) / 4) * 10) / 10;
       const now = Date.now();
