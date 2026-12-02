@@ -85,8 +85,65 @@ def get_json(url: str) -> dict:
     return data
 
 
+CANONICAL_BRAND_PATTERNS = [
+    ("瑞幸咖啡", r"瑞幸|luckin"),
+    ("星巴克", r"星巴克|starbucks"),
+    ("库迪咖啡", r"库迪|cotti"),
+    ("manner", r"manner"),
+    ("蜜雪冰城", r"蜜雪冰城"),
+    ("喜茶", r"喜茶|heytea"),
+    ("奈雪的茶", r"奈雪"),
+    ("霸王茶姬", r"霸王茶姬|chagee"),
+    ("茶百道", r"茶百道"),
+    ("古茗", r"古茗"),
+    ("一点点", r"一点点|1点点"),
+    ("coco都可", r"coco都可"),
+    ("赛百味", r"赛百味|subway"),
+    ("wagas", r"wagas|沃歌斯"),
+    ("kpro", r"kpro|肯律"),
+    ("foodbowl超级碗", r"foodbowl|超级碗"),
+    ("肯德基", r"肯德基|kfc"),
+    ("麦当劳", r"麦当劳"),
+    ("汉堡王", r"汉堡王"),
+    ("必胜客", r"必胜客"),
+    ("达美乐", r"达美乐"),
+    ("萨莉亚", r"萨莉亚"),
+    ("老乡鸡", r"老乡鸡"),
+    ("老娘舅", r"老娘舅"),
+    ("大米先生", r"大米先生"),
+    ("永和大王", r"永和大王"),
+    ("真功夫", r"真功夫"),
+    ("和府捞面", r"和府捞面"),
+    ("陈香贵", r"陈香贵"),
+    ("袁记云饺", r"袁记云饺"),
+    ("小杨生煎", r"小杨生煎"),
+    ("杨国福", r"杨国福"),
+    ("张亮麻辣烫", r"张亮麻辣烫"),
+    ("刘文祥", r"刘文祥"),
+    ("夸父炸串", r"夸父炸串"),
+    ("海底捞", r"海底捞"),
+    ("呷哺呷哺", r"呷哺呷哺"),
+    ("沙县小吃", r"沙县小吃"),
+    ("巴比馒头", r"巴比馒头"),
+    ("早阳肉包", r"早阳肉包"),
+    ("三津汤包", r"三津汤包"),
+    ("周黑鸭", r"周黑鸭"),
+    ("西北楼", r"西北楼"),
+    ("金百味", r"金百味"),
+    ("丰和智慧食堂", r"丰和智慧食堂"),
+    ("研饕荟", r"研饕荟"),
+    ("老开封", r"老开封"),
+]
+
+
 def normalize_dedup_key(name: str) -> str:
-    return re.sub(r"\(.*?\)|（.*?）|\s+", "", name)
+    no_paren = re.sub(r"\(.*?\)|（.*?）", "", name).strip()
+    compact = re.sub(r"[·•\-\s_\xa0]+", "", no_paren)
+    low = (name + " " + compact).lower()
+    for canon, pat in CANONICAL_BRAND_PATTERNS:
+        if re.search(pat, low):
+            return "brand:" + canon
+    return compact.lower()
 
 
 def clean_display_name(name: str) -> str:
