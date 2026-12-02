@@ -1543,9 +1543,9 @@ function setNativeShake(on, retried, quiet){
           armShakeWatchdog();
         }
         if(!quiet){
-          const detail = err ? String(err.errno || err.errCode || "") + " " + String(err.errMsg || err.errString || "") : "";
-          toast("原生开启失败，已启用备用通道");
-          document.getElementById("shakeHint").textContent = "备用通道已开；若无反应，轻点页面任意位置后再摇 [" + detail.trim() + "]";
+          // 静默降级，不打扰正常使用；详细错误仅保留在控制台供调试
+          console.info("原生加速度计不可用，已启用浏览器传感器", err);
+          updateShakeUI();
         }
       },
     };
@@ -1572,7 +1572,7 @@ async function toggleShake(){
   if(nativeShake){
     const target = !shakeOn;
     setNativeShake(target);
-    toast(target ? "开了，直接晃手机" : "摇一摇已关");
+    if(!target) toast("摇一摇已关");
     return;
   }
   if(shakeOn){
@@ -1602,7 +1602,6 @@ async function toggleShake(){
   window.addEventListener("devicemotion", onMotion);
   startGenericSensor();
   shakeOn = true; updateShakeUI();
-  toast("开了，晃一下手机试试");
   armShakeWatchdog();
 }
 
