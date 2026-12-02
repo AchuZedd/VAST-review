@@ -35,6 +35,16 @@ python3 init_bitable.py \
 ```
 脚本会自动建好「同事评价」与「店铺库」两张表、导入 492 家门店，并打印出 5 个 Vercel 环境变量。
 
+可选开启「外卖榜」：在多维表格里维护一张外卖榜单表（字段：工区 / 店名 / 品类 / 场景 / 标签 / 人均 / 推荐评分 / 评分依据），把它的 table_id 配成环境变量 `BITABLE_WM_TABLE_ID`，部署后榜单页即单独展示外卖推荐榜。
+
+打开速度优化（Cloudflare Pages 版已内置）：
+- `functions/api/reviews.js`：三张多维表格（评价 / 店铺库 / 外卖榜）并行读取，并用 Workers Cache API 做边缘缓存——60 秒内直接回缓存，超过后先回旧数据、后台静默刷新，提交评价成功会自动清缓存。排查数据刷新问题时可加 `?refresh=1` 绕过缓存。
+- `functions/api/photo.js`：实拍图首次下载后写入边缘缓存，同节点同事不再逐张回源飞书。
+- 根目录 `_headers`：静态 HTML 允许浏览器缓存 5 分钟，重复打开零网络请求；前端更新最迟 5 分钟内生效。
+- 前端 `initCloudAndAuth`：云端数据拉取与 `/api/auth` 并行发起，不再串行等待。
+
+本地预览（`node server.js`）默认与线上共用同一份多维表格：未配置 `.env.local` 时，`/api/auth`、`/api/reviews`、`/api/photo` 的读写都会转发到 `https://vast-review.pages.dev`，本地提交的评价直接写入线上表格；如需联调尚未部署的新接口，把线上同一组飞书环境变量填进 `.env.local`，即自动切换为本地函数直连。可用 `VASTDP_REMOTE_API_BASE` 覆盖转发目标。
+
 ### 3. 部署到 Vercel 并配置回飞书后台
 1. 将本仓库推送到你的 GitHub，在 [Vercel](https://vercel.com/new) 导入该仓库，填入第 2 步输出的 5 个环境变量后点击 **Deploy**。
 2. 拿到 `https://你的项目.vercel.app` 域名后，回到飞书应用后台：

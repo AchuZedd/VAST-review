@@ -1,0 +1,4 @@
+# 静态 HTML 允许浏览器缓存 5 分钟：同事重复打开应用时零网络请求、秒开
+# （_headers 只作用于 Cloudflare Pages 的静态资源，不影响 /api/* 函数路由）
+/*
+  Cache-Control: public, max-age=300, stale-while-revalidate=600

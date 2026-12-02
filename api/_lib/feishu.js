@@ -38,6 +38,8 @@ export function getConfig() {
     bitableAppToken: (process.env.BITABLE_APP_TOKEN || "").trim(),
     reviewsTableId: (process.env.BITABLE_REVIEWS_TABLE_ID || "").trim(),
     shopsTableId: (process.env.BITABLE_SHOPS_TABLE_ID || "").trim(),
+    // 外卖榜单表（可选）：配置后 /api/reviews 返回 waimaiByArea，前端榜单页出现「外卖榜」
+    wmTableId: (process.env.BITABLE_WM_TABLE_ID || "").trim(),
     allowGuestReview: process.env.FORCE_FEISHU_LOGIN !== "true",
   };
 }

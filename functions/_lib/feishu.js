@@ -56,6 +56,8 @@ export function getConfig(env = {}) {
     bitableAppToken: String(env.BITABLE_APP_TOKEN || "").trim(),
     reviewsTableId: String(env.BITABLE_REVIEWS_TABLE_ID || "").trim(),
     shopsTableId: String(env.BITABLE_SHOPS_TABLE_ID || "").trim(),
+    // 外卖榜单表（可选）：配置后 /api/reviews 返回 waimaiByArea，前端榜单页出现「外卖榜」
+    wmTableId: String(env.BITABLE_WM_TABLE_ID || "").trim(),
     // 默认允许未走飞书 OAuth 的浏览器访客也能填写昵称把评价写入多维表格（全员可见）；如需强制实名可设 FORCE_FEISHU_LOGIN=true
     allowGuestReview: String(env.FORCE_FEISHU_LOGIN || "") !== "true",
   };

@@ -19,6 +19,18 @@ if (fs.existsSync(envLocalPath)) {
 }
 
 const htmlPath = path.join(__dirname, "vast-dianping-h5.html");
+const remoteApiBase = String(process.env.VASTDP_REMOTE_API_BASE || "https://vast-review.pages.dev").replace(/\/+$/, "");
+
+// 本地预览默认与线上共用同一份多维表格：未配置完整飞书密钥时，将 API 读写转发到线上。
+// 若在 .env.local 配齐线上同一组变量，则自动改走本地最新函数代码（适合联调尚未部署的新接口）。
+function hasLocalCloudConfig() {
+  return Boolean(
+    process.env.FEISHU_APP_ID &&
+      process.env.FEISHU_APP_SECRET &&
+      process.env.BITABLE_APP_TOKEN &&
+      process.env.BITABLE_REVIEWS_TABLE_ID
+  );
+}
 
 function wrapRes(res) {
   res.status = (code) => {
@@ -64,12 +76,39 @@ function readJsonBody(req) {
   });
 }
 
+async function proxyRemoteApi(req, res, url) {
+  const headers = {};
+  for (const key of ["authorization", "cookie", "content-type"]) {
+    if (req.headers[key]) headers[key] = req.headers[key];
+  }
+
+  const init = { method: req.method || "GET", headers };
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    const body = req.body !== undefined ? req.body : await readJsonBody(req);
+    headers["Content-Type"] = "application/json; charset=utf-8";
+    init.body = JSON.stringify(body || {});
+  }
+
+  const upstream = await fetch(`${remoteApiBase}${url.pathname}${url.search}`, init);
+  const contentType = upstream.headers.get("content-type");
+  if (contentType) res.setHeader("Content-Type", contentType);
+  // 本地预览始终向线上取最新结果，避免浏览器旧缓存造成“修改没同步”的错觉
+  res.setHeader("Cache-Control", "no-store");
+  res.statusCode = upstream.status;
+  res.end(Buffer.from(await upstream.arrayBuffer()));
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
   req.query = Object.fromEntries(url.searchParams.entries());
   wrapRes(res);
 
   try {
+    const isApiRoute = ["/api/auth", "/api/reviews", "/api/photo"].includes(url.pathname);
+    if (isApiRoute && !hasLocalCloudConfig()) {
+      return await proxyRemoteApi(req, res, url);
+    }
+
     if (url.pathname === "/api/auth") {
       if (req.method === "POST") req.body = await readJsonBody(req);
       return await authHandler(req, res);
@@ -97,4 +136,9 @@ const server = http.createServer(async (req, res) => {
 const PORT = Number(process.env.PORT) || 8080;
 server.listen(PORT, "0.0.0.0", () => {
   console.log(`VAST 点评服务已启动: http://localhost:${PORT}`);
+  console.log(
+    hasLocalCloudConfig()
+      ? "数据模式：本地函数直连多维表格"
+      : `数据模式：读写转发到线上 ${remoteApiBase}（与线上共用同一份多维表格）`
+  );
 });

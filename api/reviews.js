@@ -11,6 +11,140 @@ import {
 
 const VALID_AREAS = new Set(["hz", "sh", "sz", "bj"]);
 
+// 并行读取三张多维表格并组装响应体（等待时间取决于最慢一张，而不是串行叠加）
+async function buildReviewsPayload(cfg, includeShops) {
+  const tenantToken = await getTenantAccessToken(cfg);
+  const wantShops = includeShops && Boolean(cfg.shopsTableId);
+
+  const [rows, shopRows, wmRows] = await Promise.all([
+    listAllBitableRecords(cfg.bitableAppToken, cfg.reviewsTableId, tenantToken),
+    wantShops
+      ? listAllBitableRecords(cfg.bitableAppToken, cfg.shopsTableId, tenantToken).catch(() => null)
+      : Promise.resolve(null),
+    cfg.wmTableId
+      ? listAllBitableRecords(cfg.bitableAppToken, cfg.wmTableId, tenantToken).catch(() => null)
+      : Promise.resolve(null),
+  ]);
+
+  const reviewsByArea = { hz: {}, sh: {}, sz: {}, bj: {} };
+  for (const row of rows) {
+    const f = row.fields || {};
+    const areaRaw = asText(f["工区"]).trim().toLowerCase();
+    const area = VALID_AREAS.has(areaRaw)
+      ? areaRaw
+      : areaRaw.includes("上海")
+      ? "sh"
+      : areaRaw.includes("深圳")
+      ? "sz"
+      : areaRaw.includes("北京")
+      ? "bj"
+      : "hz";
+    const shop = asText(f["店名"]).trim();
+    if (!shop) continue;
+
+    const attachments = Array.isArray(f["实拍图"]) ? f["实拍图"] : [];
+    const photos = attachments
+      .map((a) => a?.file_token)
+      .filter(Boolean)
+      .map((t) => `/api/photo?token=${encodeURIComponent(t)}`);
+
+    const entry = {
+      id: row.record_id,
+      taste: Number(f["口味"]) || 4,
+      value: Number(f["性价比"]) || 4,
+      speed: Number(f["出餐速度"]) || 4,
+      env: Number(f["环境"]) || 4,
+      again: Boolean(f["还会再来"]),
+      text: asText(f["一句话评价"]),
+      by: asText(f["评价人"]) || "同事",
+      openId: asText(f["评价人OpenID"]) || "",
+      ts: Number(f["评价时间"]) || (row.created_time ? row.created_time * 1000 : Date.now()),
+      photos,
+    };
+
+    if (!reviewsByArea[area][shop]) reviewsByArea[area][shop] = [];
+    reviewsByArea[area][shop].push(entry);
+  }
+
+  // 按评价时间倒序排列（最新评价在前）
+  for (const area of Object.keys(reviewsByArea)) {
+    for (const shop of Object.keys(reviewsByArea[area])) {
+      reviewsByArea[area][shop].sort((a, b) => b.ts - a.ts);
+    }
+  }
+
+  // 如果配置了多维表格店铺库，也把多维表格中新增/维护的门店合并返回
+  let extraShopsByArea = null;
+  if (shopRows) {
+    extraShopsByArea = { hz: [], sh: [], sz: [], bj: [] };
+    for (const sr of shopRows) {
+      const sf = sr.fields || {};
+      const n = asText(sf["店名"]).trim();
+      if (!n) continue;
+      const aRaw = asText(sf["工区"]).trim().toLowerCase();
+      const aCode = VALID_AREAS.has(aRaw)
+        ? aRaw
+        : aRaw.includes("上海")
+        ? "sh"
+        : aRaw.includes("深圳")
+        ? "sz"
+        : aRaw.includes("北京")
+        ? "bj"
+        : "hz";
+      const splitTags = (v) =>
+        Array.isArray(v)
+          ? v.map((x) => asText(x).trim()).filter(Boolean)
+          : asText(v)
+              .split(/[,，、\s]+/)
+              .map((x) => x.trim())
+              .filter(Boolean);
+      extraShopsByArea[aCode].push({
+        n,
+        d: sf["距离米"] != null && sf["距离米"] !== "" ? Number(sf["距离米"]) : null,
+        a: sf["人均"] != null && sf["人均"] !== "" ? Number(sf["人均"]) : null,
+        c: splitTags(sf["品类"]).length ? splitTags(sf["品类"]) : ["中餐地方菜"],
+        s: splitTags(sf["场景"]).length ? splitTags(sf["场景"]) : ["堂食"],
+        t: splitTags(sf["标签"]),
+      });
+    }
+  }
+
+  // 如果配置了外卖榜单表（BITABLE_WM_TABLE_ID），按工区返回外卖推荐榜
+  let waimaiByArea = null;
+  if (wmRows) {
+    waimaiByArea = { hz: [], sh: [], sz: [], bj: [] };
+    for (const wr of wmRows) {
+      const wf = wr.fields || {};
+      const wmName = asText(wf["店名"]).trim();
+      if (!wmName) continue;
+      const wmAreaRaw = (Array.isArray(wf["工区"]) ? asText(wf["工区"][0]) : asText(wf["工区"])).trim().toLowerCase();
+      const wmArea = VALID_AREAS.has(wmAreaRaw)
+        ? wmAreaRaw
+        : wmAreaRaw.includes("上海")
+        ? "sh"
+        : wmAreaRaw.includes("深圳")
+        ? "sz"
+        : wmAreaRaw.includes("北京")
+        ? "bj"
+        : "hz";
+      waimaiByArea[wmArea].push({
+        n: wmName,
+        score: wf["推荐评分"] != null && wf["推荐评分"] !== "" ? Number(wf["推荐评分"]) : null,
+        c: asText(wf["品类"]).trim(),
+        s: asText(wf["场景"]).trim(),
+        t: asText(wf["标签"]).trim(),
+        a: wf["人均"] != null && wf["人均"] !== "" ? Number(wf["人均"]) : null,
+        basis: asText(wf["评分依据"]).trim(),
+      });
+    }
+    for (const area of Object.keys(waimaiByArea)) {
+      waimaiByArea[area].sort((x, y) => (y.score == null ? -1 : y.score) - (x.score == null ? -1 : x.score));
+    }
+  }
+
+  return { ok: true, enabled: true, reviewsByArea, extraShopsByArea, waimaiByArea };
+}
+
 export default async function handler(req, res) {
   const cfg = getConfig();
   if (!isCloudConfigured(cfg)) {
@@ -19,111 +153,18 @@ export default async function handler(req, res) {
 
   if (req.method === "GET") {
     try {
-      const tenantToken = await getTenantAccessToken(cfg);
-      const rows = await listAllBitableRecords(cfg.bitableAppToken, cfg.reviewsTableId, tenantToken);
-
-      const reviewsByArea = { hz: {}, sh: {}, sz: {}, bj: {} };
-      for (const row of rows) {
-        const f = row.fields || {};
-        const areaRaw = asText(f["工区"]).trim().toLowerCase();
-        const area = VALID_AREAS.has(areaRaw)
-          ? areaRaw
-          : areaRaw.includes("上海")
-          ? "sh"
-          : areaRaw.includes("深圳")
-          ? "sz"
-          : areaRaw.includes("北京")
-          ? "bj"
-          : "hz";
-        const shop = asText(f["店名"]).trim();
-        if (!shop) continue;
-
-        const attachments = Array.isArray(f["实拍图"]) ? f["实拍图"] : [];
-        const photos = attachments
-          .map((a) => a?.file_token)
-          .filter(Boolean)
-          .map((t) => `/api/photo?token=${encodeURIComponent(t)}`);
-
-        const entry = {
-          id: row.record_id,
-          taste: Number(f["口味"]) || 4,
-          value: Number(f["性价比"]) || 4,
-          speed: Number(f["出餐速度"]) || 4,
-          env: Number(f["环境"]) || 4,
-          again: Boolean(f["还会再来"]),
-          text: asText(f["一句话评价"]),
-          by: asText(f["评价人"]) || "同事",
-          openId: asText(f["评价人OpenID"]) || "",
-          ts: Number(f["评价时间"]) || (row.created_time ? row.created_time * 1000 : Date.now()),
-          photos,
-        };
-
-        if (!reviewsByArea[area][shop]) reviewsByArea[area][shop] = [];
-        reviewsByArea[area][shop].push(entry);
-      }
-
-      // 按评价时间倒序排列（最新评价在前）
-      for (const area of Object.keys(reviewsByArea)) {
-        for (const shop of Object.keys(reviewsByArea[area])) {
-          reviewsByArea[area][shop].sort((a, b) => b.ts - a.ts);
-        }
-      }
-
-      // 如果配置了多维表格店铺库，也把多维表格中新增/维护的门店合并返回
-      let extraShopsByArea = null;
-      if (req.query?.includeShops === "1" && cfg.shopsTableId) {
-        try {
-          const shopRows = await listAllBitableRecords(cfg.bitableAppToken, cfg.shopsTableId, tenantToken);
-          extraShopsByArea = { hz: [], sh: [], sz: [], bj: [] };
-          for (const sr of shopRows) {
-            const sf = sr.fields || {};
-            const n = asText(sf["店名"]).trim();
-            if (!n) continue;
-            const aRaw = asText(sf["工区"]).trim().toLowerCase();
-            const aCode = VALID_AREAS.has(aRaw)
-              ? aRaw
-              : aRaw.includes("上海")
-              ? "sh"
-              : aRaw.includes("深圳")
-              ? "sz"
-              : aRaw.includes("北京")
-              ? "bj"
-              : "hz";
-            const splitTags = (v) =>
-              Array.isArray(v)
-                ? v.map((x) => asText(x).trim()).filter(Boolean)
-                : asText(v)
-                    .split(/[,，、\s]+/)
-                    .map((x) => x.trim())
-                    .filter(Boolean);
-            extraShopsByArea[aCode].push({
-              n,
-              d: sf["距离米"] != null && sf["距离米"] !== "" ? Number(sf["距离米"]) : null,
-              a: sf["人均"] != null && sf["人均"] !== "" ? Number(sf["人均"]) : null,
-              c: splitTags(sf["品类"]).length ? splitTags(sf["品类"]) : ["中餐地方菜"],
-              s: splitTags(sf["场景"]).length ? splitTags(sf["场景"]) : ["堂食"],
-              t: splitTags(sf["标签"]),
-            });
-          }
-        } catch {
-          extraShopsByArea = null;
-        }
-      }
-
-      res.setHeader("Cache-Control", "s-maxage=3, stale-while-revalidate=15");
-      return res.status(200).json({
-        ok: true,
-        enabled: true,
-        reviewsByArea,
-        extraShopsByArea,
-      });
+      const includeShops = req.query?.includeShops === "1";
+      const data = await buildReviewsPayload(cfg, includeShops);
+      // 浏览器/CDN 短缓存：重复打开直接命中，不再反复全量读飞书
+      res.setHeader("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
+      return res.status(200).json(data);
     } catch (err) {
       return res.status(500).json({ ok: false, error: err.message || "读取多维表格失败" });
     }
   }
 
   if (req.method === "POST") {
-    const user = getRequestUser(req, cfg);
+    const user = await getRequestUser(req, cfg);
     if (!user && !cfg.allowGuestReview) {
       return res.status(401).json({ ok: false, needLogin: true, error: "请先使用飞书登录再提交评价" });
     }
@@ -134,12 +175,12 @@ export default async function handler(req, res) {
     const taste = Math.min(5, Math.max(1, Number(body.taste) || 0));
     const value = Math.min(5, Math.max(1, Number(body.value) || 0));
     const speed = Math.min(5, Math.max(1, Number(body.speed) || 0));
-    const env = Math.min(5, Math.max(1, Number(body.env) || 0));
+    const envVal = Math.min(5, Math.max(1, Number(body.env) || 0));
     const again = Boolean(body.again);
     const text = String(body.text || "").trim();
     const rawPhotos = Array.isArray(body.photos) ? body.photos.slice(0, 3) : [];
 
-    if (!shop || !taste || !value || !speed || !env || text.length < 8) {
+    if (!shop || !taste || !value || !speed || !envVal || text.length < 8) {
       return res.status(400).json({ ok: false, error: "请打满四个维度且评语不少于 8 个字" });
     }
 
@@ -151,7 +192,7 @@ export default async function handler(req, res) {
         if (ft) fileTokens.push(ft);
       }
 
-      const avg = Math.round(((taste + value + speed + env) / 4) * 10) / 10;
+      const avg = Math.round(((taste + value + speed + envVal) / 4) * 10) / 10;
       const now = Date.now();
       const authorName = user?.name || String(body.guestName || "匿名同事").trim().slice(0, 20);
       const authorOpenId = user?.openId || "";
@@ -163,7 +204,7 @@ export default async function handler(req, res) {
         口味: taste,
         性价比: value,
         出餐速度: speed,
-        环境: env,
+        环境: envVal,
         还会再来: again,
         一句话评价: text,
         评价人: authorName,
@@ -195,7 +236,7 @@ export default async function handler(req, res) {
           taste,
           value,
           speed,
-          env,
+          env: envVal,
           again,
           text,
           by: authorName,

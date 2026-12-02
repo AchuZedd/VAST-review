@@ -125,6 +125,7 @@
   .r-name{font-size:21px;font-weight:700;line-height:1.35;margin-bottom:9px;letter-spacing:-.2px}
   .r-meta{display:flex;flex-wrap:wrap;gap:14px;color:var(--sub);font-size:12.5px;margin-bottom:11px}
   .r-meta b{color:var(--ink);font-weight:600;font-size:13.5px}
+  .r-dims{font-size:11.5px;color:var(--sub);margin:-4px 0 11px;letter-spacing:.1px}
   .ktags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
   .ktag{font-size:11px;color:#7A6E63;background:#F7F1EC;padding:4px 8px;border-radius:7px}
   .quote{
@@ -157,6 +158,7 @@
   .ritem .info{flex:1;min-width:0}
   .ritem .n{font-size:14px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
   .ritem .m{font-size:11.5px;color:var(--sub);display:block}
+  .ritem .dims{font-size:10.5px;color:#A99C90;display:block;margin-top:3px;letter-spacing:.1px}
   .ritem .side{text-align:right;flex:none}
   .ritem .side .v{font-size:13px;font-weight:700;color:var(--brand-dark);display:block}
   .ritem .side .s{font-size:10.5px;color:#A99C90;display:block;margin-top:2px}
@@ -183,6 +185,7 @@
   .revitem .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
   .revitem .h b{font-size:12.5px;font-weight:600}
   .revitem .h em{font-style:normal;font-size:11px;color:var(--brand-dark);font-weight:600}
+  .revitem .dims{font-size:10.5px;color:#A99C90;margin-bottom:4px;line-height:1.4}
   .revitem p{font-size:12px;color:#5B5148;line-height:1.6}
 
   /* ===== 底部 tab ===== */
@@ -297,7 +300,7 @@
     <div class="stats">
       <span>在库 <b id="statShops">143</b> 家</span>
       <span>评价 <b id="statRevs">0</b> 条</span>
-      <span class="sync-dot" id="syncDot"><i></i><span id="syncText">本地模式</span></span>
+      <span class="sync-dot" id="syncDot" style="display:none"><i></i><span id="syncText"></span></span>
     </div>
   </header>
 
@@ -345,6 +348,7 @@
       <div class="seg" id="segRank">
         <button class="on" data-v="dist">距离榜</button>
         <button data-v="score">评分榜</button>
+        <button data-v="waimai">外卖榜</button>
         <button data-v="cat">分类看</button>
       </div>
       <div id="rankBody"></div>
@@ -370,12 +374,6 @@
         <h3>我的评价</h3>
         <span class="sub" id="myRevSub">还没评过。吃完顺手评一句，榜单才立得起来。</span>
         <div class="myrev" id="myRevs"></div>
-      </div>
-      <div class="card" style="background:#FDF6F0">
-        <h3 style="font-size:12.5px;color:#7B7168">关于这个页面</h3>
-        <span class="sub" id="aboutCardSub" style="margin:8px 0 0;color:#9A8D81">
-          已覆盖杭州（联慧科创）、上海（静安中心）、深圳（清华研究院）、北京（清华同方）四大工区周边餐饮，点右上角即可切换工区。
-        </span>
       </div>
     </section>
 
@@ -945,7 +943,7 @@ let state = {
   taste:{avoid:[],budget:80},
   reviews:{}, current:null, sheetShop:null,
   cloudEnabled:false, missingVars:[], allowGuestReview:true, appId:"", authorizeBase:"https://open.feishu.cn/open-apis/authen/v1/authorize",
-  user:null, nick:"", authToken:"", cloudReviewsByArea:null
+  user:null, nick:"", authToken:"", cloudReviewsByArea:null, cloudWaimaiByArea:null
 };
 let form = {taste:0,value:0,speed:0,env:0,again:false,text:"",photos:[]};
 
@@ -1081,11 +1079,14 @@ function updateSyncBadge(){
   const txt = document.getElementById("syncText");
   if(!dot || !txt) return;
   if(state.cloudEnabled){
+    dot.style.display = "";
     dot.classList.add("live");
     txt.textContent = state.user ? `已连飞书 · ${state.user.name}` : "多维表格实时共享";
   }else{
+    // 未连接云端时不再展示「本地模式」等状态文案，保持界面干净
+    dot.style.display = "none";
     dot.classList.remove("live");
-    txt.textContent = "本地模式";
+    txt.textContent = "";
   }
 }
 
@@ -1149,6 +1150,10 @@ async function initCloudAndAuth(){
     history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
   }
 
+  // 1.5 提前发起云端数据拉取：不等 /api/auth 与属地识别，两路并行可省 1~2 秒
+  //（若云端未开启，接口返回 enabled:false，syncCloudReviews 内部会自动跳过）
+  const cloudDataReady = syncCloudReviews(true).catch(()=>{});
+
   // 2. 获取飞书登录配置、服务端 IP 属地与当前会话
   let serverGeoArea = readGeoCookie();
   try{
@@ -1183,8 +1188,8 @@ async function initCloudAndAuth(){
     return;
   }
 
-  // 3. 拉取多维表格全员评价与新增门店
-  await syncCloudReviews(true);
+  // 3. 等待云端数据就绪（请求早已在函数开头并发发出，此处通常无需再等网络）
+  await cloudDataReady;
 
   // 4. 若登录前有未提交的评价草稿，自动恢复打开
   try{
@@ -1217,6 +1222,7 @@ async function syncCloudReviews(includeShops){
     const d = await r.json();
     if(!d.ok || !d.enabled) return;
     state.cloudReviewsByArea = d.reviewsByArea || {hz:{},sh:{},sz:{},bj:{}};
+    state.cloudWaimaiByArea = d.waimaiByArea || null;
     if(d.extraShopsByArea){
       AREA_ORDER.forEach(k=>{
         const extra = d.extraShopsByArea[k]||[];
@@ -1305,10 +1311,18 @@ function priceText(a){ return a==null? "人均待核" : "¥"+a+"/人"; }
 function distText(d,e){ if(d==null) return "距离待核"; const pre = e? "≈" : ""; return d<1000? pre+d+" 米" : pre+(d/1000).toFixed(1)+" 公里"; }
 function stats(name){
   const list = state.reviews[name]||[];
-  if(!list.length) return {count:0,avg:0};
+  if(!list.length) return {count:0,avg:0,dims:null};
   const sum = list.reduce((s,r)=>s+(r.taste+r.value+r.speed+r.env)/4,0);
-  return {count:list.length,avg:Math.round(sum/list.length*10)/10};
+  const dims = {
+    taste: list.reduce((s,r)=>s+(+r.taste||0),0)/list.length,
+    value: list.reduce((s,r)=>s+(+r.value||0),0)/list.length,
+    speed: list.reduce((s,r)=>s+(+r.speed||0),0)/list.length,
+    env:   list.reduce((s,r)=>s+(+r.env||0),0)/list.length
+  };
+  return {count:list.length,avg:Math.round(sum/list.length*10)/10,dims};
 }
+function dimsText(d){ return d? `口味${d.taste.toFixed(1)} · 性价比${d.value.toFixed(1)} · 出餐${d.speed.toFixed(1)} · 环境${d.env.toFixed(1)}` : ""; }
+function revDims(r){ return `口味${r.taste} · 性价比${r.value} · 出餐${r.speed} · 环境${r.env}`; }
 function hitAvoid(shop){
   if(!state.taste.avoid.length) return false;
   const hay = (shop.n+" "+shop.c.join(" ")+" "+shop.t.join(" "));
@@ -1385,6 +1399,7 @@ function renderResult(pick){
         <span><b>${st.count?st.avg.toFixed(1):"—"}</b> 分</span>
         <span><b>${st.count}</b> 条评价</span>
       </div>
+      ${st.dims? `<div class="r-dims">${dimsText(st.dims)}</div>` : ""}
       <div class="ktags">${(pick.t.length?pick.t:["暂无标签"]).map(t=>`<span class="ktag">${t}</span>`).join("")}</div>
       ${pics.length? `<img class="r-photo" src="${pics[0]}" alt="同事拍的${pick.n}" data-src="${pics[0]}" onclick="openLB(this.dataset.src)">` : ""}
       <div class="quote">${last? `“${esc(last.text)}” <em>· ${esc(last.by)}</em>` : `这条还没人评过。<em>要当第一个吗？</em>`}</div>
@@ -1470,7 +1485,7 @@ function renderRank(){
       const st = stats(s.n);
       return `<div class="ritem" data-n="${encodeURIComponent(s.n)}">
         <span class="rank ${i<3?"top":""}">${i+1}</span>
-        <span class="info"><b class="n">${s.n}</b><span class="m">${s.c[0]} · ${priceText(s.a)}</span></span>
+        <span class="info"><b class="n">${s.n}</b><span class="m">${s.c[0]} · ${priceText(s.a)}</span>${st.dims?`<span class="dims">${dimsText(st.dims)}</span>`:""}</span>
         <span class="side"><b class="v">${s.d==null?"—":s.d+"m"}</b><span class="s">${st.count?st.avg.toFixed(1)+"分":"待评"}</span></span>
       </div>`;
     }).join("")}</div>`;
@@ -1483,8 +1498,24 @@ function renderRank(){
       body.innerHTML = `<div class="ranklist">${scored.map((x,i)=>`
         <div class="ritem" data-n="${encodeURIComponent(x.s.n)}">
           <span class="rank ${i<3?"top":""}">${i+1}</span>
-          <span class="info"><b class="n">${x.s.n}</b><span class="m">${x.s.c[0]} · ${priceText(x.s.a)}</span></span>
+          <span class="info"><b class="n">${x.s.n}</b><span class="m">${x.s.c[0]} · ${priceText(x.s.a)}</span><span class="dims">${dimsText(x.st.dims)}</span></span>
           <span class="side"><b class="v">${x.st.avg.toFixed(1)}</b><span class="s">${x.st.count} 条</span></span>
+        </div>`).join("")}</div>`;
+    }
+  }else if(state.rank==="waimai"){
+    const wm = (state.cloudWaimaiByArea && state.cloudWaimaiByArea[state.area]) || [];
+    if(!wm.length){
+      const noCfg = !state.cloudWaimaiByArea;
+      body.innerHTML = `<div class="empty"><div class="ic">🛵</div><h3>外卖榜还没就绪</h3>
+        <p>${noCfg
+          ? "云端还没绑定外卖榜单表（环境变量 BITABLE_WM_TABLE_ID），保存变量并重新部署后即可启用。"
+          : "这个工区的外卖榜单还没数据，去多维表格的「外卖」表里补几条，这里立刻更新。"}</p></div>`;
+    }else{
+      body.innerHTML = `<div class="ranklist">${wm.map((w,i)=>`
+        <div class="ritem" data-n="${encodeURIComponent(w.n)}">
+          <span class="rank ${i<3?"top":""}">${i+1}</span>
+          <span class="info"><b class="n">${esc(w.n)}</b><span class="m">${esc(w.c)}${w.a!=null?` · ¥${w.a}/人`:""}${w.t?` · ${esc(w.t)}`:""}</span>${w.basis?`<span class="dims">${esc(w.basis)}</span>`:""}</span>
+          <span class="side"><b class="v">${w.score==null?"—":w.score.toFixed(1)}</b><span class="s">推荐分</span></span>
         </div>`).join("")}</div>`;
     }
   }else{
@@ -1499,12 +1530,6 @@ function renderRank(){
 /* ====== 我的 ====== */
 function renderMe(){
   const acct = document.getElementById("acctCard");
-  const aboutSub = document.getElementById("aboutCardSub");
-  if(aboutSub){
-    aboutSub.textContent = state.cloudEnabled
-      ? "已接入飞书多维表格云端数据库：全公司同事提交的评分、评语与菜品实拍图均实时写入多维表格，所有同事打开都能看到全部评价！"
-      : "已覆盖杭州（联慧科创）、上海（静安中心）、深圳（清华研究院）、北京（清华同方）四大工区周边餐饮。在 Cloudflare 保存环境变量并重新部署一次后即刻激活多维表格全员共享。";
-  }
   if(acct){
     if(state.cloudEnabled && state.user){
       const av = state.user.avatar
@@ -1522,15 +1547,12 @@ function renderMe(){
       </div>`;
       const lb = document.getElementById("loginBtn");
       if(lb) lb.onclick = ()=>startFeishuLogin(false);
-    }else if(state.missingVars && state.missingVars.length){
-      acct.innerHTML = `<div class="acct-row">
-        <div class="acct-user"><span class="acct-av">⚙️</span><div class="acct-meta"><b>云端多维表格待激活</b><span>Cloudflare 尚未读取到变量：${esc(state.missingVars.join("、"))}（在设置里保存变量后点一次重新部署即生效）</span></div></div>
-      </div>`;
     }else{
-      acct.innerHTML = `<div class="acct-row">
-        <div class="acct-user"><span class="acct-av">本</span><div class="acct-meta"><b>本地预览模式</b><span>部署到线上并配置飞书多维表格变量后开启全员共享</span></div></div>
-      </div>`;
+      // 未连接云端时不再展示「待激活 / 本地预览模式」等运维提示卡片
+      acct.innerHTML = "";
+      acct.style.display = "none";
     }
+    if(state.cloudEnabled) acct.style.display = "";
   }
 
   const box = document.getElementById("avoidChips");
@@ -1567,6 +1589,7 @@ function renderMe(){
   wrap.innerHTML = mine.map(r=>`
     <div class="revitem">
       <div class="h"><b>${esc(r.shop)}</b><em>${((r.taste+r.value+r.speed+r.env)/4).toFixed(1)} 分</em></div>
+      <div class="dims">${revDims(r)}</div>
       <p>${esc(r.text)}</p>
       ${(r.photos&&r.photos.length)? `<div class="photo-grid">${r.photos.map(p=>`<img src="${esc(p)}" alt="我拍的" data-src="${esc(p)}" onclick="openLB(this.dataset.src)">`).join("")}</div>` : ""}
     </div>`).join("");
@@ -1581,6 +1604,7 @@ function openSheet(shop){
   document.getElementById("sheetMeta").textContent =
     `${shop.c[0]} · ${distText(shop.d,shop.e)} · ${priceText(shop.a)}` + (st.count?` · ${st.avg.toFixed(1)} 分（${st.count} 条）`:" · 还没有评价");
   document.getElementById("sheetBody").innerHTML = `
+    ${st.dims? `<div class="r-dims" style="margin:0 0 14px;padding:9px 12px;background:#FCF8F4;border-radius:10px">${dimsText(st.dims)} · ${st.count} 条评价均分</div>` : ""}
     <div class="card" style="margin-bottom:14px">
       <h3>评一家</h3>
       <span class="sub">四个维度各打一星到五星，写一句就够。</span>
@@ -1801,6 +1825,7 @@ function renderRevList(shop){
   box.innerHTML = `<h4>同事评价 · ${list.length} 条</h4>` + list.map(r=>`
     <div class="revitem" style="margin-bottom:8px">
       <div class="h"><b>${esc(r.by)}${r.again?' <span style="color:#2FA36B;font-weight:600">· 会再来</span>':""}</b><em>${((r.taste+r.value+r.speed+r.env)/4).toFixed(1)} 分</em></div>
+      <div class="dims">${revDims(r)}</div>
       <p>${esc(r.text)}</p>
       ${(r.photos&&r.photos.length)? `<div class="photo-grid">${r.photos.map(p=>`<img src="${esc(p)}" alt="评价图" data-src="${esc(p)}" onclick="openLB(this.dataset.src)">`).join("")}</div>` : ""}
     </div>`).join("");
@@ -1859,6 +1884,7 @@ document.getElementById("rankBody").onclick = e=>{
   const name = decodeURIComponent(item.dataset.n);
   const shop = curShops().find(s=>s.n===name);
   if(shop) openSheet(shop);
+  else toast("这家还没进店铺库，暂时看不了详情");
 };
 
 /* ====== 启动 ====== */
