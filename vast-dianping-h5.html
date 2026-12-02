@@ -1488,6 +1488,8 @@ function setNativeShake(on, retried){
           shakeOn = true; updateShakeUI();
         }
         toast("原生开启失败 " + detail.trim() + "，已尝试备用通道");
+        // 诊断信息固定显示在按钮下方，便于截图反馈
+        document.getElementById("shakeHint").textContent = "诊断 原生失败[" + detail.trim() + "] UA:" + navigator.userAgent.slice(-60);
       },
     };
     if(!retried) opts.interval = "normal";
@@ -1510,12 +1512,21 @@ async function toggleShake(){
     toast("摇一摇已关");
     return;
   }
-  if(!shakeSupported()){ toast("这台设备没有重力感应，用按钮摇吧"); return; }
+  if(!shakeSupported()){
+    document.getElementById("shakeHint").textContent = "诊断 浏览器无DeviceMotionEvent UA:" + navigator.userAgent.slice(-60);
+    toast("这台设备没有重力感应，用按钮摇吧"); return;
+  }
   if(needShakePerm()){
     try{
       const res = await window.DeviceMotionEvent.requestPermission();
-      if(res!=="granted"){ toast("没拿到传感器权限，用按钮摇就行"); return; }
-    }catch(err){ toast("授权失败，用按钮摇就行"); return; }
+      if(res!=="granted"){
+        document.getElementById("shakeHint").textContent = "诊断 系统权限返回:" + res + "（可检查 iPhone设置→飞书→运动与健身）";
+        toast("没拿到传感器权限，用按钮摇就行"); return;
+      }
+    }catch(err){
+      document.getElementById("shakeHint").textContent = "诊断 授权异常:" + err.name + " " + err.message;
+      toast("授权失败，用按钮摇就行"); return;
+    }
   }
   motionHits = 0; prevAcc = null;
   window.addEventListener("devicemotion", onMotion);
@@ -1525,6 +1536,7 @@ async function toggleShake(){
     if(shakeOn && !nativeShake && motionHits===0){
       window.removeEventListener("devicemotion", onMotion);
       shakeOn = false; updateShakeUI();
+      document.getElementById("shakeHint").textContent = "诊断 已监听devicemotion但4秒无数据 UA:" + navigator.userAgent.slice(-60);
       toast("没检测到重力感应，得在手机上打开");
     }
   }, 4000);
