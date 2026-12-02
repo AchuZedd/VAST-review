@@ -7,6 +7,8 @@
   - `api/auth.js`：飞书网页 OAuth / 客户端静默免登
   - `api/reviews.js`：读写飞书多维表格「同事评价」与「店铺库」增量门店、上传实拍照片附件
   - `api/photo.js`：飞书多维表格附件图片安全代理与全球边缘永久缓存
+  - `api/jsapi-config.js`：飞书 H5 JSAPI 鉴权签名（jsapi_ticket + sha1），用于原生加速度计
+- **摇一摇**：飞书手机 App 内通过 `h5sdk.config` 鉴权后自动开启原生加速度计（`startAccelerometer` / `onAccelerometerChange`），进页面直接摇、无需点击授权；普通浏览器保留「摇一摇」按钮手动开启（iOS 需点击授权），飞书桌面端用「摇」按钮。JSAPI 鉴权要求飞书后台网页应用域名与实际访问域名一致。
 
 ## 已收录四大工区（已剔除咖啡奶茶甜品）
 

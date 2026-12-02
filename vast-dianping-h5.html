@@ -413,6 +413,7 @@
   <div class="toast" id="toast"></div>
 </div>
 
+<script src="https://lf-scm-cn.feishucdn.com/lark/op/h5-js-sdk-1.5.48.js"></script>
 <script>
 /* ====== 四工区餐饮库（已剔除咖啡 / 奶茶 / 甜品 / 非堂食干扰项） ====== */
 
@@ -1418,8 +1419,12 @@ function renderResult(pick){
   document.getElementById("rateBtn").onclick = ()=>openSheet(pick);
 }
 
-/* ====== 摇一摇（手机重力感应） ====== */
-let shakeOn = false, prevAcc = null, lastShakeAt = 0, motionHits = 0;
+/* ====== 摇一摇（飞书 App 内原生加速度计自动开启，浏览器保留手动授权兜底） ====== */
+let shakeOn = false, prevAcc = null, lastShakeAt = 0, motionHits = 0, nativeShake = false;
+function inFeishuMobile(){
+  const ua = navigator.userAgent || "";
+  return /Lark|Feishu/i.test(ua) && /Android|iPhone|iPad|HarmonyOS/i.test(ua);
+}
 function shakeSupported(){ return typeof window.DeviceMotionEvent !== "undefined"; }
 function needShakePerm(){
   return shakeSupported() && typeof window.DeviceMotionEvent.requestPermission === "function";
@@ -1430,26 +1435,51 @@ function updateShakeUI(){
   btn.classList.toggle("act", shakeOn);
   btn.textContent = shakeOn ? "📳 摇一摇 · 已开" : "📳 摇一摇 · 未开";
   document.getElementById("shakeHint").textContent = shakeOn
-    ? "晃一下手机就换一家，再点一次关掉"
-    : "手机上开启后，直接晃一下手机就换一家";
+    ? (nativeShake ? "已自动开启，直接晃手机就换一家，点按钮可关" : "晃一下手机就换一家，再点一次关掉")
+    : (nativeShake ? "点按钮重新开启摇一摇" : "手机上开启后，直接晃一下手机就换一家");
 }
-function onMotion(e){
-  motionHits++;
-  const a = e.accelerationIncludingGravity || e.acceleration;
-  if(!a) return;
-  const cur = {x:a.x||0, y:a.y||0, z:a.z||0};
+function handleShakeAcc(cur, threshold){
   if(!prevAcc){ prevAcc = cur; return; }
   const dx = cur.x-prevAcc.x, dy = cur.y-prevAcc.y, dz = cur.z-prevAcc.z;
   prevAcc = cur;
   const d = Math.sqrt(dx*dx + dy*dy + dz*dz);
   const now = Date.now();
-  if(d>20 && now-lastShakeAt>1500){
+  if(d>threshold && now-lastShakeAt>1500){
     lastShakeAt = now;
     if(navigator.vibrate) navigator.vibrate(25);
     if(!rolling) roll();
   }
 }
+function onMotion(e){
+  motionHits++;
+  const a = e.accelerationIncludingGravity || e.acceleration;
+  if(!a) return;
+  handleShakeAcc({x:a.x||0, y:a.y||0, z:a.z||0}, 20);
+}
+function onNativeMotion(res){
+  motionHits++;
+  handleShakeAcc({x:res.x||0, y:res.y||0, z:res.z||0}, 12);
+}
+function setNativeShake(on){
+  if(!window.tt) return;
+  if(on){
+    window.tt.startAccelerometer({
+      interval:"normal",
+      success(){ shakeOn = true; prevAcc = null; updateShakeUI(); },
+      fail(){ toast("开启失败，点「摇」按钮也行"); },
+    });
+  }else{
+    window.tt.stopAccelerometer({});
+    shakeOn = false; prevAcc = null; updateShakeUI();
+  }
+}
 async function toggleShake(){
+  if(nativeShake){
+    const target = !shakeOn;
+    setNativeShake(target);
+    toast(target ? "开了，直接晃手机" : "摇一摇已关");
+    return;
+  }
   if(shakeOn){
     window.removeEventListener("devicemotion", onMotion);
     shakeOn = false; prevAcc = null; updateShakeUI();
@@ -1468,12 +1498,35 @@ async function toggleShake(){
   shakeOn = true; updateShakeUI();
   toast("开了，晃一下手机试试");
   setTimeout(()=>{
-    if(shakeOn && motionHits===0){
+    if(shakeOn && !nativeShake && motionHits===0){
       window.removeEventListener("devicemotion", onMotion);
       shakeOn = false; updateShakeUI();
       toast("没检测到重力感应，得在手机上打开");
     }
   }, 4000);
+}
+
+/* 飞书 App 内：页面加载即完成 JSAPI 鉴权并自动开启原生加速度计，无需点击、无系统权限弹窗 */
+async function initAutoShake(){
+  if(!inFeishuMobile() || !window.h5sdk || !window.tt) return;
+  try{
+    const r = await fetch(`/api/jsapi-config?url=${encodeURIComponent(location.href.split("#")[0])}`, {cache:"no-store"});
+    const cfg = await r.json();
+    if(!cfg.ok) return;
+    window.h5sdk.config({
+      appId: cfg.appId,
+      timestamp: cfg.timestamp,
+      nonceStr: cfg.nonceStr,
+      signature: cfg.signature,
+      jsApiList: ["startAccelerometer", "stopAccelerometer", "onAccelerometerChange"],
+    });
+    window.h5sdk.ready(()=>{
+      window.tt.onAccelerometerChange(onNativeMotion);
+      nativeShake = true;
+      setNativeShake(true);
+    });
+    window.h5sdk.error(()=>{ nativeShake = false; });
+  }catch(err){ /* 鉴权不可用时静默回退为手动按钮模式 */ }
 }
 
 /* ====== 榜单 ====== */
@@ -1937,7 +1990,7 @@ document.getElementById("rankBody").onclick = e=>{
 };
 
 /* ====== 启动 ====== */
-load(); updateSyncBadge(); renderAreaUI(); refreshStats(); renderMe(); renderRank(); initCloudAndAuth();
+load(); updateSyncBadge(); renderAreaUI(); refreshStats(); renderMe(); renderRank(); initCloudAndAuth(); initAutoShake();
 </script>
 </body>
 </html>

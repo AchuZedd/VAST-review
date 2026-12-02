@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import authHandler from "./api/auth.js";
 import reviewsHandler from "./api/reviews.js";
 import photoHandler from "./api/photo.js";
+import jsapiConfigHandler from "./api/jsapi-config.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -104,7 +105,7 @@ const server = http.createServer(async (req, res) => {
   wrapRes(res);
 
   try {
-    const isApiRoute = ["/api/auth", "/api/reviews", "/api/photo"].includes(url.pathname);
+    const isApiRoute = ["/api/auth", "/api/reviews", "/api/photo", "/api/jsapi-config"].includes(url.pathname);
     if (isApiRoute && !hasLocalCloudConfig()) {
       return await proxyRemoteApi(req, res, url);
     }
@@ -119,6 +120,9 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname === "/api/photo") {
       return await photoHandler(req, res);
+    }
+    if (url.pathname === "/api/jsapi-config") {
+      return await jsapiConfigHandler(req, res);
     }
     if (url.pathname === "/" || url.pathname === "/index.html" || url.pathname === "/vast-dianping-h5.html") {
       const html = fs.readFileSync(htmlPath);
