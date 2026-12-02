@@ -1466,6 +1466,24 @@ function onNativeMotion(res){
   motionHits++;
   handleShakeAcc({x:res.x||0, y:res.y||0, z:res.z||0}, 12);
 }
+/* 第三条通道：Generic Sensor API（Chrome 系 WebView 的现代传感器接口，与 devicemotion 实现不同） */
+let genericSensor = null;
+function startGenericSensor(){
+  if(genericSensor || !("Accelerometer" in window)) return false;
+  try{
+    genericSensor = new window.Accelerometer({frequency:10});
+    genericSensor.addEventListener("reading", ()=>{
+      motionHits++;
+      handleShakeAcc({x:genericSensor.x||0, y:genericSensor.y||0, z:genericSensor.z||0}, 12);
+    });
+    genericSensor.addEventListener("error", (e)=>{ console.error("Generic Accelerometer error", e.error); });
+    genericSensor.start();
+    return true;
+  }catch(e){ genericSensor = null; return false; }
+}
+function stopGenericSensor(){
+  if(genericSensor){ try{ genericSensor.stop(); }catch(e){} genericSensor = null; }
+}
 function setNativeShake(on, retried){
   if(!window.tt) return;
   if(on){
@@ -1485,6 +1503,7 @@ function setNativeShake(on, retried){
         // 回退浏览器传感器通道（Android 无需授权；iOS 需点一次按钮授权）
         if(shakeSupported() && !needShakePerm()){
           window.addEventListener("devicemotion", onMotion);
+          startGenericSensor();
           shakeOn = true; updateShakeUI();
         }
         toast("原生开启失败 " + detail.trim() + "，已尝试备用通道");
@@ -1508,6 +1527,7 @@ async function toggleShake(){
   }
   if(shakeOn){
     window.removeEventListener("devicemotion", onMotion);
+    stopGenericSensor();
     shakeOn = false; prevAcc = null; updateShakeUI();
     toast("摇一摇已关");
     return;
@@ -1530,13 +1550,14 @@ async function toggleShake(){
   }
   motionHits = 0; prevAcc = null;
   window.addEventListener("devicemotion", onMotion);
+  startGenericSensor();
   shakeOn = true; updateShakeUI();
   toast("开了，晃一下手机试试");
   setTimeout(()=>{
     if(shakeOn && !nativeShake && motionHits===0){
       window.removeEventListener("devicemotion", onMotion);
       shakeOn = false; updateShakeUI();
-      document.getElementById("shakeHint").textContent = "诊断 已监听devicemotion但4秒无数据 UA:" + navigator.userAgent.slice(-60);
+      document.getElementById("shakeHint").textContent = "诊断 4秒无数据 devicemotion+GSA(" + ("Accelerometer" in window) + "/" + !!genericSensor + ") UA:" + navigator.userAgent.slice(-60);
       toast("没检测到重力感应，得在手机上打开");
     }
   }, 4000);
