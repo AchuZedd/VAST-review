@@ -364,14 +364,22 @@ def to_h5_shops(poi_list: list[dict]) -> list[dict]:
     shops_h5 = []
     for item in poi_list:
         c, s, t = classify_shop(item["name"], item["type"], item["cost"])
-        shops_h5.append({
+        entry = {
             "n": item["name"],
             "d": item["distance"],
             "a": item["cost"],
             "c": c,
             "s": s,
             "t": t,
-        })
+        }
+        loc_str = str(item.get("location") or "")
+        if "," in loc_str:
+            try:
+                lng_s, lat_s = loc_str.split(",", 1)
+                entry["l"] = [round(float(lng_s), 6), round(float(lat_s), 6)]
+            except ValueError:
+                pass
+        shops_h5.append(entry)
     return shops_h5
 
 

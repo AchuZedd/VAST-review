@@ -27,6 +27,7 @@ export default async function handler(req, res) {
       user,
       geoArea,
       geoCountry,
+      hasAmapKey: Boolean(process.env.AMAP_API_KEY && String(process.env.AMAP_API_KEY).trim()),
     });
   }
 

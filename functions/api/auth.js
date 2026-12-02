@@ -28,6 +28,7 @@ export async function onRequest(context) {
       user,
       geoArea,
       geoCountry,
+      hasAmapKey: Boolean(env.AMAP_API_KEY && String(env.AMAP_API_KEY).trim()),
     });
   }
 
