@@ -1358,10 +1358,16 @@ function refreshStats(){
 
 /* ====== 摇 ====== */
 let rolling = false;
+/* 摇一摇只摇正餐：咖啡/奶茶类不参与（榜单里仍正常展示） */
+function isDrinkShop(s){
+  const txt = [s.n, Array.isArray(s.c)?s.c.join(" "):s.c, Array.isArray(s.t)?s.t.join(" "):s.t].filter(Boolean).join(" ");
+  return /咖啡|奶茶|果茶|柠檬茶|茶饮/.test(txt);
+}
 function roll(){
   if(rolling) return;
-  const pool = candidates();
-  if(!pool.length){ toast("条件太严了，放宽一点再摇"); return; }
+  const all = candidates();
+  const pool = all.filter(s=>!isDrinkShop(s));
+  if(!pool.length){ toast(all.length ? "符合条件的都是咖啡/奶茶，摇一摇只摇正餐，榜单里仍能看到它们" : "条件太严了，放宽一点再摇"); return; }
   rolling = true;
   const card = document.getElementById("rollCard");
   card.innerHTML = `
