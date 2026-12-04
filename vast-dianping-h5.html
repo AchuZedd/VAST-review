@@ -523,6 +523,85 @@
   .meet-r-dt{font-size:11px;color:var(--sub);margin-top:1px}
   .meet-cand-acts{display:grid;grid-template-columns:1.2fr 1fr;gap:8px}
   .meet-cand-acts .btn, .meet-cand-acts a.btn{font-size:12px;padding:9px 8px;border-radius:10px;text-decoration:none;width:100%}
+
+  /* ===== 状态盲盒 / 抄作业卡 / 组局投票 / 下午茶 / 热敏小票 ===== */
+  .hub-ticker{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    background:linear-gradient(90deg,#FFF3EB,#FFE6D4);border:1px solid #FFC9A8;
+    border-radius:13px;padding:8px 11px;margin-bottom:10px;cursor:pointer;
+  }
+  .hub-ticker-txt{font-size:12px;color:#5B371E;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hub-ticker-txt b{color:var(--brand-dark);font-weight:800}
+  .hub-ticker-go{flex:none;font-size:11.5px;font-weight:700;color:#fff;background:var(--brand);border-radius:999px;padding:4px 10px}
+  .mood-wrap{margin:2px 0 6px}
+  .mood-bar{display:flex;gap:7px;overflow-x:auto;padding-bottom:3px;scrollbar-width:none}
+  .mood-bar::-webkit-scrollbar{display:none}
+  .mood-chip{
+    flex:none;border:1px solid #FFD8BF;background:linear-gradient(180deg,#FFFFFF,#FFF7F1);
+    color:#5C3D28;border-radius:12px;padding:6.5px 11px;font-family:inherit;font-size:12px;
+    font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px;
+    box-shadow:0 2px 6px rgba(255,107,44,.06);transition:all .15s;
+  }
+  .mood-chip.on{background:linear-gradient(135deg,#FF6B2C,#FF8F4C);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(255,107,44,.26)}
+  .mood-chip:active{transform:scale(.96)}
+  .fortune-box{
+    background:linear-gradient(135deg,#FFF9F2,#FFF1E3);border:1px dashed #FFBE98;
+    border-radius:12px;padding:9px 12px;margin-bottom:11px;font-size:12px;color:#5E422F;line-height:1.55;
+  }
+  .fortune-box b{color:var(--brand-dark)}
+  .fortune-topic{display:block;margin-top:3px;font-size:11.5px;color:#856A57}
+  .dish-guide{
+    background:linear-gradient(180deg,#FFFDFB,#FCF6F0);border:1px solid #F0DFD1;
+    border-radius:14px;padding:11px 12px;margin-bottom:12px;
+  }
+  .dish-guide-hd{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:800;color:var(--ink);margin-bottom:7px}
+  .dish-guide-hd span{font-size:11px;font-weight:500;color:var(--sub)}
+  .dish-pills{display:flex;flex-wrap:wrap;gap:6px}
+  .dish-pill{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:600;padding:3.5px 9px;border-radius:999px}
+  .dish-pill.good{background:#EAF8F0;color:#1F7A4C;border:1px solid #BCE8CE}
+  .dish-pill.bad{background:#FFF0F0;color:#C93535;border:1px solid #F7CACA}
+  .dish-pill.queue{background:#FFF5E5;color:#B86214;border:1px solid #FAD9A8}
+  .rev-tags{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0 6px}
+  .like-btn{
+    display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:#fff;
+    color:#7B6D61;border-radius:999px;padding:3px 9px;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;
+  }
+  .like-btn.on{background:#FFF1E6;border-color:#FFB185;color:var(--brand-dark)}
+  .hub-card{
+    background:#fff;border-radius:16px;padding:14px;margin-bottom:11px;border:1.5px solid var(--line);
+    box-shadow:0 3px 12px rgba(96,58,32,.05);
+  }
+  .hub-card.highlight{border-color:#FF9E6D;box-shadow:0 5px 18px rgba(255,107,44,.14)}
+  .hub-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  .hub-hd h4{font-size:15px;font-weight:800;color:var(--ink);line-height:1.35}
+  .poll-opt{
+    position:relative;overflow:hidden;border:1.5px solid var(--line);border-radius:12px;
+    padding:9px 11px;margin-bottom:7px;cursor:pointer;background:#FCF9F6;transition:border-color .15s;
+  }
+  .poll-opt.voted{border-color:var(--brand);background:#FFF9F4}
+  .poll-opt.win{border-color:#FFB185}
+  .poll-bar{position:absolute;left:0;top:0;bottom:0;background:rgba(255,107,44,.12);pointer-events:none;transition:width .25s}
+  .poll-row{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .poll-row b{font-size:13.5px;color:var(--ink)}
+  .poll-row em{font-style:normal;font-size:12px;font-weight:800;color:var(--brand-dark);flex:none}
+  .poll-sub{position:relative;font-size:11px;color:var(--sub);margin-top:2px}
+  .buddy-tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+  .buddy-tag{background:#FFF4EC;color:#8A4319;font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:999px}
+  .tea-order-row{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;
+    background:#FCF8F4;border-radius:10px;margin-bottom:6px;font-size:12px;
+  }
+  .tea-order-row b{color:var(--ink)}
+  .tea-order-row span{color:var(--sub);font-size:11px}
+  .aa-row{display:grid;grid-template-columns:84px 1fr 78px 28px;gap:6px;align-items:center;margin-bottom:7px}
+  .aa-res-box{background:linear-gradient(180deg,#FFFDF9,#FCF5EC);border:1px dashed #E5CBB5;border-radius:14px;padding:12px;margin-top:11px}
+  .aa-line{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px dashed #EFE3D6;font-size:12.5px}
+  .aa-line:last-child{border-bottom:none}
+  .aa-line b{color:var(--brand-dark);font-size:13.5px}
+  .tabbar button{position:relative}
+  .tab-dot{position:absolute;top:5px;right:26%;width:7px;height:7px;border-radius:50%;background:#FF4D4F;display:none}
+  .tab-dot.on{display:block}
+  .poster-img{width:100%;max-width:340px;display:block;margin:0 auto 12px;border-radius:14px;box-shadow:0 8px 26px rgba(45,28,15,.16);border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -553,6 +632,17 @@
     <!-- ===== 视图：吃啥 ===== -->
     <section class="view on" id="view-eat">
       <div class="weather-bar" id="weatherBar" style="display:none"></div>
+      <div class="hub-ticker" id="liveHubBanner" style="display:none"></div>
+      <div class="mood-wrap">
+        <p class="filter-label" style="margin-top:0">🎭 状态盲盒 · 一键按心情抽卡</p>
+        <div class="mood-bar" id="moodBar">
+          <button type="button" class="mood-chip" data-mood="broke">🥬 月底吃土</button>
+          <button type="button" class="mood-chip" data-mood="rush">🏃 12:30有会</button>
+          <button type="button" class="mood-chip" data-mood="treat">💰 发薪犒劳</button>
+          <button type="button" class="mood-chip" data-mood="spicy">🌶️ 重口回血</button>
+          <button type="button" class="mood-chip" data-mood="blind">🧧 闭眼抽签</button>
+        </div>
+      </div>
       <p class="filter-label">场景</p>
       <div class="chips" id="chipScene">
         <button class="chip on" data-k="scene" data-v="all">不限</button>
@@ -617,73 +707,164 @@
       <div id="rankBody"></div>
     </section>
 
-    <!-- ===== 视图：多人约饭 (Where to Eat) ===== -->
+    <!-- ===== 视图：组局 / 多人约饭 ===== -->
     <section class="view" id="view-meet">
-      <div class="meet-hero">
-        <div class="kicker">WHERE TO EAT · 多人聚餐决策台</div>
-        <h2>让碰面地点对每个人都公平</h2>
-        <p>输入 2–6 位同事或朋友的出发地，按高德真实地铁路线与打车耗时，算出最公平的聚餐餐厅与出发时间。</p>
+      <div class="seg" id="segMeet" style="margin-bottom:12px">
+        <button type="button" class="on" data-mview="social">🗳️ 投票发车</button>
+        <button type="button" data-mview="tea">☕ 拼下午茶</button>
+        <button type="button" data-mview="fair">⚖️ 公平选点</button>
+        <button type="button" data-mview="aa">🧾 拼单小票</button>
       </div>
 
-      <div class="card">
-        <div class="meet-sec-lb" style="margin-top:0"><b>所在城市</b><span>自动跟随顶栏工区，也可手动切换</span></div>
-        <div class="chips" id="meetCityChips" style="margin-bottom:8px">
-          <button type="button" class="chip on" data-mcity="杭州">杭州</button>
-          <button type="button" class="chip" data-mcity="上海">上海</button>
-          <button type="button" class="chip" data-mcity="深圳">深圳</button>
-          <button type="button" class="chip" data-mcity="北京">北京</button>
-          <button type="button" class="chip" data-mcity="广州">广州</button>
-        </div>
-
-        <div class="meet-sec-lb"><b>参与者与出发地</b><span>2–6 人 · 支持地铁站 / 写字楼 / 小区</span></div>
-        <div class="meet-p-list" id="meetList"></div>
-        <div class="meet-p-tools">
-          <button type="button" id="meetAddBtn">+ 添加同行人</button>
-          <button type="button" id="meetResetOfficeBtn">📍 重置为当前工区示例</button>
-        </div>
-
-        <div class="meet-sec-lb"><b>想吃什么 &amp; 到店时间</b><span>自动倒推建议出发时间</span></div>
-        <div class="chips" id="meetFoodChips" style="margin-bottom:8px">
-          <button type="button" class="chip on" data-mfood="火锅">火锅</button>
-          <button type="button" class="chip" data-mfood="烤肉">烤肉</button>
-          <button type="button" class="chip" data-mfood="日料">日料</button>
-          <button type="button" class="chip" data-mfood="川湘菜">川湘菜</button>
-          <button type="button" class="chip" data-mfood="粤菜">粤菜</button>
-          <button type="button" class="chip" data-mfood="轻食">轻食</button>
-          <button type="button" class="chip" data-mfood="不限">不限</button>
-        </div>
-        <div class="meet-grid2">
-          <input type="text" class="meet-in" id="meetFoodIn" value="火锅" placeholder="自定义口味，如：潮汕牛肉、泰国菜">
-          <input type="time" class="meet-in" id="meetTimeIn" value="19:00">
-        </div>
-
-        <div class="meet-sec-lb"><b>出行方式</b><span>可多选对比</span></div>
-        <div class="chips" id="meetModeChips" style="margin-bottom:8px">
-          <button type="button" class="chip on" data-mmode="transit">🚇 地铁公交</button>
-          <button type="button" class="chip on" data-mmode="driving">🚕 驾车/打车</button>
-          <button type="button" class="chip" data-mmode="bicycle">🚲 骑行</button>
-          <button type="button" class="chip" data-mmode="walking">🚶 步行</button>
-        </div>
-
-        <div class="meet-sec-lb"><b>公平策略</b><span id="meetStratHint">优先照顾最远的人</span></div>
-        <div class="chips" id="meetStratChips" style="margin-bottom:12px">
-          <button type="button" class="chip on" data-mstrat="max">⚡ 最慢的人更快</button>
-          <button type="button" class="chip" data-mstrat="spread">⚖️ 时间差最小</button>
-          <button type="button" class="chip" data-mstrat="average">⏱️ 平均耗时最低</button>
-        </div>
-
-        <button type="button" class="btn btn-primary" id="meetSubmitBtn">🚀 生成公平聚餐方案</button>
-
-        <details class="meet-adv" id="meetKeyBox">
-          <summary id="meetKeySummary">🔑 高德 Web 服务 Key（选填）</summary>
-          <div class="meet-adv-body">
-            <input type="password" class="meet-in" id="meetKeyIn" placeholder="若服务端未配 AMAP_API_KEY，可在此填入高德 Web 服务 Key" autocomplete="off">
-            <p>仅通过 HTTPS 发送给当前项目的 `/api/recommend` 用于本次计算，不写入 URL。</p>
+      <!-- 子面板 1：3选1轻投票 & 今日饭搭子发车 -->
+      <div id="meetSubSocial">
+        <div class="card" style="margin-bottom:12px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+            <h3>🗳️ 群内干饭组局广场</h3>
+            <button type="button" class="rev-act-btn" id="hubRefreshBtn">↻ 刷新</button>
           </div>
-        </details>
+          <span class="sub" style="margin-bottom:10px">发起 3选1 轻投票或找饭搭子拼桌，发链接到飞书群点一下即可参与，饭点过后自动清零。</span>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <button type="button" class="btn btn-primary btn-sm" id="openCreatePollBtn">🗳️ 发起 3选1 投票</button>
+            <button type="button" class="btn btn-pk btn-sm" id="openCreateBuddyBtn">🚩 发起饭搭子发车</button>
+          </div>
+          <div id="socialCreateBox" style="display:none;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)"></div>
+        </div>
+        <div id="socialHubList"></div>
       </div>
 
-      <div id="meetResultBox"></div>
+      <!-- 子面板 2：下午茶拼奶茶/咖啡快闪接龙 -->
+      <div id="meetSubTea" style="display:none">
+        <div class="card" style="margin-bottom:12px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+            <h3>☕ 下午茶快闪拼单接龙</h3>
+            <button type="button" class="rev-act-btn" id="teaRefreshBtn">↻ 刷新</button>
+          </div>
+          <span class="sub" style="margin-bottom:10px">下午犯困来一杯！开团发飞书群，同事自选冰度糖度，主理人一键复制汇总下单 + 自动转入分摊算账。</span>
+          <div class="chips" id="teaBrandChips" style="margin-bottom:8px">
+            <button type="button" class="chip on" data-tbrand="瑞幸咖啡">☕ 瑞幸咖啡</button>
+            <button type="button" class="chip" data-tbrand="霸王茶姬">🍵 霸王茶姬</button>
+            <button type="button" class="chip" data-tbrand="喜茶">🍇 喜茶</button>
+            <button type="button" class="chip" data-tbrand="古茗">🧋 古茗</button>
+            <button type="button" class="chip" data-tbrand="奈雪的茶">🍋 奈雪的茶</button>
+            <button type="button" class="chip" data-tbrand="一点点">🥤 一点点</button>
+          </div>
+          <div class="meet-grid2" style="margin-bottom:8px">
+            <input type="text" class="meet-in" id="teaBrandIn" value="瑞幸咖啡" placeholder="品牌或店名（可自定义）">
+            <select class="meet-in" id="teaDurIn">
+              <option value="15">⏱️ 15 分钟截单</option>
+              <option value="25" selected>⏱️ 25 分钟截单</option>
+              <option value="45">⏱️ 45 分钟截单</option>
+            </select>
+          </div>
+          <input type="text" class="meet-in" id="teaNoteIn" maxlength="40" placeholder="拼单备注（选填，如：凑免配送费，到前台自取）" style="margin-bottom:9px">
+          <button type="button" class="btn btn-primary btn-sm" id="createTeaBtn">🚀 开启下午茶接龙并复制群链接</button>
+        </div>
+        <div id="teaHubList"></div>
+      </div>
+
+      <!-- 子面板 3：多人公平选点 (Where to Eat) -->
+      <div id="meetSubFair" style="display:none">
+        <div class="meet-hero">
+          <div class="kicker">WHERE TO EAT · 多人聚餐决策台</div>
+          <h2>让碰面地点对每个人都公平</h2>
+          <p>输入 2–6 位同事或朋友的出发地，按高德真实地铁路线与打车耗时，算出最公平的聚餐餐厅与出发时间。</p>
+        </div>
+
+        <div class="card">
+          <div class="meet-sec-lb" style="margin-top:0"><b>所在城市</b><span>自动跟随顶栏工区，也可手动切换</span></div>
+          <div class="chips" id="meetCityChips" style="margin-bottom:8px">
+            <button type="button" class="chip on" data-mcity="杭州">杭州</button>
+            <button type="button" class="chip" data-mcity="上海">上海</button>
+            <button type="button" class="chip" data-mcity="深圳">深圳</button>
+            <button type="button" class="chip" data-mcity="北京">北京</button>
+            <button type="button" class="chip" data-mcity="广州">广州</button>
+          </div>
+
+          <div class="meet-sec-lb"><b>参与者与出发地</b><span>2–6 人 · 支持地铁站 / 写字楼 / 小区</span></div>
+          <div class="meet-p-list" id="meetList"></div>
+          <div class="meet-p-tools">
+            <button type="button" id="meetAddBtn">+ 添加同行人</button>
+            <button type="button" id="meetResetOfficeBtn">📍 重置为当前工区示例</button>
+          </div>
+
+          <div class="meet-sec-lb"><b>想吃什么 &amp; 到店时间</b><span>自动倒推建议出发时间</span></div>
+          <div class="chips" id="meetFoodChips" style="margin-bottom:8px">
+            <button type="button" class="chip on" data-mfood="火锅">火锅</button>
+            <button type="button" class="chip" data-mfood="烤肉">烤肉</button>
+            <button type="button" class="chip" data-mfood="日料">日料</button>
+            <button type="button" class="chip" data-mfood="川湘菜">川湘菜</button>
+            <button type="button" class="chip" data-mfood="粤菜">粤菜</button>
+            <button type="button" class="chip" data-mfood="轻食">轻食</button>
+            <button type="button" class="chip" data-mfood="不限">不限</button>
+          </div>
+          <div class="meet-grid2">
+            <input type="text" class="meet-in" id="meetFoodIn" value="火锅" placeholder="自定义口味，如：潮汕牛肉、泰国菜">
+            <input type="time" class="meet-in" id="meetTimeIn" value="19:00">
+          </div>
+
+          <div class="meet-sec-lb"><b>出行方式</b><span>可多选对比</span></div>
+          <div class="chips" id="meetModeChips" style="margin-bottom:8px">
+            <button type="button" class="chip on" data-mmode="transit">🚇 地铁公交</button>
+            <button type="button" class="chip on" data-mmode="driving">🚕 驾车/打车</button>
+            <button type="button" class="chip" data-mmode="bicycle">🚲 骑行</button>
+            <button type="button" class="chip" data-mmode="walking">🚶 步行</button>
+          </div>
+
+          <div class="meet-sec-lb"><b>公平策略</b><span id="meetStratHint">优先照顾最远的人</span></div>
+          <div class="chips" id="meetStratChips" style="margin-bottom:12px">
+            <button type="button" class="chip on" data-mstrat="max">⚡ 最慢的人更快</button>
+            <button type="button" class="chip" data-mstrat="spread">⚖️ 时间差最小</button>
+            <button type="button" class="chip" data-mstrat="average">⏱️ 平均耗时最低</button>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="meetSubmitBtn">🚀 生成公平聚餐方案</button>
+
+          <details class="meet-adv" id="meetKeyBox">
+            <summary id="meetKeySummary">🔑 高德 Web 服务 Key（选填）</summary>
+            <div class="meet-adv-body">
+              <input type="password" class="meet-in" id="meetKeyIn" placeholder="若服务端未配 AMAP_API_KEY，可在此填入高德 Web 服务 Key" autocomplete="off">
+              <p>仅通过 HTTPS 发送给当前项目的 `/api/recommend` 用于本次计算，不写入 URL。</p>
+            </div>
+          </details>
+        </div>
+
+        <div id="meetResultBox"></div>
+      </div>
+
+      <!-- 子面板 4：外卖/聚餐满减凑单 & AA 精准分账小票 -->
+      <div id="meetSubAa" style="display:none">
+        <div class="card">
+          <h3>🧾 拼单满减 &amp; AA 精准分账器</h3>
+          <span class="sub">自动按每人单品原价占比分摊满减红包与打包配送费，1 秒生成复古热敏小票发群收款。</span>
+          <div class="meet-sec-lb" style="margin-top:4px"><b>店铺 / 账单名称</b><span>显示在小票抬头</span></div>
+          <input type="text" class="meet-in" id="aaTitleIn" value="今日干饭拼单" maxlength="36" placeholder="例如：霸王茶姬下午茶 / 费大厨聚餐" style="margin-bottom:8px">
+
+          <div class="meet-sec-lb"><b>拼单成员与原价</b><span>称呼 · 单品名(选填) · 原价¥</span></div>
+          <div id="aaRowsBox"></div>
+          <div class="meet-p-tools" style="margin-bottom:8px">
+            <button type="button" id="aaAddRowBtn">+ 添加成员</button>
+            <button type="button" id="aaEqualSplitBtn">⚖️ 切换纯总价均摊</button>
+          </div>
+
+          <div class="meet-grid2" style="margin-bottom:10px">
+            <div>
+              <div class="meet-sec-lb" style="margin-top:0"><b>打包+配送费 (¥)</b></div>
+              <input type="number" class="meet-in" id="aaExtraFeeIn" value="0" min="0" step="0.5" placeholder="0">
+            </div>
+            <div>
+              <div class="meet-sec-lb" style="margin-top:0"><b>最终实付总价 (¥)</b></div>
+              <input type="number" class="meet-in" id="aaPaidTotalIn" value="" min="0" step="0.01" placeholder="扣完满减后实付">
+            </div>
+          </div>
+
+          <div id="aaSummaryBox"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px">
+            <button type="button" class="btn btn-pk btn-sm" id="aaCopyTxtBtn">📋 复制群收款文案</button>
+            <button type="button" class="btn btn-primary btn-sm" id="aaPosterBtn">🧾 生成热敏小票图</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ===== 视图：我的 ===== -->
@@ -742,6 +923,7 @@
       <span>榜单</span>
     </button>
     <button data-tab="meet">
+      <i class="tab-dot" id="hubTabDot"></i>
       <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3.5 19.5c0-3 2.5-4.8 5.5-4.8s5.5 1.8 5.5 4.8"/><path d="M14.8 19.5c.3-2.1 1.7-3.6 3.7-3.6 1.7 0 3 1.1 3.3 3.6"/></svg>
       <span>约饭</span>
     </button>
@@ -776,6 +958,20 @@
         <button class="close" id="addShopClose">✕</button>
       </div>
       <div class="sheet-body" id="addShopBody"></div>
+    </div>
+  </div>
+
+  <!-- ===== 干饭上上签 / 复古热敏小票海报 Sheet ===== -->
+  <div class="mask" id="posterMask">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div>
+          <h2 id="posterTitle">🧧 今日干饭上上签</h2>
+          <p id="posterSub">长按下方卡片即可保存或直接发到飞书群</p>
+        </div>
+        <button class="close" id="posterClose">✕</button>
+      </div>
+      <div class="sheet-body" id="posterBody" style="text-align:center"></div>
     </div>
   </div>
 
@@ -1415,22 +1611,72 @@ const AVOID_MATCH = {
 /* ====== 状态 ====== */
 const LS_AREA = "vastdp_area_v1", LS_TASTE = "vastdp_taste_v1", LS_TOKEN = "vastdp_auth_token_v1", LS_NICK = "vastdp_nick_v1", LS_REV_TOKENS = "vastdp_rev_tokens_v1";
 const LS_WISH = "vastdp_wish_v1", LS_RECENT = "vastdp_recent_eat_v1", LS_LOCAL_COORDS = "vastdp_local_coords_v1";
-const SS_DRAFT = "vastdp_rev_draft_v1", SS_AUTO_AUTH = "vastdp_auto_auth_v1", SS_MANUAL_AREA = "vastdp_manual_area_v1", SS_GEO_CACHE = "vastdp_geo_cache_v1", SS_AMAP_KEY = "vastdp_amap_key_v1", SS_DEEP_SHOP = "vastdp_deep_shop_v1";
+const LS_CLIENT_ID = "vastdp_client_id_v1", LS_HUB_TOKENS = "vastdp_hub_tokens_v1";
+const SS_DRAFT = "vastdp_rev_draft_v1", SS_AUTO_AUTH = "vastdp_auto_auth_v1", SS_MANUAL_AREA = "vastdp_manual_area_v1", SS_GEO_CACHE = "vastdp_geo_cache_v1", SS_AMAP_KEY = "vastdp_amap_key_v1", SS_DEEP_SHOP = "vastdp_deep_shop_v1", SS_DEEP_HUB = "vastdp_deep_hub_v1";
 let state = {
-  area:"hz", tab:"eat", scene:"all", price:9999, dist:99999, prefer:"random", rank:"dist", scoreFilter:"red",
+  area:"hz", tab:"eat", scene:"all", price:9999, dist:99999, prefer:"random", mood:"", fortune:null, rank:"dist", scoreFilter:"red",
   taste:{avoid:[],budget:80,skipBad:true},
   wish:{hz:[],sh:[],sz:[],bj:[]}, recentEat:{}, wfTab:"wish", weatherByArea:{}, warmOnly:false,
-  reviews:{}, revTokens:{}, editingRev:null, current:null, pkPair:null, sheetShop:null,
+  reviews:{}, revTokens:{}, hubTokens:{}, editingRev:null, current:null, pkPair:null, sheetShop:null,
   mapCat:"all", mapPick:null,
   hasAmapKey:false,
+  meetView:"social", hubItems:[], highlightHubId:"",
+  aa:{ title:"今日干饭拼单", rows:[{name:"我",item:"",price:""},{name:"同事A",item:"",price:""},{name:"同事B",item:"",price:""}], extraFee:0, paidTotal:"", equalMode:false },
   meet:{
     city:"杭州", food:"火锅", time:"19:00", strategy:"max",
     modes:["transit","driving"], participants:[], dirty:false, loading:false, result:null
   },
   cloudEnabled:false, missingVars:[], allowGuestReview:true, appId:"", authorizeBase:"https://open.feishu.cn/open-apis/authen/v1/authorize",
-  user:null, nick:"", authToken:"", cloudReviewsByArea:null, cloudWaimaiByArea:null
+  user:null, nick:"", clientId:"", authToken:"", cloudReviewsByArea:null, cloudWaimaiByArea:null
 };
-let form = {taste:0,value:0,speed:0,env:0,again:false,text:"",photos:[]};
+let form = {taste:0,value:0,speed:0,env:0,again:false,text:"",photos:[],mustTry:"",avoidDish:"",queue:""};
+
+function getClientId(){
+  if(state.clientId) return state.clientId;
+  try{
+    let cid = localStorage.getItem(LS_CLIENT_ID) || "";
+    if(!cid || cid.length < 6){
+      cid = "c_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+      localStorage.setItem(LS_CLIENT_ID, cid);
+    }
+    state.clientId = cid;
+    return cid;
+  }catch(e){
+    state.clientId = "c_mem_" + Math.random().toString(36).slice(2, 9);
+    return state.clientId;
+  }
+}
+function myVoterKey(){
+  if(state.user && state.user.openId) return "oid:" + state.user.openId;
+  return "cid:" + getClientId();
+}
+function myDisplayName(fallback){
+  if(state.user && state.user.name) return state.user.name;
+  if(state.nick) return state.nick;
+  return fallback || "热心同事";
+}
+function saveHubToken(id, token){
+  if(!id || !token) return;
+  state.hubTokens[id] = token;
+  try{ localStorage.setItem(LS_HUB_TOKENS, JSON.stringify(state.hubTokens)); }catch(e){}
+}
+function buildHubUrl(hubId, mview, areaKey){
+  const base = location.protocol==="file:" ? "https://vast-review.pages.dev/" : (location.origin + location.pathname);
+  return `${base}?area=${encodeURIComponent(areaKey || state.area)}&hub=${encodeURIComponent(hubId)}${mview?`&mview=${encodeURIComponent(mview)}`:""}`;
+}
+function shopDishGuide(shopName){
+  const list = state.reviews[shopName] || [];
+  const mustMap = {}, avoidMap = {}, qMap = {};
+  list.forEach(r=>{
+    (r.mustTry || []).forEach(d=>{ if(d) mustMap[d] = (mustMap[d]||0) + 1; });
+    (r.avoidDish || []).forEach(d=>{ if(d) avoidMap[d] = (avoidMap[d]||0) + 1; });
+    if(r.queue) qMap[r.queue] = (qMap[r.queue]||0) + 1;
+  });
+  const mustList = Object.keys(mustMap).map(k=>({name:k, count:mustMap[k]})).sort((a,b)=>b.count-a.count);
+  const avoidList = Object.keys(avoidMap).map(k=>({name:k, count:avoidMap[k]})).sort((a,b)=>b.count-a.count);
+  const qKeys = Object.keys(qMap).sort((a,b)=>qMap[b]-qMap[a]);
+  return { mustList, avoidList, topQueue: qKeys[0] || "", queueVotes: qKeys[0] ? qMap[qKeys[0]] : 0 };
+}
 
 function esc(s){
   return String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1542,15 +1788,59 @@ function captureDeepLinkShop(){
   try{
     const params = new URLSearchParams(location.search);
     const shopQ = (params.get("shop") || "").trim();
+    const hubQ = (params.get("hub") || "").trim();
+    const mviewQ = (params.get("mview") || "").trim();
+    const areaQ = params.get("area");
+    const targetArea = (areaQ && AREAS[areaQ]) ? areaQ : state.area;
+    let changed = false;
     if(shopQ){
-      const areaQ = params.get("area");
-      const targetArea = (areaQ && AREAS[areaQ]) ? areaQ : state.area;
       sessionStorage.setItem(SS_DEEP_SHOP, JSON.stringify({area:targetArea, shop:shopQ}));
       params.delete("shop");
+      changed = true;
+    }
+    if(hubQ || mviewQ){
+      sessionStorage.setItem(SS_DEEP_HUB, JSON.stringify({area:targetArea, hub:hubQ, mview:mviewQ}));
+      params.delete("hub");
+      params.delete("mview");
+      changed = true;
+    }
+    if(changed){
       const qs = params.toString();
       history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
     }
   }catch(e){}
+}
+function tryOpenDeepLinkHub(){
+  try{
+    const raw = sessionStorage.getItem(SS_DEEP_HUB);
+    if(!raw) return false;
+    sessionStorage.removeItem(SS_DEEP_HUB);
+    const item = JSON.parse(raw);
+    if(!item) return false;
+    if(item.area && AREAS[item.area] && item.area !== state.area){
+      switchArea(item.area, true, false);
+    }
+    state.tab = "meet";
+    state.meetView = item.mview || "social";
+    state.highlightHubId = item.hub || "";
+    document.querySelectorAll("#tabbar button").forEach(x=>x.classList.toggle("on", x.dataset.tab==="meet"));
+    document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on", v.id==="view-meet"));
+    fetchHubItems(false, item.hub || "").then(()=>{
+      if(item.hub){
+        const hit = state.hubItems.find(h=>h.id===item.hub);
+        if(hit && hit.type==="tea") state.meetView = "tea";
+        else if(hit) state.meetView = "social";
+      }
+      renderMeetView();
+      if(item.hub){
+        setTimeout(()=>{
+          const el = document.querySelector(`[data-hubcard="${item.hub}"]`);
+          if(el) el.scrollIntoView({behavior:"smooth", block:"center"});
+        }, 120);
+      }
+    });
+    return true;
+  }catch(e){ return false; }
 }
 function findShopAnywhere(name){
   let shop = curShops().find(s=>s.n===name);
@@ -1697,9 +1987,11 @@ async function fetchAndRenderWeather(){
 function load(){
   state.area = detectInitialArea();
   captureDeepLinkShop();
+  getClientId();
   try{ state.authToken = localStorage.getItem(LS_TOKEN)||""; }catch(e){}
   try{ state.nick = localStorage.getItem(LS_NICK)||""; }catch(e){}
   try{ state.revTokens = JSON.parse(localStorage.getItem(LS_REV_TOKENS)||"{}")||{}; }catch(e){ state.revTokens={}; }
+  try{ state.hubTokens = JSON.parse(localStorage.getItem(LS_HUB_TOKENS)||"{}")||{}; }catch(e){ state.hubTokens={}; }
   try{
     const w = JSON.parse(localStorage.getItem(LS_WISH)||"null");
     if(w && typeof w==="object") state.wish = Object.assign({hz:[],sh:[],sz:[],bj:[]}, w);
@@ -1856,6 +2148,7 @@ async function initCloudAndAuth(){
   // 3. 等待云端数据就绪（请求早已在函数开头并发发出，此处通常无需再等网络）
   await cloudDataReady;
   tryOpenDeepLinkShop(true);
+  tryOpenDeepLinkHub();
 
   // 4. 若登录前有未提交的评价草稿，自动恢复打开
   try{
@@ -1977,6 +2270,7 @@ function switchArea(k, isManual, isGeoAuto){
   resetRollCard();
   updateWishChipCount();
   fetchAndRenderWeather();
+  fetchHubItems(true);
   renderAreaUI();
   refreshStats();
   renderRank();
@@ -2090,6 +2384,49 @@ function isDrinkShop(s){
   const txt = [s.n, Array.isArray(s.c)?s.c.join(" "):s.c, Array.isArray(s.t)?s.t.join(" "):s.t].filter(Boolean).join(" ");
   return /咖啡|奶茶|果茶|柠檬茶|茶饮/.test(txt);
 }
+const MOOD_PRESETS = {
+  broke: { label:"🥬 月底吃土", stamp:"省钱回血签", fortune:"宜·精打细算，省下的预算下午还能炫杯冰美式", match:s=>(s.a!=null && s.a<=28) || /粉面|小吃快餐/.test((s.c||[]).join(" ")) },
+  rush:  { label:"🏃 12:30有会", stamp:"兵贵神速签", fortune:"宜·极速干饭，出餐快不踩点，准时优雅进会场", match:s=>(s.d!=null && s.d<=420) && /粉面|小吃快餐|轻食/.test((s.c||[]).join(" ")) },
+  treat: { label:"💰 发薪犒劳", stamp:"大口吃肉签", fortune:"宜·犒劳自己，认真搬砖的人值得吃顿硬菜", match:s=>(s.a!=null && s.a>=38) || /火锅|烧烤|日料|粤菜|西餐东南亚|川湘/.test((s.c||[]).join(" ")) },
+  spicy: { label:"🌶️ 重口回血", stamp:"热辣解压签", fortune:"宜·酣畅淋漓，没有什么压力是一顿重口解决不了的", match:s=>/川湘|烧烤|火锅/.test((s.c||[]).join(" ")) || /辣|麻|湘|川|衢州|江西|螺蛳粉|烤/.test(s.n+" "+(s.t||[]).join(" ")) },
+  blind: { label:"🧧 闭眼抽签", stamp:"天意上上签", fortune:"", match:()=>true }
+};
+const FORTUNE_QUOTES = [
+  "宜·尝试店里没点过的招牌菜，大概率解锁新宝藏",
+  "宜·喊上隔壁工位一起走两步，边走边聊灵感翻倍",
+  "宜·不纠结第一直觉，今天胃口与运气双在线",
+  "宜·加个卤蛋或小菜，十块钱买到稳稳的幸福感",
+  "宜·吃完顺手拍张照评一句，造福全工区干饭人"
+];
+const LUNCH_TOPICS = [
+  "最近买过最值的一件百元内小物件是什么？",
+  "如果周末突然多放一天假，你最想立刻去哪儿？",
+  "这道菜如果让你打分，能排进附近前三吗？",
+  "最近看的一部剧 / 电影 / 播客有没有值得安利的？",
+  "工区附近还有哪家藏着没被发现的宝藏小馆子？"
+];
+function pickMoodFortune(moodKey){
+  const m = MOOD_PRESETS[moodKey];
+  const fText = (m && m.fortune) ? m.fortune : FORTUNE_QUOTES[Math.floor(Math.random()*FORTUNE_QUOTES.length)];
+  const topic = LUNCH_TOPICS[Math.floor(Math.random()*LUNCH_TOPICS.length)];
+  return {
+    moodKey: moodKey || "",
+    stamp: m ? m.stamp : "今日干饭上上签",
+    label: m ? m.label : "🎲 随缘上上签",
+    text: fText,
+    topic
+  };
+}
+function triggerMoodRoll(moodKey){
+  if(state.mood === moodKey && !rolling){
+    // 再次点击可重抽一签
+  }
+  state.mood = moodKey;
+  document.querySelectorAll("#moodBar .mood-chip").forEach(b=>b.classList.toggle("on", b.dataset.mood===moodKey));
+  state.fortune = pickMoodFortune(moodKey);
+  roll(true);
+}
+
 function weightedPick(pool, excludeName, preferDiffCat){
   let list = pool.length>1 && excludeName ? pool.filter(s=>s.n!==excludeName) : pool.slice();
   if(!list.length) list = pool.slice();
@@ -2107,6 +2444,9 @@ function weightedPick(pool, excludeName, preferDiffCat){
         w = (s.d!=null && s.d<=450) ? 1.3 : 0.5;
       }
     }
+    if(state.mood==="rush" && st.dims && st.dims.speed>=4.2) w *= 2.4;
+    if(state.mood==="broke" && st.dims && st.dims.value>=4.2) w *= 2.2;
+    if(state.mood==="treat" && st.count>0 && st.avg>=4.0) w *= 2.3;
     if(state.prefer!=="wish" && isCoolingDown(s.n)) w *= 0.06;
     if(preferDiffCat && s.c && s.c[0]!==preferDiffCat) w *= 2.1;
     return Math.max(0.02, w);
@@ -2125,6 +2465,10 @@ function getMealPool(){
   const all = candidates();
   let meals = all.filter(s=>!isDrinkShop(s));
   if(!meals.length) return { pool:[], reason: all.length ? "符合条件的都是咖啡/奶茶，摇一摇只摇正餐" : "条件太严了，放宽一点再摇" };
+  if(state.mood && MOOD_PRESETS[state.mood]){
+    const moodPool = meals.filter(MOOD_PRESETS[state.mood].match);
+    if(moodPool.length >= 2) meals = moodPool;
+  }
   if(state.prefer==="wish"){
     const wl = meals.filter(s=>isWished(s.n));
     if(!wl.length){
@@ -2145,6 +2489,7 @@ function getMealPool(){
   return { pool:meals, reason:"" };
 }
 function preferHintText(pool){
+  if(state.mood && MOOD_PRESETS[state.mood]) return `${MOOD_PRESETS[state.mood].label} · 正在从 ${pool.length} 家匹配店里抽卡`;
   if(state.prefer==="wish") return `❤️ 想去模式 · 正在从收藏的 ${pool.length} 家店里挑`;
   if(state.prefer==="explore"){
     const unrev = pool.filter(s=>stats(s.n).count===0).length;
@@ -2156,15 +2501,22 @@ function preferHintText(pool){
   }
   return `正在从 ${pool.length} 家里挑一家`;
 }
-function roll(){
+function roll(keepMood){
   if(rolling) return;
+  if(!keepMood){
+    state.mood = "";
+    state.fortune = pickMoodFortune("");
+    document.querySelectorAll("#moodBar .mood-chip").forEach(b=>b.classList.remove("on"));
+  }else if(!state.fortune){
+    state.fortune = pickMoodFortune(state.mood);
+  }
   const { pool, reason } = getMealPool();
   if(!pool.length){ toast(reason); return; }
   rolling = true;
   state.pkPair = null;
   const card = document.getElementById("rollCard");
   card.innerHTML = `
-    <div class="dice spin" id="dice">🎲</div>
+    <div class="dice spin" id="dice">${state.mood ? "🧧" : "🎲"}</div>
     <h2 id="rollTitle">摇一下…</h2>
     <p class="hint" id="rollHint">${preferHintText(pool)}</p>
     <div class="roll-btns">
@@ -2275,21 +2627,13 @@ function renderPK(a, b){
     };
   });
   document.getElementById("pkAgainBtn").onclick = rollPK;
-  document.getElementById("pkSingleBtn").onclick = roll;
-  document.getElementById("pkVoteBtn").onclick = ()=>{
-    const fmt = (s, st)=>`${s.c[0]} · ${s.d!=null?"步行"+walkMin(s.d)+"分钟":"附近"} · ${s.a!=null?"¥"+s.a+"/人":"人均待核"}${st.count?" · 同事"+st.avg.toFixed(1)+"分":""}`;
-    const txt = [
-      `【${curArea().label} · 午饭二选一】今天纠结这两家，大家投哪个？`,
-      `🅰️ ${a.n}（${fmt(a, sa)}）\n   👉 ${buildShopUrl(a.n)}`,
-      `🅱️ ${b.n}（${fmt(b, sb)}）\n   👉 ${buildShopUrl(b.n)}`,
-      `群里扣 A 或 B 走起！`
-    ].join("\n");
-    copyText(txt);
-  };
+  document.getElementById("pkSingleBtn").onclick = ()=>roll(false);
+  document.getElementById("pkVoteBtn").onclick = ()=>quickLaunchLivePoll([a, b]);
 }
 function renderResult(pick){
   const st = stats(pick.n);
   const wished = isWished(pick.n);
+  const guide = shopDishGuide(pick.n);
   const card = document.getElementById("rollCard");
   const last = (state.reviews[pick.n]||[])[0];
   const pics = (state.reviews[pick.n]||[]).reduce((a,r)=>a.concat(r.photos||[]),[]);
@@ -2298,6 +2642,14 @@ function renderResult(pick){
     : (st.count===0
       ? `<span class="pill green">🌱 待开荒首评</span>`
       : (st.avg>=4.3 ? `<span class="pill gold">🔥 红榜口碑</span>` : ""));
+  const guidePills = [];
+  guide.mustList.slice(0,2).forEach(d=>guidePills.push(`<span class="dish-pill good">👍 必点：${esc(d.name)}${d.count>1?` ×${d.count}`:""}</span>`));
+  if(guide.topQueue) guidePills.push(`<span class="dish-pill queue">${esc(guide.topQueue)}</span>`);
+  const guideHtml = guidePills.length ? `<div class="dish-pills" style="margin-bottom:9px">${guidePills.join("")}</div>` : "";
+  const ft = state.fortune || pickMoodFortune(state.mood);
+  const fortuneHtml = state.mood
+    ? `<div class="fortune-box"><b>🧧 ${esc(ft.stamp)}</b>：${esc(ft.text)}<span class="fortune-topic">💬 饭桌话题：${esc(ft.topic)}</span></div>`
+    : "";
   card.innerHTML = `
     <div class="result">
       <div class="r-top">
@@ -2313,28 +2665,31 @@ function renderResult(pick){
         <span><b>${st.count}</b> 条评价</span>
       </div>
       ${st.dims? `<div class="r-dims">${dimsText(st.dims)}</div>` : ""}
+      ${guideHtml}
+      ${fortuneHtml}
       <div class="ktags">${(pick.t.length?pick.t:["暂无标签"]).map(t=>`<span class="ktag">${esc(t)}</span>`).join("")}</div>
       ${pics.length? `<img class="r-photo" src="${esc(pics[0])}" alt="同事拍的${esc(pick.n)}" data-src="${esc(pics[0])}" onclick="openLB(this.dataset.src)">` : ""}
       <div class="quote">${last? `“${esc(last.text)}” <em>· ${esc(last.by)}</em>` : `这条还没人评过。<em>吃完顺手写第一条，帮同事探路！</em>`}</div>
       <div class="r-actions-3">
         <button class="btn btn-line" id="againBtn">换一家</button>
-        <button class="btn btn-pk" id="toPkBtn">⚡ 二选一</button>
+        <button class="btn btn-pk" id="posterBtn">🧧 干饭签</button>
         <button class="btn btn-ghost" id="navBtn">🗺️ 导航</button>
       </div>
-      <div class="r-actions">
-        <button class="btn btn-ghost" id="inviteBtn">约人</button>
+      <div class="r-actions-3" style="margin-bottom:0">
+        <button class="btn btn-ghost" id="buddyQuickBtn">🚩 找饭搭子</button>
+        <button class="btn btn-ghost" id="pollQuickBtn">🗳️ 3选1投票</button>
         <button class="btn btn-primary" id="rateBtn">吃完评一句</button>
       </div>
     </div>`;
   document.getElementById("resWishBtn").onclick = ()=>toggleWish(pick.n);
-  document.getElementById("againBtn").onclick = roll;
-  document.getElementById("toPkBtn").onclick = rollPK;
+  document.getElementById("againBtn").onclick = ()=>roll(Boolean(state.mood));
+  document.getElementById("posterBtn").onclick = ()=>openFortunePoster(pick);
   document.getElementById("navBtn").onclick = ()=>openAmapNav(pick);
-  document.getElementById("inviteBtn").onclick = ()=>{
+  document.getElementById("buddyQuickBtn").onclick = ()=>{
     markRecentEat(pick.n);
-    const txt = `【${curArea().label}】今天吃 ${pick.n}（${pick.d!=null?"步行 "+walkMin(pick.d)+" 分钟 · ":""}${pick.a==null?"人均待核":"人均 ¥"+pick.a}），有人一起吗？\n👉 评价与导航：${buildShopUrl(pick.n)}`;
-    copyText(txt);
+    jumpToCreateBuddy(pick.n);
   };
+  document.getElementById("pollQuickBtn").onclick = ()=>quickLaunchLivePoll([pick]);
   document.getElementById("rateBtn").onclick = ()=>openSheet(pick);
 }
 
@@ -2365,6 +2720,7 @@ function handleShakeAcc(cur, threshold){
   if(state.tab!=="eat") return;
   if(document.getElementById("mask").classList.contains("on")) return;
   if(document.getElementById("addShopMask").classList.contains("on")) return;
+  if(document.getElementById("posterMask").classList.contains("on")) return;
   if(document.getElementById("lb").classList.contains("on")) return;
   if(document.getElementById("areaWrap").classList.contains("open")) return;
   const d = Math.sqrt(dx*dx + dy*dy + dz*dz);
@@ -3174,22 +3530,41 @@ function canManageRev(r){
 }
 
 /* ====== 详情 / 评价 sheet ====== */
+const QUEUE_OPTS = ["⚡ 免排队", "⏱️ 12:15后小排", "🔥 饭点排队久"];
+function parseInputDishTags(str){
+  return String(str||"").split(/[,，、/|\s;；]+/).map(s=>s.trim().slice(0,18)).filter(Boolean).slice(0,5);
+}
 function openSheet(shop, editRev){
   state.sheetShop = shop;
   state.editingRev = editRev || null;
   form = editRev
     ? {
         taste: editRev.taste||0, value: editRev.value||0, speed: editRev.speed||0, env: editRev.env||0,
-        again: Boolean(editRev.again), text: editRev.text||"", photos: (editRev.photos||[]).slice(0,3)
+        again: Boolean(editRev.again), text: editRev.text||"", photos: (editRev.photos||[]).slice(0,3),
+        mustTry: (editRev.mustTry||[]).join("、"), avoidDish: (editRev.avoidDish||[]).join("、"), queue: editRev.queue||""
       }
-    : {taste:0,value:0,speed:0,env:0,again:false,text:"",photos:[]};
+    : {taste:0,value:0,speed:0,env:0,again:false,text:"",photos:[],mustTry:"",avoidDish:"",queue:""};
   const st = stats(shop.n);
+  const guide = shopDishGuide(shop.n);
   document.getElementById("sheetName").textContent = shop.n;
   document.getElementById("sheetMeta").textContent =
     `${shop.c[0]} · ${distText(shop.d,shop.e)} · ${priceText(shop.a)}` + (st.count?` · ${st.avg.toFixed(1)} 分（${st.count} 条）`:" · 还没有评价");
   const thunderWarn = isThunder(st)
     ? `<div class="thunder-banner">⚡ <b>同事避雷预警</b>：当前综合均分 ${st.avg.toFixed(1)} 分（${st.againRate}% 会再来），点餐前建议先看下方评价防踩坑。</div>`
     : "";
+  const hasGuide = guide.mustList.length || guide.avoidList.length || guide.topQueue;
+  const guideCardHtml = hasGuide ? `
+    <div class="dish-guide">
+      <div class="dish-guide-hd">
+        <b>📋 同事点单抄作业</b>
+        <span>${guide.topQueue ? esc(guide.topQueue) : "来自同事实测标签"}</span>
+      </div>
+      <div class="dish-pills">
+        ${guide.mustList.slice(0,6).map(d=>`<span class="dish-pill good">👍 必点：${esc(d.name)}${d.count>1?` ×${d.count}`:""}</span>`).join("")}
+        ${guide.avoidList.slice(0,4).map(d=>`<span class="dish-pill bad">💣 慎点：${esc(d.name)}${d.count>1?` ×${d.count}`:""}</span>`).join("")}
+        ${guide.topQueue ? `<span class="dish-pill queue">${esc(guide.topQueue)}${guide.queueVotes>1?` (${guide.queueVotes}人确认)`:""}</span>` : ""}
+      </div>
+    </div>` : "";
   const wished = isWished(shop.n);
   document.getElementById("sheetBody").innerHTML = `
     ${thunderWarn}
@@ -3200,6 +3575,7 @@ function openSheet(shop, editRev){
       <button type="button" class="btn btn-pk btn-sm" id="sheetNavBtn" style="flex:none">🗺️ 导航</button>
       <button type="button" class="btn btn-ghost btn-sm" id="sheetShareBtn" style="flex:none">🔗 分享</button>
     </div>
+    ${guideCardHtml}
     <div class="card" style="margin-bottom:14px">
       <div style="display:flex;align-items:center;justify-content:space-between">
         <h3>${editRev ? "✏️ 修改我的评价" : "评一家"}</h3>
@@ -3214,6 +3590,13 @@ function openSheet(shop, editRev){
     <div class="switch-row">
       <span class="lb">还会再来吗</span>
       <button class="switch ${form.again?"on":""}" id="againSw"></button>
+    </div>
+    <div class="chips" id="revQueueChips" style="margin:2px 0 9px">
+      ${QUEUE_OPTS.map(q=>`<button type="button" class="chip ${form.queue===q?"on":""}" data-qtag="${esc(q)}">${esc(q)}</button>`).join("")}
+    </div>
+    <div class="meet-grid2" style="grid-template-columns:1fr 1fr;margin-bottom:9px">
+      <input type="text" class="meet-in" id="revMustIn" maxlength="36" placeholder="👍 必点招牌菜（选填，顿号隔开）" value="${esc(form.mustTry)}">
+      <input type="text" class="meet-in" id="revAvoidIn" maxlength="36" placeholder="💣 慎点刺客菜（选填）" value="${esc(form.avoidDish)}">
     </div>
     ${(!editRev && state.cloudEnabled && !state.user) ? `<input type="text" class="nick-in" id="revNick" maxlength="20" placeholder="你的署名 / 花名（选填，不填默认显示『热心同事』）" value="${esc(state.nick)}">` : ""}
     <textarea id="revText" placeholder="一句话：点什么、好不好吃、值不值 / 排不排队">${esc(form.text)}</textarea>
@@ -3250,6 +3633,16 @@ function bindSheet(){
   });
   const sw = document.getElementById("againSw");
   sw.onclick = ()=>{ form.again = !form.again; sw.classList.toggle("on",form.again); };
+  const qBox = document.getElementById("revQueueChips");
+  if(qBox){
+    qBox.onclick = e=>{
+      const b = e.target.closest("[data-qtag]");
+      if(!b) return;
+      const val = b.dataset.qtag;
+      form.queue = (form.queue === val) ? "" : val;
+      qBox.querySelectorAll("[data-qtag]").forEach(x=>x.classList.toggle("on", x.dataset.qtag===form.queue));
+    };
+  }
   const input = document.getElementById("picInput");
   document.getElementById("pickBtn").onclick = ()=> input.click();
   input.onchange = ()=> onPickPics(input);
@@ -3436,6 +3829,11 @@ async function deleteRev(shopName, rev){
 }
 async function submitRev(){
   const text = document.getElementById("revText").value.trim();
+  const mustInEl = document.getElementById("revMustIn");
+  const avoidInEl = document.getElementById("revAvoidIn");
+  const mustTryArr = parseInputDishTags(mustInEl ? mustInEl.value : form.mustTry);
+  const avoidDishArr = parseInputDishTags(avoidInEl ? avoidInEl.value : form.avoidDish);
+  const queueTag = form.queue || "";
   const note = document.getElementById("formNote");
   if(!form.taste || !form.value || !form.speed || !form.env){
     note.textContent = "四个维度都点一下，别漏。"; note.style.color = "#E9551A"; return;
@@ -3454,7 +3852,9 @@ async function submitRev(){
       const origSnapshot = Object.assign({}, editingTarget);
       const updatedOptimistic = Object.assign({}, editingTarget, {
         taste:form.taste, value:form.value, speed:form.speed, env:form.env,
-        again:form.again, text, photos:form.photos.slice(0,3), ts:Date.now(), pending:true
+        again:form.again, text, photos:form.photos.slice(0,3),
+        mustTry:mustTryArr, avoidDish:avoidDishArr, queue:queueTag,
+        ts:Date.now(), pending:true
       });
       const idx = cl.indexOf(editingTarget);
       if(idx >= 0) cl[idx] = updatedOptimistic;
@@ -3489,7 +3889,8 @@ async function submitRev(){
               taste: updatedOptimistic.taste, value: updatedOptimistic.value,
               speed: updatedOptimistic.speed, env: updatedOptimistic.env,
               again: updatedOptimistic.again, text: updatedOptimistic.text,
-              photos: updatedOptimistic.photos
+              photos: updatedOptimistic.photos,
+              mustTry: mustTryArr, avoidDish: avoidDishArr, queue: queueTag
             })
           });
           const d = await r.json().catch(()=>({}));
@@ -3514,7 +3915,8 @@ async function submitRev(){
     }else{
       Object.assign(editingTarget, {
         taste:form.taste, value:form.value, speed:form.speed, env:form.env,
-        again:form.again, text, photos:form.photos.slice(0,3), ts:Date.now()
+        again:form.again, text, photos:form.photos.slice(0,3),
+        mustTry:mustTryArr, avoidDish:avoidDishArr, queue:queueTag, ts:Date.now()
       });
       state.editingRev = null;
       save();
@@ -3535,7 +3937,7 @@ async function submitRev(){
         sessionStorage.setItem(SS_DRAFT, JSON.stringify({
           area: state.area,
           shop: shop.n,
-          form: Object.assign({}, form, {text, photos:form.photos.slice(0,3)})
+          form: Object.assign({}, form, {text, photos:form.photos.slice(0,3), mustTry:mustTryArr.join("、"), avoidDish:avoidDishArr.join("、"), queue:queueTag})
         }));
       }catch(e){}
       toast("正跳转飞书登录，登录后自动恢复草稿");
@@ -3551,7 +3953,8 @@ async function submitRev(){
     const payload = {
       area: state.area, shop: shop.n,
       taste: form.taste, value: form.value, speed: form.speed, env: form.env,
-      again: form.again, text, guestName, photos: form.photos.slice(0,3)
+      again: form.again, text, guestName, photos: form.photos.slice(0,3),
+      mustTry: mustTryArr, avoidDish: avoidDishArr, queue: queueTag
     };
 
     // 1. 立即关弹层 + 乐观上屏（照片先用本地预览图，同步成功后换成云端地址）
@@ -3564,7 +3967,9 @@ async function submitRev(){
       again: payload.again, text: payload.text,
       by: state.user ? state.user.name : guestName,
       openId: state.user ? state.user.openId : "",
-      ts: Date.now(), photos: payload.photos.slice(), pending: true
+      ts: Date.now(), photos: payload.photos.slice(),
+      mustTry: mustTryArr, avoidDish: avoidDishArr, queue: queueTag, likes: [],
+      pending: true
     };
     list.unshift(pendingEntry);
     const overlayEntry = {area: payload.area, shop: shop.n, review: pendingEntry, syncedUntil: 0};
@@ -3635,7 +4040,11 @@ async function submitRev(){
   }else{
     // 本地降级模式：存入浏览器 localStorage
     const list = state.reviews[shop.n] || (state.reviews[shop.n]=[]);
-    const entry = {taste:form.taste,value:form.value,speed:form.speed,env:form.env,again:form.again,text:text,by:"我",ts:Date.now(),photos:form.photos.slice(0,3)};
+    const entry = {
+      taste:form.taste,value:form.value,speed:form.speed,env:form.env,again:form.again,text:text,
+      by:"我",ts:Date.now(),photos:form.photos.slice(0,3),
+      mustTry:mustTryArr, avoidDish:avoidDishArr, queue:queueTag, likes:[]
+    };
     list.unshift(entry);
     if(!save()){
       entry.photos = [];
@@ -3658,11 +4067,56 @@ async function submitRev(){
   if(state.tab==="me") renderMe();
   if(state.current && state.current.n===shop.n) renderResult(state.current);
 }
+async function toggleLikeRev(shopName, rev){
+  if(!rev || rev.pending) return;
+  const vKey = myVoterKey();
+  if(!Array.isArray(rev.likes)) rev.likes = [];
+  const idx = rev.likes.indexOf(vKey);
+  if(idx >= 0) rev.likes.splice(idx, 1);
+  else rev.likes.push(vKey);
+
+  if(state.sheetShop && state.sheetShop.n === shopName) renderRevList(state.sheetShop);
+  if(!state.cloudEnabled){
+    save();
+    return;
+  }
+  if(!rev.id || !/^rec/.test(rev.id)) return;
+  const overlayEntry = {area:state.area, shop:shopName, review:rev, syncedUntil:Date.now()+45000};
+  reviewOverlay.push(overlayEntry);
+  try{
+    const headers = {"Content-Type":"application/json"};
+    if(state.authToken) headers["Authorization"] = "Bearer " + state.authToken;
+    const r = await fetch("/api/reviews", {
+      method:"POST",
+      headers,
+      body: JSON.stringify({ action:"like", recordId:rev.id, clientId:getClientId() })
+    });
+    const d = await r.json().catch(()=>({}));
+    if(r.ok && d.ok && Array.isArray(d.likes)){
+      rev.likes = d.likes;
+      if(state.sheetShop && state.sheetShop.n === shopName) renderRevList(state.sheetShop);
+    }
+  }catch(e){}
+}
+
 function renderRevList(shop){
-  const list = state.reviews[shop.n]||[];
+  const rawList = state.reviews[shop.n]||[];
   const box = document.getElementById("revList");
-  if(!list.length){ box.innerHTML = `<h4>同事评价</h4><div class="empty" style="box-shadow:none;background:#FCF8F4"><p>还没有人评过这家。</p></div>`; return; }
-  box.innerHTML = `<h4>同事评价 · ${list.length} 条</h4>` + list.map((r, idx)=>`
+  if(!rawList.length){ box.innerHTML = `<h4>同事评价</h4><div class="empty" style="box-shadow:none;background:#FCF8F4"><p>还没有人评过这家。</p></div>`; return; }
+  const vKey = myVoterKey();
+  const sorted = rawList.slice().sort((a,b)=>{
+    const la = (a.likes||[]).length, lb = (b.likes||[]).length;
+    if(lb !== la) return lb - la;
+    return (b.ts||0) - (a.ts||0);
+  });
+  box.innerHTML = `<h4>同事评价 · ${sorted.length} 条</h4>` + sorted.map((r, idx)=>{
+    const likes = Array.isArray(r.likes) ? r.likes : [];
+    const liked = likes.indexOf(vKey) >= 0;
+    const tagPills = [];
+    (r.mustTry||[]).forEach(d=>tagPills.push(`<span class="dish-pill good">👍 必点：${esc(d)}</span>`));
+    (r.avoidDish||[]).forEach(d=>tagPills.push(`<span class="dish-pill bad">💣 慎点：${esc(d)}</span>`));
+    if(r.queue) tagPills.push(`<span class="dish-pill queue">${esc(r.queue)}</span>`);
+    return `
     <div class="revitem" style="margin-bottom:8px">
       <div class="h">
         <b>${esc(r.by)}${r.pending?' <span style="color:#B39A86;font-weight:500">· 同步中</span>':""}${r.again?' <span style="color:#2FA36B;font-weight:600">· 会再来</span>':""}</b>
@@ -3672,18 +4126,27 @@ function renderRevList(shop){
         </span>
       </div>
       <div class="dims">${revDims(r)}</div>
+      ${tagPills.length ? `<div class="rev-tags">${tagPills.join("")}</div>` : ""}
       <p>${esc(r.text)}</p>
       ${(r.photos&&r.photos.length)? `<div class="photo-grid">${r.photos.map(p=>`<img src="${esc(p)}" alt="评价图" data-src="${esc(p)}" onclick="openLB(this.dataset.src)">`).join("")}</div>` : ""}
-    </div>`).join("");
+      ${!r.pending ? `<div style="display:flex;justify-content:flex-end;margin-top:6px"><button type="button" class="like-btn ${liked?"on":""}" data-revlike="${idx}">👍 有用${likes.length?` (${likes.length})`:""}</button></div>` : ""}
+    </div>`;
+  }).join("");
+  box.querySelectorAll("[data-revlike]").forEach(btn=>{
+    btn.onclick = ()=>{
+      const target = sorted[+btn.dataset.revlike];
+      if(target) toggleLikeRev(shop.n, target);
+    };
+  });
   box.querySelectorAll("[data-revedit]").forEach(btn=>{
     btn.onclick = ()=>{
-      const target = list[+btn.dataset.revedit];
+      const target = sorted[+btn.dataset.revedit];
       if(target) openSheet(shop, target);
     };
   });
   box.querySelectorAll("[data-revdel]").forEach(btn=>{
     btn.onclick = ()=>{
-      const target = list[+btn.dataset.revdel];
+      const target = sorted[+btn.dataset.revdel];
       if(target) deleteRev(shop.n, target);
     };
   });
@@ -3735,6 +4198,27 @@ function renderMeetParticipants(){
   if(addBtn) addBtn.disabled = state.meet.participants.length >= 6;
 }
 function renderMeetView(){
+  const mv = state.meetView || "social";
+  document.querySelectorAll("#segMeet button").forEach(b=>b.classList.toggle("on", b.dataset.mview===mv));
+  document.getElementById("meetSubSocial").style.display = mv==="social" ? "" : "none";
+  document.getElementById("meetSubTea").style.display = mv==="tea" ? "" : "none";
+  document.getElementById("meetSubFair").style.display = mv==="fair" ? "" : "none";
+  document.getElementById("meetSubAa").style.display = mv==="aa" ? "" : "none";
+
+  if(mv === "social"){
+    renderSocialHubList();
+    fetchHubItems(true);
+    return;
+  }
+  if(mv === "tea"){
+    renderTeaHubList();
+    fetchHubItems(true);
+    return;
+  }
+  if(mv === "aa"){
+    renderAaCalculator();
+    return;
+  }
   if(!state.meet.participants.length) syncMeetWithArea(state.area);
   document.querySelectorAll("#meetCityChips .chip").forEach(b=>b.classList.toggle("on", b.dataset.mcity===state.meet.city));
   document.querySelectorAll("#meetModeChips .chip").forEach(b=>b.classList.toggle("on", state.meet.modes.indexOf(b.dataset.mmode)>=0));
@@ -3971,6 +4455,991 @@ function bindMeetEvents(){
   document.getElementById("meetSubmitBtn").onclick = submitMeetRecommend;
 }
 
+/* ====== 组局中心：3选1轻投票 / 今日饭搭子发车 / 下午茶接龙 / AA热敏小票 / 干饭签海报 ====== */
+const TEA_BRAND_PRESETS = {
+  "瑞幸咖啡": ["生椰拿铁","冰美式","橙C美式","丝绒拿铁","茉莉花香拿铁","椰云拿铁"],
+  "霸王茶姬": ["伯牙绝弦","桂馥兰香","青青糯山","花田乌龙","万里木兰","白雾红尘"],
+  "喜茶": ["多肉葡萄","烤黑糖波波牛乳","轻芝沫绿妍","芒芒甘露","小奶茉"],
+  "古茗": ["超A芝士葡萄","苹果金凤梨","大叔奶茶","云岭茉莉白","百香双重奏"],
+  "奈雪的茶": ["霸气芝士草莓","霸气橙子","茉莉初雪奶茶","奈雪八宝茶"],
+  "一点点": ["四季春玛奇朵","波霸奶茶","冰淇淋红茶","阿华田","葡萄柚绿"]
+};
+
+function canManageHub(item){
+  if(!item) return false;
+  if(state.hubTokens && state.hubTokens[item.id]) return true;
+  const vKey = myVoterKey();
+  if(item.state && item.state.hostKey === vKey) return true;
+  if(state.user && state.user.openId && item.state && item.state.hostOpenId === state.user.openId) return true;
+  return false;
+}
+
+function remainMinText(expireAt){
+  const diff = expireAt - Date.now();
+  if(diff <= 0) return "已截止";
+  const m = Math.ceil(diff / 60000);
+  return m >= 60 ? `剩 ${Math.floor(m/60)}h${m%60}m` : `剩 ${m} 分钟`;
+}
+
+async function callHubApi(payload){
+  const headers = {"Content-Type":"application/json"};
+  if(state.authToken) headers["Authorization"] = "Bearer " + state.authToken;
+  const body = Object.assign({ clientId: getClientId() }, payload);
+  const r = await fetch("/api/hub", { method:"POST", headers, body: JSON.stringify(body) });
+  const d = await r.json().catch(()=>({}));
+  if(!r.ok || !d.ok) throw new Error(d.error || "操作失败");
+  return d;
+}
+
+async function fetchHubItems(silent, targetId){
+  if(location.protocol === "file:") return;
+  try{
+    const qs = `?area=${encodeURIComponent(state.area)}${targetId?`&id=${encodeURIComponent(targetId)}`:""}${!silent?"&refresh=1":""}`;
+    const r = await fetch("/api/hub" + qs);
+    const d = await r.json().catch(()=>({}));
+    if(d && d.ok && Array.isArray(d.items)){
+      state.hubItems = d.items;
+      renderLiveHubBanner();
+      if(state.tab==="meet"){
+        if(state.meetView==="social") renderSocialHubList();
+        if(state.meetView==="tea") renderTeaHubList();
+      }
+    }
+  }catch(e){}
+}
+
+function renderLiveHubBanner(){
+  const banner = document.getElementById("liveHubBanner");
+  const dot = document.getElementById("hubTabDot");
+  const active = (state.hubItems || []).filter(x=>!x.closed);
+  if(dot) dot.classList.toggle("on", active.length > 0);
+  if(!banner) return;
+  if(!active.length){
+    banner.style.display = "none";
+    return;
+  }
+  const first = active[0];
+  let summary = "";
+  if(first.type === "buddy"){
+    const memLen = (first.state.members||[]).length;
+    summary = `🚩 <b>饭搭子发车</b>：${esc(first.state.departTime||"")} 去吃 ${esc(first.state.shopName)}（${memLen}/${first.state.maxPeople||4}人）`;
+  }else if(first.type === "tea"){
+    const ordLen = (first.state.orders||[]).length;
+    summary = `☕ <b>下午茶接龙</b>：${esc(first.hostName)}开了「${esc(first.state.brand)}」(${ordLen}杯 · ${remainMinText(first.expireAt)})`;
+  }else{
+    const vLen = Object.keys(first.state.votes||{}).length;
+    summary = `🗳️ <b>干饭投票中</b>：${esc(first.title)}（已有 ${vLen} 人投票）`;
+  }
+  const moreStr = active.length > 1 ? ` 等${active.length}场` : "";
+  banner.style.display = "flex";
+  banner.innerHTML = `<span class="hub-ticker-txt">${summary}${moreStr}</span><span class="hub-ticker-go">去参与 ›</span>`;
+  banner.onclick = ()=>{
+    state.tab = "meet";
+    state.meetView = first.type === "tea" ? "tea" : "social";
+    state.highlightHubId = first.id;
+    document.querySelectorAll("#tabbar button").forEach(x=>x.classList.toggle("on", x.dataset.tab==="meet"));
+    document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on", v.id==="view-meet"));
+    renderMeetView();
+  };
+}
+
+function pickRandomPollShops(seedShops){
+  const chosen = (seedShops || []).slice(0, 3);
+  const { pool } = getMealPool();
+  const src = pool.length >= 3 ? pool : curShops().filter(s=>!isDrinkShop(s));
+  let guard = 0;
+  while(chosen.length < 3 && src.length > chosen.length && guard++ < 30){
+    const pick = weightedPick(src, chosen[chosen.length-1] && chosen[chosen.length-1].n, chosen[0] && chosen[0].c && chosen[0].c[0]);
+    if(pick && !chosen.some(c=>c.n===pick.n)) chosen.push(pick);
+  }
+  return chosen.map(s=>{
+    const st = stats(s.n);
+    return { n:s.n, c:(s.c&&s.c[0])||"餐饮", d:s.d, a:s.a, avg:st.count?st.avg:null };
+  });
+}
+
+async function quickLaunchLivePoll(seedShops){
+  const shops = pickRandomPollShops(seedShops);
+  if(shops.length < 2){ toast("候选门店不足，无法发起投票"); return; }
+  toast("正在创建实时投票卡…");
+  try{
+    const hostName = myDisplayName("干饭主理人");
+    const d = await callHubApi({
+      action: "create_poll",
+      area: state.area,
+      hostName,
+      title: `${hostName}发起的 ${shops.length}选1 干饭投票`,
+      shops,
+      durationMin: 60
+    });
+    if(d.manageToken) saveHubToken(d.item.id, d.manageToken);
+    state.hubItems.unshift(d.item);
+    state.tab = "meet";
+    state.meetView = "social";
+    state.highlightHubId = d.item.id;
+    document.querySelectorAll("#tabbar button").forEach(x=>x.classList.toggle("on", x.dataset.tab==="meet"));
+    document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on", v.id==="view-meet"));
+    renderLiveHubBanner();
+    renderMeetView();
+    const shareTxt = [
+      `🗳️【${curArea().label} · 午饭 ${shops.length}选1 投票】今天吃哪家？点链接直接投一票：`,
+      ...shops.map((s,i)=>`${i+1}. ${s.n}（${s.c}${s.d!=null?` · 步行${walkMin(s.d)}分钟`:""}${s.a!=null?` · ¥${s.a}`:""}）`),
+      `👉 实时投票直达：${buildHubUrl(d.item.id, "social")}`
+    ].join("\n");
+    copyText(shareTxt);
+  }catch(err){
+    toast(err.message || "创建投票失败");
+  }
+}
+
+function jumpToCreateBuddy(shopName){
+  state.tab = "meet";
+  state.meetView = "social";
+  document.querySelectorAll("#tabbar button").forEach(x=>x.classList.toggle("on", x.dataset.tab==="meet"));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on", v.id==="view-meet"));
+  renderMeetView();
+  openCreateBuddyBox(shopName || "");
+}
+
+function openCreatePollBox(){
+  const box = document.getElementById("socialCreateBox");
+  const cands = pickRandomPollShops(state.current ? [state.current] : []);
+  box.style.display = "block";
+  box.innerHTML = `
+    <div class="meet-sec-lb" style="margin-top:0"><b>🗳️ 候选 3 家门店（可重抽或手改）</b><button type="button" class="rev-act-btn" id="rerollPollCandsBtn">🎲 换一批</button></div>
+    <input type="text" class="meet-in" id="pollOpt0" value="${esc(cands[0]&&cands[0].n||"")}" placeholder="候选门店 1" style="margin-bottom:6px">
+    <input type="text" class="meet-in" id="pollOpt1" value="${esc(cands[1]&&cands[1].n||"")}" placeholder="候选门店 2" style="margin-bottom:6px">
+    <input type="text" class="meet-in" id="pollOpt2" value="${esc(cands[2]&&cands[2].n||"")}" placeholder="候选门店 3（选填）" style="margin-bottom:8px">
+    ${!state.user ? `<input type="text" class="meet-in" id="pollHostIn" value="${esc(state.nick)}" maxlength="20" placeholder="你的称呼/花名（选填）" style="margin-bottom:8px">` : ""}
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px">
+      <button type="button" class="btn btn-ghost btn-sm" id="cancelSocialBoxBtn">收起</button>
+      <button type="button" class="btn btn-primary btn-sm" id="confirmCreatePollBtn">✨ 生成投票并复制群链接</button>
+    </div>`;
+  document.getElementById("cancelSocialBoxBtn").onclick = ()=>{ box.style.display = "none"; };
+  document.getElementById("rerollPollCandsBtn").onclick = ()=>openCreatePollBox();
+  document.getElementById("confirmCreatePollBtn").onclick = async ()=>{
+    const names = ["pollOpt0","pollOpt1","pollOpt2"].map(id=>(document.getElementById(id).value||"").trim()).filter(Boolean);
+    if(names.length < 2){ toast("至少填写 2 家候选门店"); return; }
+    const hostEl = document.getElementById("pollHostIn");
+    if(hostEl && hostEl.value.trim()){ state.nick = hostEl.value.trim(); try{ localStorage.setItem(LS_NICK, state.nick); }catch(e){} }
+    const shops = names.map(n=>{
+      const found = findShopAnywhere(n);
+      const st = stats(n);
+      return found ? { n:found.n, c:found.c[0]||"餐饮", d:found.d, a:found.a, avg:st.count?st.avg:null } : { n, c:"自选门店", d:null, a:null, avg:null };
+    });
+    const btn = document.getElementById("confirmCreatePollBtn");
+    btn.disabled = true; btn.textContent = "创建中…";
+    try{
+      const hostName = myDisplayName("干饭主理人");
+      const d = await callHubApi({
+        action:"create_poll", area:state.area, hostName,
+        title:`${hostName}发起的 ${shops.length}选1 干饭投票`, shops, durationMin:60
+      });
+      if(d.manageToken) saveHubToken(d.item.id, d.manageToken);
+      box.style.display = "none";
+      state.hubItems.unshift(d.item);
+      state.highlightHubId = d.item.id;
+      renderLiveHubBanner();
+      renderSocialHubList();
+      const shareTxt = [
+        `🗳️【${curArea().label} · 干饭投票】今天中午吃哪家？点开直接投票：`,
+        ...shops.map((s,i)=>`${i+1}. ${s.n}${s.a!=null?`（¥${s.a}/人）`:""}`),
+        `👉 投票链接：${buildHubUrl(d.item.id, "social")}`
+      ].join("\n");
+      copyText(shareTxt);
+    }catch(err){
+      toast(err.message || "创建失败");
+      btn.disabled = false; btn.textContent = "✨ 生成投票并复制群链接";
+    }
+  };
+}
+
+function openCreateBuddyBox(prefillShop){
+  const box = document.getElementById("socialCreateBox");
+  const defaultShop = prefillShop || (state.current && state.current.n) || (curShops()[0] && curShops()[0].n) || "";
+  box.style.display = "block";
+  box.innerHTML = `
+    <div class="meet-sec-lb" style="margin-top:0"><b>🚩 发起今日饭搭子发车</b><span>饭点后自动过期清零</span></div>
+    <input type="text" class="meet-in" id="buddyShopIn" value="${esc(defaultShop)}" maxlength="50" placeholder="目标餐厅名称（如：费大厨辣椒炒肉）" style="margin-bottom:7px">
+    <div class="meet-grid2" style="margin-bottom:7px">
+      <input type="time" class="meet-in" id="buddyTimeIn" value="12:15">
+      <select class="meet-in" id="buddyMaxIn">
+        <option value="2">2 人小局 (1=1)</option>
+        <option value="3">3 人局</option>
+        <option value="4" selected>4 人好点菜</option>
+        <option value="6">6 人热闹局</option>
+      </select>
+    </div>
+    <input type="text" class="meet-in" id="buddyNoteIn" maxlength="45" placeholder="一句话暗号（选填，如：人多好点硬菜，大堂集合出发）" style="margin-bottom:7px">
+    ${!state.user ? `<input type="text" class="meet-in" id="buddyHostIn" value="${esc(state.nick)}" maxlength="20" placeholder="你的称呼/花名（选填）" style="margin-bottom:8px">` : ""}
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px">
+      <button type="button" class="btn btn-ghost btn-sm" id="cancelBuddyBoxBtn">收起</button>
+      <button type="button" class="btn btn-primary btn-sm" id="confirmCreateBuddyBtn">🚩 立即发车并复制召集令</button>
+    </div>`;
+  document.getElementById("cancelBuddyBoxBtn").onclick = ()=>{ box.style.display = "none"; };
+  document.getElementById("confirmCreateBuddyBtn").onclick = async ()=>{
+    const shopName = (document.getElementById("buddyShopIn").value||"").trim();
+    if(shopName.length < 2){ toast("请填写目标餐厅名称"); return; }
+    const departTime = document.getElementById("buddyTimeIn").value || "12:15";
+    const maxPeople = +document.getElementById("buddyMaxIn").value || 4;
+    const note = (document.getElementById("buddyNoteIn").value||"").trim();
+    const hostEl = document.getElementById("buddyHostIn");
+    if(hostEl && hostEl.value.trim()){ state.nick = hostEl.value.trim(); try{ localStorage.setItem(LS_NICK, state.nick); }catch(e){} }
+    const btn = document.getElementById("confirmCreateBuddyBtn");
+    btn.disabled = true; btn.textContent = "发车中…";
+    try{
+      const hostName = myDisplayName("干饭队长");
+      const d = await callHubApi({
+        action:"create_buddy", area:state.area, hostName, shopName, departTime, maxPeople, note
+      });
+      if(d.manageToken) saveHubToken(d.item.id, d.manageToken);
+      box.style.display = "none";
+      state.hubItems.unshift(d.item);
+      state.highlightHubId = d.item.id;
+      renderLiveHubBanner();
+      renderSocialHubList();
+      const need = Math.max(1, maxPeople - 1);
+      const shareTxt = `🚩【${curArea().label} · 饭搭子发车】${departTime} 去吃「${shopName}」（1=${need}${note?` · ${note}`:""}），来人一起拼桌好点菜！\n👉 点此一键上车：${buildHubUrl(d.item.id, "social")}`;
+      copyText(shareTxt);
+    }catch(err){
+      toast(err.message || "发车失败");
+      btn.disabled = false; btn.textContent = "🚩 立即发车并复制召集令";
+    }
+  };
+}
+
+function renderSocialHubList(){
+  const box = document.getElementById("socialHubList");
+  if(!box) return;
+  const list = (state.hubItems || []).filter(x=>x.type==="poll" || x.type==="buddy");
+  if(!list.length){
+    box.innerHTML = `<div class="empty"><div class="ic">🚩</div><h3>当前工区还没有正在召集的饭局</h3><p>点上方「发起 3选1 投票」或「发起饭搭子发车」，链接发飞书群 3 秒组好局！</p></div>`;
+    return;
+  }
+  const vKey = myVoterKey();
+  box.innerHTML = list.map(item=>{
+    const isHl = state.highlightHubId === item.id;
+    const isHost = canManageHub(item);
+    if(item.type === "buddy"){
+      const members = item.state.members || [];
+      const maxP = item.state.maxPeople || 4;
+      const joined = members.some(m=>m.key===vKey);
+      const full = members.length >= maxP;
+      return `
+        <div class="hub-card ${isHl?"highlight":""}" data-hubcard="${esc(item.id)}">
+          <div class="hub-hd">
+            <span class="pill ${item.closed?"gray":"green"}">${item.closed?"已结束":`🚩 饭搭子发车 · ${esc(item.state.departTime||"12:15")}出发`}</span>
+            <span style="font-size:11px;color:var(--sub)">${members.length}/${maxP} 人 · ${remainMinText(item.expireAt)}</span>
+          </div>
+          <h4>🍽️ ${esc(item.state.shopName)}</h4>
+          ${item.state.note ? `<p style="font-size:12px;color:#6E5D4F;margin:3px 0 6px">“${esc(item.state.note)}”</p>` : ""}
+          <div class="buddy-tags">
+            ${members.map((m,idx)=>`<span class="buddy-tag">${idx===0?"🚩 ":"🙋 "}${esc(m.name)}</span>`).join("")}
+            ${!item.closed && members.length < maxP ? `<span class="buddy-tag" style="background:#F5EFEA;color:#9A8D81">缺 ${maxP-members.length} 人…</span>` : ""}
+          </div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap">
+            ${!item.closed ? `<button type="button" class="btn ${joined?"btn-ghost":"btn-primary"} btn-sm" style="flex:1" data-hubact="buddy-join" data-id="${esc(item.id)}" ${(!joined && full)?'disabled':""}>${joined?"已上车 (点此下车)":(full?"已满员":"🙋 我要上车 +1")}</button>` : ""}
+            <button type="button" class="btn btn-pk btn-sm" style="flex:none" data-hubact="share" data-id="${esc(item.id)}">🔗 喊群友</button>
+            ${isHost ? `<button type="button" class="btn btn-line btn-sm" style="flex:none" data-hubact="del" data-id="${esc(item.id)}">删除</button>` : ""}
+          </div>
+        </div>`;
+    }
+    // poll
+    const opts = item.state.options || [];
+    const votesObj = item.state.votes || {};
+    const voteEntries = Object.values(votesObj);
+    const totalV = voteEntries.length;
+    const myVote = votesObj[vKey] ? votesObj[vKey].idx : -1;
+    const counts = opts.map((_, i)=>voteEntries.filter(v=>v.idx===i));
+    const maxCnt = Math.max(0, ...counts.map(c=>c.length));
+    return `
+      <div class="hub-card ${isHl?"highlight":""}" data-hubcard="${esc(item.id)}">
+        <div class="hub-hd">
+          <span class="pill ${item.closed?"gray":""}">${item.closed?"投票已截止":"🗳️ 干饭轻投票"}</span>
+          <span style="font-size:11px;color:var(--sub)">${totalV} 人已投 · ${remainMinText(item.expireAt)}</span>
+        </div>
+        <h4 style="margin-bottom:8px">${esc(item.title)}</h4>
+        ${opts.map((o, idx)=>{
+          const voters = counts[idx];
+          const pct = totalV ? Math.round((voters.length / totalV) * 100) : 0;
+          const isWin = maxCnt > 0 && voters.length === maxCnt;
+          return `
+            <div class="poll-opt ${myVote===idx?"voted":""} ${isWin?"win":""}" data-hubact="poll-vote" data-id="${esc(item.id)}" data-idx="${idx}">
+              <div class="poll-bar" style="width:${pct}%"></div>
+              <div class="poll-row">
+                <b>${isWin?"👑 ":""}${esc(o.n)}</b>
+                <em>${voters.length} 票 (${pct}%)</em>
+              </div>
+              <div class="poll-sub">
+                ${esc(o.c||"餐饮")}${o.d!=null?` · 步行${walkMin(o.d)}分钟`:""}${o.a!=null?` · ¥${o.a}/人`:""}${o.avg!=null?` · ★${Number(o.avg).toFixed(1)}`:""}
+                ${voters.length ? ` ｜ 👍 ${voters.map(v=>esc(v.name)).join("、")}` : ""}
+              </div>
+            </div>`;
+        }).join("")}
+        <div style="display:flex;gap:7px;margin-top:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-pk btn-sm" style="flex:1" data-hubact="share" data-id="${esc(item.id)}">📋 复制投票链接发飞书群</button>
+          ${isHost && !item.closed ? `<button type="button" class="btn btn-ghost btn-sm" style="flex:none" data-hubact="close" data-id="${esc(item.id)}">截票</button>` : ""}
+          ${isHost ? `<button type="button" class="btn btn-line btn-sm" style="flex:none" data-hubact="del" data-id="${esc(item.id)}">删除</button>` : ""}
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function renderTeaHubList(){
+  const box = document.getElementById("teaHubList");
+  if(!box) return;
+  const list = (state.hubItems || []).filter(x=>x.type==="tea");
+  if(!list.length){
+    box.innerHTML = `<div class="empty"><div class="ic">🧋</div><h3>当前还没有下午茶接龙</h3><p>选上方品牌一键开启 25 分钟快闪拼单，发链接到群里大家自己填冰度糖度！</p></div>`;
+    return;
+  }
+  const vKey = myVoterKey();
+  box.innerHTML = list.map(item=>{
+    const isHl = state.highlightHubId === item.id;
+    const isHost = canManageHub(item);
+    const brand = item.state.brand || "下午茶";
+    const orders = item.state.orders || [];
+    const presetDrinks = TEA_BRAND_PRESETS[brand] || ["招牌奶茶","冰美式","果茶","拿铁"];
+    const sumPrice = orders.reduce((s,o)=>s+(Number(o.price)||0), 0);
+    return `
+      <div class="hub-card ${isHl?"highlight":""}" data-hubcard="${esc(item.id)}">
+        <div class="hub-hd">
+          <span class="pill ${item.closed?"gray":"gold"}">${item.closed?"已截单":`☕ 正在拼 · ${esc(brand)}`}</span>
+          <span style="font-size:11px;color:var(--sub)">主理人：${esc(item.hostName)} · ${remainMinText(item.expireAt)}</span>
+        </div>
+        <h4>🧋 ${esc(brand)} 快闪接龙（已点 ${orders.length} 杯${sumPrice>0?` · 原价合 ¥${sumPrice.toFixed(1)}`:""}）</h4>
+        ${item.state.note ? `<p style="font-size:12px;color:#6E5D4F;margin:3px 0 8px">📌 ${esc(item.state.note)}</p>` : `<div style="height:6px"></div>`}
+
+        ${!item.closed ? `
+          <div style="background:#FCF8F4;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px">
+            <div style="font-size:11.5px;font-weight:700;margin-bottom:6px;color:var(--ink)">➕ 我也要点一杯（点选热门或手填）：</div>
+            <div class="chips" style="margin-bottom:7px">
+              ${presetDrinks.map(d=>`<button type="button" class="chip" data-teapreset="${esc(d)}" data-id="${esc(item.id)}" style="padding:4px 9px;font-size:11px">${esc(d)}</button>`).join("")}
+            </div>
+            <div class="meet-grid2" style="margin-bottom:6px">
+              <input type="text" class="meet-in" id="tdDrink_${esc(item.id)}" placeholder="饮品名（如：伯牙绝弦）">
+              <input type="number" class="meet-in" id="tdPrice_${esc(item.id)}" min="0" step="0.5" placeholder="单品原价 ¥ (如 18)">
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:7px">
+              <select class="meet-in" id="tdCup_${esc(item.id)}"><option>大杯</option><option>中杯</option><option>超大杯</option></select>
+              <select class="meet-in" id="tdIce_${esc(item.id)}"><option>少冰</option><option>去冰</option><option>正常冰</option><option>热饮</option></select>
+              <select class="meet-in" id="tdSugar_${esc(item.id)}"><option>三分糖</option><option>不另外加糖</option><option>五分糖</option><option>标准糖</option></select>
+            </div>
+            ${!state.user ? `<input type="text" class="meet-in" id="tdBuyer_${esc(item.id)}" value="${esc(state.nick)}" maxlength="20" placeholder="你的称呼/花名" style="margin-bottom:7px">` : ""}
+            <button type="button" class="btn btn-primary btn-sm" data-teaact="add" data-id="${esc(item.id)}">➕ 加入这单</button>
+          </div>` : ""}
+
+        ${orders.length ? `<div style="margin-bottom:10px">${orders.map(o=>`
+          <div class="tea-order-row">
+            <div style="min-width:0;flex:1">
+              <b>${esc(o.by)}：${esc(o.drink)}</b>
+              <span>（${esc(o.cup)}/${esc(o.ice)}/${esc(o.sugar)}）${o.price?` · ¥${o.price}`:""}</span>
+            </div>
+            ${(o.key===vKey || isHost) ? `<button type="button" class="rev-act-btn del" data-teaact="rm" data-id="${esc(item.id)}" data-itemid="${esc(o.itemId)}">撤回</button>` : ""}
+          </div>`).join("")}</div>` : `<p style="font-size:12px;color:var(--sub);margin:4px 0 10px">还没有人点单，快把接龙链接发群里吧！</p>`}
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+          <button type="button" class="btn btn-pk btn-sm" data-teaact="share" data-id="${esc(item.id)}">🔗 复制群接龙链接</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-teaact="summary" data-id="${esc(item.id)}">📋 复制合并下单表</button>
+        </div>
+        <div style="display:flex;gap:7px;margin-top:7px">
+          ${orders.length ? `<button type="button" class="btn btn-line btn-sm" style="flex:1" data-teaact="to-aa" data-id="${esc(item.id)}">🧾 一键导入 AA 算账生成小票</button>` : ""}
+          ${isHost && !item.closed ? `<button type="button" class="btn btn-ghost btn-sm" style="flex:none" data-teaact="close" data-id="${esc(item.id)}">截单</button>` : ""}
+          ${isHost ? `<button type="button" class="btn btn-line btn-sm" style="flex:none" data-teaact="del" data-id="${esc(item.id)}">删除</button>` : ""}
+        </div>
+      </div>`;
+  }).join("");
+}
+
+/* ====== 外卖 / 聚餐满减凑单 & AA 精准分账计算器 ====== */
+function computeAaSplit(){
+  const rows = state.aa.rows.map((r, i)=>({
+    name: (r.name||"").trim() || `成员${i+1}`,
+    item: (r.item||"").trim(),
+    raw: Math.max(0, Number(r.price) || 0)
+  }));
+  const validCount = rows.length || 1;
+  const rawSum = rows.reduce((s,r)=>s+r.raw, 0);
+  const extraFee = Math.max(0, Number(state.aa.extraFee) || 0);
+  const fullTotal = rawSum + extraFee;
+  const hasPaidInput = state.aa.paidTotal !== "" && state.aa.paidTotal != null && Number(state.aa.paidTotal) >= 0;
+  const paidTotal = hasPaidInput ? Math.round(Number(state.aa.paidTotal) * 100) / 100 : Math.round(fullTotal * 100) / 100;
+
+  let shares = [];
+  if(state.aa.equalMode || rawSum <= 0){
+    const base = Math.floor((paidTotal / validCount) * 100) / 100;
+    shares = rows.map(()=>base);
+  }else{
+    shares = rows.map(r=>Math.round((paidTotal * (r.raw / rawSum)) * 100) / 100);
+  }
+  // 尾差精确到分补齐在第一项/最大项，保证所有人应付之和 === 实付总额
+  if(shares.length && paidTotal > 0){
+    const curSum = Math.round(shares.reduce((a,b)=>a+b, 0) * 100) / 100;
+    const diff = Math.round((paidTotal - curSum) * 100) / 100;
+    if(Math.abs(diff) > 0){
+      let maxIdx = 0;
+      shares.forEach((v,i)=>{ if(v > shares[maxIdx]) maxIdx = i; });
+      shares[maxIdx] = Math.round((shares[maxIdx] + diff) * 100) / 100;
+    }
+  }
+  const saved = Math.max(0, Math.round((fullTotal - paidTotal) * 100) / 100);
+  const ratio = fullTotal > 0 ? ((paidTotal / fullTotal) * 10).toFixed(1) : "10.0";
+  return {
+    title: (state.aa.title || "今日干饭拼单").trim(),
+    rows: rows.map((r,i)=>Object.assign({}, r, { pay: shares[i] || 0 })),
+    rawSum, extraFee, fullTotal, paidTotal, saved, ratio
+  };
+}
+
+function renderAaCalculator(){
+  const titleIn = document.getElementById("aaTitleIn");
+  if(titleIn && document.activeElement !== titleIn) titleIn.value = state.aa.title;
+  const extraIn = document.getElementById("aaExtraFeeIn");
+  if(extraIn && document.activeElement !== extraIn) extraIn.value = state.aa.extraFee || 0;
+  const paidIn = document.getElementById("aaPaidTotalIn");
+  if(paidIn && document.activeElement !== paidIn) paidIn.value = state.aa.paidTotal;
+  const eqBtn = document.getElementById("aaEqualSplitBtn");
+  if(eqBtn) eqBtn.textContent = state.aa.equalMode ? "✅ 当前：全员均摊模式（点此切回按原价比例）" : "⚖️ 切换纯总价均摊";
+
+  const box = document.getElementById("aaRowsBox");
+  if(box){
+    box.innerHTML = state.aa.rows.map((r,i)=>`
+      <div class="aa-row">
+        <input type="text" class="meet-in" data-aaname="${i}" value="${esc(r.name)}" placeholder="称呼">
+        <input type="text" class="meet-in" data-aaitem="${i}" value="${esc(r.item||"")}" placeholder="单品(选填)">
+        <input type="number" class="meet-in" data-aaprice="${i}" value="${esc(r.price)}" min="0" step="0.5" placeholder="原价¥" ${state.aa.equalMode?'disabled style="opacity:.5"':""}>
+        <button type="button" class="meet-del" data-aadel="${i}" ${state.aa.rows.length<=2?'disabled style="opacity:.35"':""}>×</button>
+      </div>`).join("");
+  }
+  renderAaSummaryOnly();
+}
+
+function renderAaSummaryOnly(){
+  const res = computeAaSplit();
+  const sumBox = document.getElementById("aaSummaryBox");
+  if(!sumBox) return;
+  sumBox.innerHTML = `
+    <div class="aa-res-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;font-size:12px;color:#6E5D4F">
+        <span>原价+配送：¥${res.fullTotal.toFixed(2)}</span>
+        <span style="color:var(--ok);font-weight:700">${res.saved > 0 ? `🎉 满减共省 ¥${res.saved.toFixed(2)} (${res.ratio}折)` : `实付合计 ¥${res.paidTotal.toFixed(2)}`}</span>
+      </div>
+      ${res.rows.map(r=>`
+        <div class="aa-line">
+          <span><b>${esc(r.name)}</b>${r.item?` · ${esc(r.item)}`:""}${(!state.aa.equalMode && r.raw>0)?` <small style="color:#9A8D81">(原¥${r.raw.toFixed(1)})</small>`:""}</span>
+          <b>应付 ¥${r.pay.toFixed(2)}</b>
+        </div>`).join("")}
+    </div>`;
+}
+
+/* ====== Canvas 海报生成：今日干饭上上签 & 复古热敏分账小票 ====== */
+function roundRectPath(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r);
+  ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r);
+  ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+}
+function wrapCanvasText(ctx, text, maxWidth){
+  const chars = Array.from(String(text || ""));
+  const lines = [];
+  let cur = "";
+  for(const ch of chars){
+    const test = cur + ch;
+    if(ctx.measureText(test).width > maxWidth && cur){
+      lines.push(cur);
+      cur = ch;
+    }else{
+      cur = test;
+    }
+  }
+  if(cur) lines.push(cur);
+  return lines;
+}
+
+function showPosterModal(title, sub, dataUrl, copyTxt, fileName){
+  document.getElementById("posterTitle").textContent = title;
+  document.getElementById("posterSub").textContent = sub;
+  const body = document.getElementById("posterBody");
+  body.innerHTML = `
+    <img class="poster-img" src="${dataUrl}" alt="${esc(title)}">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <a class="btn btn-line btn-sm" href="${dataUrl}" download="${esc(fileName)}" style="text-decoration:none">📥 保存高清图片</a>
+      <button type="button" class="btn btn-primary btn-sm" id="posterCopyBtn">📋 复制配套文案</button>
+    </div>`;
+  document.getElementById("posterCopyBtn").onclick = ()=>copyText(copyTxt);
+  document.getElementById("posterMask").classList.add("on");
+}
+
+function openFortunePoster(shop){
+  if(!shop) return;
+  const st = stats(shop.n);
+  const guide = shopDishGuide(shop.n);
+  const ft = state.fortune || pickMoodFortune(state.mood);
+  const now = new Date();
+  const dateStr = `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,"0")}.${String(now.getDate()).padStart(2,"0")}`;
+
+  const cv = document.createElement("canvas");
+  cv.width = 680; cv.height = 900;
+  const ctx = cv.getContext("2d");
+
+  // 暖色渐变背景
+  const bg = ctx.createLinearGradient(0, 0, 0, cv.height);
+  bg.addColorStop(0, "#FFF3E8");
+  bg.addColorStop(1, "#FFE4CE");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, cv.width, cv.height);
+
+  // 主体签卡
+  ctx.fillStyle = "#FFFDFB";
+  roundRectPath(ctx, 36, 36, 608, 828, 28);
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "#FFC9A6";
+  ctx.stroke();
+
+  // 顶部印章头栏
+  const hdGrad = ctx.createLinearGradient(36, 36, 644, 176);
+  hdGrad.addColorStop(0, "#FF6B2C");
+  hdGrad.addColorStop(1, "#FF8F4C");
+  ctx.fillStyle = hdGrad;
+  roundRectPath(ctx, 56, 56, 568, 128, 20);
+  ctx.fill();
+
+  ctx.fillStyle = "rgba(255,255,255,0.88)";
+  ctx.font = "bold 20px -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+  ctx.fillText(`VAST 点评 · ${curArea().label}`, 84, 102);
+  ctx.textAlign = "right";
+  ctx.fillText(dateStr, 596, 102);
+  ctx.textAlign = "left";
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "900 38px -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+  ctx.fillText(`🧧 ${ft.stamp}`, 80, 154);
+
+  // 抽中店名
+  ctx.fillStyle = "#9A8D81";
+  ctx.font = "600 21px -apple-system, 'PingFang SC', sans-serif";
+  ctx.fillText("今日天选干饭目的地", 80, 238);
+
+  ctx.fillStyle = "#1F1B17";
+  ctx.font = "900 42px -apple-system, 'PingFang SC', sans-serif";
+  const nameLines = wrapCanvasText(ctx, shop.n, 520).slice(0, 2);
+  nameLines.forEach((ln, idx)=>ctx.fillText(ln, 80, 294 + idx * 52));
+  let curY = 294 + (nameLines.length - 1) * 52 + 44;
+
+  // 核心指标胶囊行
+  ctx.fillStyle = "#FFF2E8";
+  roundRectPath(ctx, 80, curY, 520, 68, 16);
+  ctx.fill();
+  ctx.fillStyle = "#E85618";
+  ctx.font = "bold 23px -apple-system, 'PingFang SC', sans-serif";
+  const metaLine = `${shop.c[0]||"餐饮"}  ｜  ${shop.d!=null?"步行 "+walkMin(shop.d)+" 分钟":"周边"}  ｜  ${shop.a!=null?"¥"+shop.a+"/人":"人均待核"}  ｜  ${st.count?"★"+st.avg.toFixed(1):"待开荒"}`;
+  ctx.fillText(metaLine.slice(0, 32), 100, curY + 43);
+  curY += 98;
+
+  // 必点菜推荐
+  if(guide.mustList.length){
+    ctx.fillStyle = "#EAF8F0";
+    roundRectPath(ctx, 80, curY, 520, 56, 14);
+    ctx.fill();
+    ctx.fillStyle = "#1F7A4C";
+    ctx.font = "bold 22px -apple-system, 'PingFang SC', sans-serif";
+    ctx.fillText("👍 同事必点：" + guide.mustList.slice(0,3).map(d=>d.name).join("、"), 100, curY + 36);
+    curY += 78;
+  }
+
+  // 运势签文框
+  ctx.fillStyle = "#FCF7F2";
+  roundRectPath(ctx, 80, curY, 520, 190, 18);
+  ctx.fill();
+  ctx.strokeStyle = "#F0DFD1";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = "#E85618";
+  ctx.font = "bold 23px -apple-system, 'PingFang SC', sans-serif";
+  ctx.fillText("✨ 今日干饭宜忌", 104, curY + 42);
+  ctx.fillStyle = "#3D3128";
+  ctx.font = "600 22px -apple-system, 'PingFang SC', sans-serif";
+  wrapCanvasText(ctx, ft.text, 472).slice(0, 2).forEach((ln, i)=>ctx.fillText(ln, 104, curY + 80 + i * 32));
+
+  ctx.fillStyle = "#856A57";
+  ctx.font = "500 20px -apple-system, 'PingFang SC', sans-serif";
+  wrapCanvasText(ctx, "💬 饭桌话题：" + ft.topic, 472).slice(0, 2).forEach((ln, i)=>ctx.fillText(ln, 104, curY + 144 + i * 28));
+
+  // 底部引导栏
+  ctx.fillStyle = "#9A8D81";
+  ctx.font = "600 20px -apple-system, 'PingFang SC', sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("打开 vast-review.pages.dev 摇一摇你的今日午餐", 340, 824);
+  ctx.textAlign = "left";
+
+  const copyTxt = `🧧【VAST 今日干饭签 · ${ft.stamp}】\n🍽️ 抽中：${shop.n}（${shop.c[0]}${shop.d!=null?` · 步行${walkMin(shop.d)}分钟`:""}${shop.a!=null?` · ¥${shop.a}/人`:""}）\n✨ ${ft.text}\n💬 饭桌话题：${ft.topic}\n👉 查看评价与导航：${buildShopUrl(shop.n)}`;
+  showPosterModal("🧧 今日干饭上上签", "长按图片可保存或直接转发飞书群", cv.toDataURL("image/png"), copyTxt, `VAST干饭签_${shop.n}.png`);
+}
+
+function openAaReceiptPoster(){
+  const res = computeAaSplit();
+  const rowCount = res.rows.length;
+  const height = 430 + rowCount * 54 + 130;
+  const cv = document.createElement("canvas");
+  cv.width = 640; cv.height = height;
+  const ctx = cv.getContext("2d");
+
+  ctx.fillStyle = "#EFE8E0";
+  ctx.fillRect(0, 0, cv.width, cv.height);
+
+  // 热敏纸白底 + 上下锯齿边
+  const px = 44, py = 36, pw = 552, ph = height - 72;
+  ctx.fillStyle = "#FFFDF9";
+  ctx.beginPath();
+  ctx.moveTo(px, py);
+  for(let x=px; x<px+pw; x+=18){
+    ctx.lineTo(x+9, py-10);
+    ctx.lineTo(x+18, py);
+  }
+  ctx.lineTo(px+pw, py+ph);
+  for(let x=px+pw; x>px; x-=18){
+    ctx.lineTo(x-9, py+ph+10);
+    ctx.lineTo(x-18, py+ph);
+  }
+  ctx.closePath();
+  ctx.fill();
+
+  const now = new Date();
+  const timeStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+
+  ctx.fillStyle = "#1F1B17";
+  ctx.textAlign = "center";
+  ctx.font = "900 32px 'Courier New', -apple-system, 'PingFang SC', sans-serif";
+  ctx.fillText("VAST 干饭热敏分账单", 320, 102);
+  ctx.fillStyle = "#7D7065";
+  ctx.font = "600 20px -apple-system, 'PingFang SC', sans-serif";
+  ctx.fillText(`${curArea().label} · ${timeStr}`, 320, 138);
+
+  const drawDash = (y)=>{
+    ctx.save();
+    ctx.setLineDash([8, 6]);
+    ctx.strokeStyle = "#D5C7B8";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(80, y); ctx.lineTo(560, y); ctx.stroke();
+    ctx.restore();
+  };
+
+  drawDash(164);
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#1F1B17";
+  ctx.font = "bold 25px -apple-system, 'PingFang SC', sans-serif";
+  ctx.fillText(`📌 ${res.title.slice(0, 18)}`, 82, 206);
+  ctx.fillStyle = "#6E5D4F";
+  ctx.font = "600 20px -apple-system, 'PingFang SC', sans-serif";
+  ctx.fillText(`原价+配送合计：¥${res.fullTotal.toFixed(2)}`, 82, 244);
+  ctx.fillStyle = "#2FA36B";
+  ctx.fillText(res.saved > 0 ? `满减共省：-¥${res.saved.toFixed(2)}（折合 ${res.ratio} 折）` : `分摊模式：${state.aa.equalMode?"全员均摊":"按原价比例"}`, 82, 276);
+  drawDash(300);
+
+  ctx.fillStyle = "#8C8178";
+  ctx.font = "bold 19px -apple-system, 'PingFang SC', sans-serif";
+  ctx.fillText("成员 / 单品", 82, 336);
+  ctx.textAlign = "right";
+  ctx.fillText("折后应付", 558, 336);
+
+  let y = 382;
+  res.rows.forEach(r=>{
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#1F1B17";
+    ctx.font = "bold 22px -apple-system, 'PingFang SC', sans-serif";
+    const leftTxt = r.name + (r.item ? ` · ${r.item}` : "") + (!state.aa.equalMode && r.raw>0 ? ` (原¥${r.raw.toFixed(1)})` : "");
+    ctx.fillText(leftTxt.slice(0, 19), 82, y);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#E85618";
+    ctx.font = "900 24px -apple-system, 'PingFang SC', sans-serif";
+    ctx.fillText(`¥${r.pay.toFixed(2)}`, 558, y);
+    y += 52;
+  });
+
+  drawDash(y - 14);
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#1F1B17";
+  ctx.font = "900 26px -apple-system, 'PingFang SC', sans-serif";
+  ctx.fillText("实付总额", 82, y + 32);
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#FF6B2C";
+  ctx.font = "900 30px -apple-system, 'PingFang SC', sans-serif";
+  ctx.fillText(`¥${res.paidTotal.toFixed(2)}`, 558, y + 32);
+
+  // 复古条形码装饰
+  const barY = y + 60;
+  ctx.fillStyle = "#2E2722";
+  for(let bx=140; bx<500; bx += (bx%7===0?9:5)){
+    ctx.fillRect(bx, barY, (bx%3===0?3:1.5), 34);
+  }
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#9A8D81";
+  ctx.font = "600 17px 'Courier New', monospace";
+  ctx.fillText("VAST-DIANPING · AA SPLIT RECEIPT", 320, barY + 56);
+
+  showPosterModal("🧾 复古热敏分账小票", "长按保存小票发飞书群，同事照单转账超清晰", cv.toDataURL("image/png"), buildAaCopyString(res), `VAST拼单小票_${res.title}.png`);
+}
+
+function buildAaCopyString(res){
+  return [
+    `🧾【VAST 拼单 AA 分账单】${res.title}`,
+    `原价+配送：¥${res.fullTotal.toFixed(2)} ｜ 最终实付：¥${res.paidTotal.toFixed(2)}${res.saved>0?`（共省 ¥${res.saved.toFixed(2)} · ${res.ratio}折）`:""}`,
+    `----------------`,
+    ...res.rows.map(r=>`• ${r.name}${r.item?`（${r.item}）`:""}：应付 ¥${r.pay.toFixed(2)}`),
+    `----------------`,
+    `🧮 在线算账 / 约饭：https://vast-review.pages.dev/?area=${state.area}&mview=aa`
+  ].join("\n");
+}
+
+function bindHubAndAaEvents(){
+  document.querySelectorAll("#segMeet button").forEach(b=>{
+    b.onclick = ()=>{
+      state.meetView = b.dataset.mview;
+      renderMeetView();
+    };
+  });
+  document.getElementById("openCreatePollBtn").onclick = openCreatePollBox;
+  document.getElementById("openCreateBuddyBtn").onclick = ()=>openCreateBuddyBox("");
+  document.getElementById("hubRefreshBtn").onclick = ()=>{ toast("正在刷新组局…"); fetchHubItems(false); };
+  document.getElementById("teaRefreshBtn").onclick = ()=>{ toast("正在刷新接龙…"); fetchHubItems(false); };
+
+  document.getElementById("socialHubList").onclick = async e=>{
+    const voteEl = e.target.closest("[data-hubact='poll-vote']");
+    if(voteEl){
+      const id = voteEl.dataset.id, optionIdx = +voteEl.dataset.idx;
+      try{
+        const d = await callHubApi({ action:"vote_poll", id, optionIdx, voterName: myDisplayName("同事") });
+        const i = state.hubItems.findIndex(x=>x.id===id);
+        if(i>=0) state.hubItems[i] = d.item;
+        renderSocialHubList();
+        toast("👍 投票已记录");
+      }catch(err){ toast(err.message); }
+      return;
+    }
+    const joinBtn = e.target.closest("[data-hubact='buddy-join']");
+    if(joinBtn){
+      const id = joinBtn.dataset.id;
+      try{
+        const d = await callHubApi({ action:"toggle_buddy", id, memberName: myDisplayName("饭搭子") });
+        const i = state.hubItems.findIndex(x=>x.id===id);
+        if(i>=0) state.hubItems[i] = d.item;
+        renderLiveHubBanner();
+        renderSocialHubList();
+        toast("已更新上车状态！");
+      }catch(err){ toast(err.message); }
+      return;
+    }
+    const shareBtn = e.target.closest("[data-hubact='share']");
+    if(shareBtn){
+      const id = shareBtn.dataset.id;
+      const item = state.hubItems.find(x=>x.id===id);
+      if(!item) return;
+      if(item.type === "buddy"){
+        const mems = (item.state.members||[]).length, maxP = item.state.maxPeople||4;
+        copyText(`🚩【${curArea().label} · 饭搭子发车】${item.state.departTime||""} 去吃「${item.state.shopName}」（已有 ${mems}/${maxP} 人${item.state.note?` · ${item.state.note}`:""}），来人一起拼桌！\n👉 点此一键上车：${buildHubUrl(id, "social")}`);
+      }else{
+        const opts = (item.state.options||[]).map((o,i)=>`${i+1}. ${o.n}`).join(" / ");
+        copyText(`🗳️【${curArea().label} · 干饭轻投票】${item.title}（候选：${opts}）\n👉 点开直接投一票：${buildHubUrl(id, "social")}`);
+      }
+      return;
+    }
+    const closeBtn = e.target.closest("[data-hubact='close']");
+    if(closeBtn){
+      const id = closeBtn.dataset.id;
+      try{
+        const d = await callHubApi({ action:"close_hub", id, manageToken: state.hubTokens[id]||"" });
+        const i = state.hubItems.findIndex(x=>x.id===id);
+        if(i>=0 && d.item) state.hubItems[i] = d.item;
+        renderLiveHubBanner(); renderSocialHubList();
+        toast("已提前截止");
+      }catch(err){ toast(err.message); }
+      return;
+    }
+    const delBtn = e.target.closest("[data-hubact='del']");
+    if(delBtn){
+      const id = delBtn.dataset.id;
+      if(!confirm("确定删除这场组局吗？")) return;
+      try{
+        await callHubApi({ action:"delete_hub", id, manageToken: state.hubTokens[id]||"" });
+        state.hubItems = state.hubItems.filter(x=>x.id!==id);
+        renderLiveHubBanner(); renderSocialHubList();
+        toast("已删除");
+      }catch(err){ toast(err.message); }
+    }
+  };
+
+  // 下午茶接龙事件
+  document.getElementById("teaBrandChips").onclick = e=>{
+    const b = e.target.closest("[data-tbrand]");
+    if(!b) return;
+    document.getElementById("teaBrandIn").value = b.dataset.tbrand;
+    document.querySelectorAll("#teaBrandChips .chip").forEach(x=>x.classList.toggle("on", x===b));
+  };
+  document.getElementById("createTeaBtn").onclick = async ()=>{
+    const brand = (document.getElementById("teaBrandIn").value||"").trim() || "瑞幸咖啡";
+    const durationMin = +document.getElementById("teaDurIn").value || 25;
+    const note = (document.getElementById("teaNoteIn").value||"").trim();
+    const btn = document.getElementById("createTeaBtn");
+    btn.disabled = true; btn.textContent = "开团中…";
+    try{
+      const hostName = myDisplayName("下午茶主理人");
+      const d = await callHubApi({ action:"create_tea", area:state.area, hostName, brand, durationMin, note });
+      if(d.manageToken) saveHubToken(d.item.id, d.manageToken);
+      document.getElementById("teaNoteIn").value = "";
+      state.hubItems.unshift(d.item);
+      state.highlightHubId = d.item.id;
+      renderLiveHubBanner();
+      renderTeaHubList();
+      copyText(`☕【${curArea().label} · 下午茶拼单】${hostName}开了「${brand}」快闪接龙（${durationMin}分钟后截单${note?` · ${note}`:""}），喝啥自己点进来选冰度糖度！\n👉 接龙直达：${buildHubUrl(d.item.id, "tea")}`);
+    }catch(err){
+      toast(err.message || "发起接龙失败");
+    }finally{
+      btn.disabled = false; btn.textContent = "🚀 开启下午茶接龙并复制群链接";
+    }
+  };
+
+  document.getElementById("teaHubList").onclick = async e=>{
+    const presetBtn = e.target.closest("[data-teapreset]");
+    if(presetBtn){
+      const id = presetBtn.dataset.id;
+      const inEl = document.getElementById("tdDrink_" + id);
+      if(inEl){ inEl.value = presetBtn.dataset.teapreset; inEl.focus(); }
+      return;
+    }
+    const actEl = e.target.closest("[data-teaact]");
+    if(!actEl) return;
+    const act = actEl.dataset.teaact, id = actEl.dataset.id;
+    const item = state.hubItems.find(x=>x.id===id);
+    if(!item) return;
+
+    if(act === "add"){
+      const drink = (document.getElementById("tdDrink_"+id).value||"").trim();
+      const price = document.getElementById("tdPrice_"+id).value;
+      const cup = document.getElementById("tdCup_"+id).value;
+      const ice = document.getElementById("tdIce_"+id).value;
+      const sugar = document.getElementById("tdSugar_"+id).value;
+      const buyerEl = document.getElementById("tdBuyer_"+id);
+      if(buyerEl && buyerEl.value.trim()){ state.nick = buyerEl.value.trim(); try{ localStorage.setItem(LS_NICK, state.nick); }catch(e){} }
+      if(!drink){ toast("请填写或点选要喝的饮品名"); return; }
+      actEl.disabled = true; actEl.textContent = "加入中…";
+      try{
+        const d = await callHubApi({ action:"add_tea_item", id, buyerName: myDisplayName("同事"), drink, cup, ice, sugar, price });
+        const i = state.hubItems.findIndex(x=>x.id===id);
+        if(i>=0) state.hubItems[i] = d.item;
+        renderLiveHubBanner();
+        renderTeaHubList();
+        toast("🧋 已加入拼单！");
+      }catch(err){
+        toast(err.message);
+        actEl.disabled = false; actEl.textContent = "➕ 加入这单";
+      }
+      return;
+    }
+    if(act === "rm"){
+      try{
+        const d = await callHubApi({ action:"remove_tea_item", id, itemId: actEl.dataset.itemid, manageToken: state.hubTokens[id]||"" });
+        const i = state.hubItems.findIndex(x=>x.id===id);
+        if(i>=0) state.hubItems[i] = d.item;
+        renderLiveHubBanner(); renderTeaHubList();
+        toast("已撤回该杯饮品");
+      }catch(err){ toast(err.message); }
+      return;
+    }
+    if(act === "share"){
+      copyText(`☕【${curArea().label} · 下午茶拼单】正在拼「${item.state.brand}」（已点 ${(item.state.orders||[]).length} 杯 · ${remainMinText(item.expireAt)}），来选你的冰度糖度：\n👉 ${buildHubUrl(id, "tea")}`);
+      return;
+    }
+    if(act === "summary"){
+      const orders = item.state.orders || [];
+      if(!orders.length){ toast("还没有人点单"); return; }
+      const grouped = {};
+      orders.forEach(o=>{
+        const spec = `${o.drink}（${o.cup}/${o.ice}/${o.sugar}）`;
+        if(!grouped[spec]) grouped[spec] = { cnt:0, names:[] };
+        grouped[spec].cnt++;
+        grouped[spec].names.push(o.by);
+      });
+      const lines = [
+        `📋【${item.state.brand} · 下单汇总清单】共 ${orders.length} 杯`,
+        ...Object.keys(grouped).map(k=>`• ${k} ×${grouped[k].cnt}  [${grouped[k].names.join("、")}]`)
+      ];
+      copyText(lines.join("\n"));
+      return;
+    }
+    if(act === "to-aa"){
+      const orders = item.state.orders || [];
+      if(!orders.length) return;
+      state.aa.title = `${item.state.brand}下午茶拼单`;
+      state.aa.equalMode = false;
+      state.aa.rows = orders.map(o=>({ name:o.by, item:o.drink, price: o.price ? String(o.price) : "" }));
+      state.aa.paidTotal = "";
+      state.meetView = "aa";
+      renderMeetView();
+      toast("已导入全员饮品明细，填上实付总价即可出小票！");
+      return;
+    }
+    if(act === "close"){
+      try{
+        const d = await callHubApi({ action:"close_hub", id, manageToken: state.hubTokens[id]||"" });
+        const i = state.hubItems.findIndex(x=>x.id===id);
+        if(i>=0 && d.item) state.hubItems[i] = d.item;
+        renderLiveHubBanner(); renderTeaHubList();
+        toast("已截单");
+      }catch(err){ toast(err.message); }
+      return;
+    }
+    if(act === "del"){
+      if(!confirm("确定删除这次下午茶接龙吗？")) return;
+      try{
+        await callHubApi({ action:"delete_hub", id, manageToken: state.hubTokens[id]||"" });
+        state.hubItems = state.hubItems.filter(x=>x.id!==id);
+        renderLiveHubBanner(); renderTeaHubList();
+        toast("已删除");
+      }catch(err){ toast(err.message); }
+    }
+  };
+
+  // AA 分账器事件
+  document.getElementById("aaTitleIn").oninput = e=>{ state.aa.title = e.target.value; };
+  document.getElementById("aaExtraFeeIn").oninput = e=>{ state.aa.extraFee = e.target.value; renderAaSummaryOnly(); };
+  document.getElementById("aaPaidTotalIn").oninput = e=>{ state.aa.paidTotal = e.target.value; renderAaSummaryOnly(); };
+  document.getElementById("aaRowsBox").addEventListener("input", e=>{
+    if(e.target.dataset.aaname !== undefined) state.aa.rows[+e.target.dataset.aaname].name = e.target.value;
+    else if(e.target.dataset.aaitem !== undefined) state.aa.rows[+e.target.dataset.aaitem].item = e.target.value;
+    else if(e.target.dataset.aaprice !== undefined){ state.aa.rows[+e.target.dataset.aaprice].price = e.target.value; renderAaSummaryOnly(); }
+  });
+  document.getElementById("aaRowsBox").addEventListener("click", e=>{
+    const del = e.target.closest("[data-aadel]");
+    if(!del || state.aa.rows.length <= 2) return;
+    state.aa.rows.splice(+del.dataset.aadel, 1);
+    renderAaCalculator();
+  });
+  document.getElementById("aaAddRowBtn").onclick = ()=>{
+    if(state.aa.rows.length >= 25) return;
+    state.aa.rows.push({ name:`同事${state.aa.rows.length}`, item:"", price:"" });
+    renderAaCalculator();
+  };
+  document.getElementById("aaEqualSplitBtn").onclick = ()=>{
+    state.aa.equalMode = !state.aa.equalMode;
+    renderAaCalculator();
+  };
+  document.getElementById("aaCopyTxtBtn").onclick = ()=>{
+    const res = computeAaSplit();
+    if(res.paidTotal <= 0){ toast("请先填入原价或最终实付总价"); return; }
+    copyText(buildAaCopyString(res));
+  };
+  document.getElementById("aaPosterBtn").onclick = ()=>{
+    const res = computeAaSplit();
+    if(res.paidTotal <= 0){ toast("请先填入原价或最终实付总价"); return; }
+    openAaReceiptPoster();
+  };
+}
+
 /* ====== 同事自助补充新店 Sheet ====== */
 const ADD_SHOP_CATS = ["粉面","小吃快餐","轻食","川湘","粤菜","中餐地方菜","日料","韩餐","火锅","烧烤","东北菜","西餐东南亚"];
 const ADD_SHOP_SCENES = ["堂食","外卖","轻食"];
@@ -4173,20 +5642,27 @@ async function submitNewShop(){
 
 /* ====== 事件 ====== */
 document.getElementById("rollCard").addEventListener("click", e=>{
-  if(e.target && e.target.closest("#rollBtn")) roll();
+  if(e.target && e.target.closest("#rollBtn")) roll(false);
   if(e.target && e.target.closest("#pkBtn")) rollPK();
 });
+document.getElementById("moodBar").onclick = e=>{
+  const b = e.target.closest("[data-mood]");
+  if(b) triggerMoodRoll(b.dataset.mood);
+};
 document.getElementById("shakeBtn").onclick = toggleShake;
 updateShakeUI();
 document.getElementById("sheetClose").onclick = ()=>{ state.editingRev = null; document.getElementById("mask").classList.remove("on"); };
 document.getElementById("openAddShopBtn").onclick = ()=>openAddShopModal(state.rankQuery || "");
 document.getElementById("addShopClose").onclick = ()=>document.getElementById("addShopMask").classList.remove("on");
 document.getElementById("addShopMask").onclick = e=>{ if(e.target.id==="addShopMask") e.currentTarget.classList.remove("on"); };
+document.getElementById("posterClose").onclick = ()=>document.getElementById("posterMask").classList.remove("on");
+document.getElementById("posterMask").onclick = e=>{ if(e.target.id==="posterMask") e.currentTarget.classList.remove("on"); };
 document.getElementById("lb").onclick = ()=>document.getElementById("lb").classList.remove("on");
 document.addEventListener("keydown", e=>{
   if(e.key==="Escape"){
     document.getElementById("lb").classList.remove("on");
     document.getElementById("addShopMask").classList.remove("on");
+    document.getElementById("posterMask").classList.remove("on");
   }
 });
 document.getElementById("mask").onclick = e=>{ if(e.target.id==="mask"){ state.editingRev = null; e.currentTarget.classList.remove("on"); } };
@@ -4301,7 +5777,7 @@ document.getElementById("rankBody").onclick = e=>{
 };
 
 /* ====== 启动 ====== */
-load(); updateWishChipCount(); syncMeetWithArea(state.area); bindMeetEvents(); updateSyncBadge(); renderAreaUI(); refreshStats(); renderMe(); renderRank(); tryOpenDeepLinkShop(false); fetchAndRenderWeather(); initCloudAndAuth(); initAutoShake();
+load(); updateWishChipCount(); syncMeetWithArea(state.area); bindMeetEvents(); bindHubAndAaEvents(); updateSyncBadge(); renderAreaUI(); refreshStats(); renderMe(); renderRank(); tryOpenDeepLinkShop(false); tryOpenDeepLinkHub(); fetchAndRenderWeather(); fetchHubItems(true); initCloudAndAuth(); initAutoShake();
 </script>
 </body>
 </html>

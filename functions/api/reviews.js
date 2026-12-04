@@ -12,18 +12,14 @@ import {
 } from "../_lib/feishu.js";
 
 const VALID_AREAS = new Set(["hz", "sh", "sz", "bj"]);
+const EXTRA_REVIEW_FIELDS = ["必点菜", "慎点菜", "排队情况", "点赞记录"];
+let ensuredReviewFieldsSet = null;
 
 // —— 性能：边缘缓存 + 并行读取 ——
-// Cloudflare Pages Functions 的响应默认不被 CDN 缓存（原 Cache-Control: max-age=3 实际是摆设），
-// 每次打开都要串行跑完 5 个飞书 API 往返（4~60 秒）。这里改用 Workers Cache API 手动做边缘缓存：
-//   1) 首次请求读飞书后写入边缘缓存；之后 EDGE_FRESH_MS 内直接回缓存；
-//   2) 超过新鲜期但未过期时先回旧数据，同时 waitUntil 后台刷新（SWR，用户不等待）；
-//   3) 提交评价成功后主动清除缓存，下一个打开的同事立刻看到新评价；
-//   4) 飞书接口出错时若有过期缓存则降级返回旧数据，避免整站长时间白屏。
-const EDGE_FRESH_MS = 60_000; // 命中后直接回的新鲜期
-const EDGE_STALE_MS = 10 * 60_000; // 过期上限，超过则同步重建
-const BROWSER_CACHE = "public, max-age=30, stale-while-revalidate=60"; // 回给浏览器的缓存策略
-const EDGE_STORE_CACHE = "public, max-age=86400"; // 存入边缘缓存的副本（实际新鲜度由上面的时间窗控制）
+const EDGE_FRESH_MS = 60_000;
+const EDGE_STALE_MS = 10 * 60_000;
+const BROWSER_CACHE = "public, max-age=30, stale-while-revalidate=60";
+const EDGE_STORE_CACHE = "public, max-age=86400";
 
 function getEdgeCache() {
   try {
@@ -34,12 +30,12 @@ function getEdgeCache() {
 
 function makeCacheKey(requestUrl) {
   const u = new URL(requestUrl);
-  u.searchParams.delete("refresh"); // refresh=1 用于人工绕过缓存排查问题
+  u.searchParams.delete("refresh");
   return new Request(u.toString(), { method: "GET" });
 }
 
 function waitUntil(context, promise) {
-  if (typeof context.waitUntil === "function") {
+  if (context && typeof context.waitUntil === "function") {
     context.waitUntil(promise.catch(() => {}));
   }
   return promise;
@@ -56,7 +52,92 @@ async function purgeReviewsCache(origin) {
   } catch (e) {}
 }
 
-// 并行读取三张多维表格并组装响应体（等待时间取决于最慢一张，而不是串行叠加）
+function parseDishTags(raw) {
+  if (Array.isArray(raw)) {
+    return Array.from(
+      new Set(
+        raw
+          .map((x) => asText(x).trim().slice(0, 18))
+          .filter(Boolean)
+      )
+    ).slice(0, 5);
+  }
+  const s = asText(raw).trim();
+  if (!s) return [];
+  return Array.from(
+    new Set(
+      s
+        .split(/[,，、/|\n;；]+/)
+        .map((x) => x.trim().slice(0, 18))
+        .filter(Boolean)
+    )
+  ).slice(0, 5);
+}
+
+function parseLikeKeys(raw) {
+  const s = asText(raw).trim();
+  if (!s) return [];
+  return Array.from(
+    new Set(
+      s
+        .split(/[,|\n\s]+/)
+        .map((x) => x.trim())
+        .filter((x) => x.length >= 4 && x.length <= 80)
+    )
+  );
+}
+
+function cleanQueueTag(raw) {
+  const s = asText(raw).trim().slice(0, 20);
+  if (!s) return "";
+  if (s.includes("免排")) return "⚡ 免排队";
+  if (s.includes("小排") || s.includes("12:10") || s.includes("12:15")) return "⏱️ 12:15后小排";
+  if (s.includes("长队") || s.includes("必排") || s.includes("排队久")) return "🔥 饭点排队久";
+  return s;
+}
+
+async function ensureReviewExtraFields(cfg, tenantToken) {
+  if (ensuredReviewFieldsSet && EXTRA_REVIEW_FIELDS.every((f) => ensuredReviewFieldsSet.has(f))) {
+    return ensuredReviewFieldsSet;
+  }
+  const fieldsUrl = `${cfg.feishuBase}/open-apis/bitable/v1/apps/${encodeURIComponent(
+    cfg.bitableAppToken
+  )}/tables/${encodeURIComponent(cfg.reviewsTableId)}/fields?page_size=100`;
+  const found = new Set();
+  try {
+    const r = await fetch(fieldsUrl, {
+      headers: { Authorization: `Bearer ${tenantToken}` },
+    });
+    const d = await r.json();
+    if (d.code === 0 && Array.isArray(d.data?.items)) {
+      for (const item of d.data.items) {
+        if (item?.field_name) found.add(item.field_name);
+      }
+    }
+    for (const fname of EXTRA_REVIEW_FIELDS) {
+      if (!found.has(fname)) {
+        const cr = await fetch(fieldsUrl.split("?")[0], {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json; charset=utf-8",
+            Authorization: `Bearer ${tenantToken}`,
+          },
+          body: JSON.stringify({ field_name: fname, type: 1 }),
+        });
+        const cd = await cr.json();
+        if (cd.code === 0 || String(cd.msg || "").includes("exist")) {
+          found.add(fname);
+        }
+      }
+    }
+    ensuredReviewFieldsSet = found;
+  } catch (e) {
+    if (!ensuredReviewFieldsSet) ensuredReviewFieldsSet = found;
+  }
+  return ensuredReviewFieldsSet;
+}
+
+// 并行读取三张多维表格并组装响应体
 async function buildReviewsPayload(cfg, includeShops) {
   const tenantToken = await getTenantAccessToken(cfg);
   const wantShops = includeShops && Boolean(cfg.shopsTableId);
@@ -105,6 +186,10 @@ async function buildReviewsPayload(cfg, includeShops) {
       openId: asText(f["评价人OpenID"]) || "",
       ts: Number(f["评价时间"]) || (row.created_time ? row.created_time * 1000 : Date.now()),
       photos,
+      mustTry: parseDishTags(f["必点菜"]),
+      avoidDish: parseDishTags(f["慎点菜"]),
+      queue: cleanQueueTag(f["排队情况"]),
+      likes: parseLikeKeys(f["点赞记录"]),
     };
 
     if (!reviewsByArea[area][shop]) reviewsByArea[area][shop] = [];
@@ -152,7 +237,6 @@ async function buildReviewsPayload(cfg, includeShops) {
     }
   }
 
-  // 如果配置了外卖榜单表（BITABLE_WM_TABLE_ID），按工区返回外卖推荐榜
   let waimaiByArea = null;
   if (wmRows) {
     waimaiByArea = { hz: [], sh: [], sz: [], bj: [] };
@@ -188,7 +272,6 @@ async function buildReviewsPayload(cfg, includeShops) {
   return { ok: true, enabled: true, reviewsByArea, extraShopsByArea, waimaiByArea };
 }
 
-// 后台重建并更新边缘缓存（SWR 的 revalidate 部分）
 async function rebuildAndCache(context, cfg, includeShops, cache, cacheKey) {
   const data = await buildReviewsPayload(cfg, includeShops);
   const store = jsonResponse(data, 200, {
@@ -225,16 +308,11 @@ export async function onRequest(context) {
           const resp = new Response(cachedHit.body, cachedHit);
           resp.headers.set("Cache-Control", BROWSER_CACHE);
           resp.headers.set("x-vast-cache", age <= EDGE_FRESH_MS ? "hit-fresh" : "hit-stale");
-          // 过了新鲜期但还可接受：先回旧数据，同时后台刷新，用户不等待
           if (age > EDGE_FRESH_MS) {
-            waitUntil(
-              context,
-              rebuildAndCache(context, cfg, includeShops, cache, cacheKey)
-            );
+            waitUntil(context, rebuildAndCache(context, cfg, includeShops, cache, cacheKey));
           }
           return resp;
         }
-        // 缓存太旧（超过 EDGE_STALE_MS）：不直接用，走下面同步重建
       }
     }
 
@@ -252,7 +330,6 @@ export async function onRequest(context) {
       }
       return resp;
     } catch (err) {
-      // 飞书读取失败：若还有旧缓存（哪怕很旧）就降级返回，避免白屏
       if (cachedHit) {
         try {
           const resp = new Response(cachedHit.body, cachedHit);
@@ -273,11 +350,76 @@ export async function onRequest(context) {
     } catch {}
 
     const action =
-      request.method === "DELETE" || body.action === "delete"
+      body.action === "like"
+        ? "like"
+        : request.method === "DELETE" || body.action === "delete"
         ? "delete"
         : request.method === "PUT" || body.action === "update"
         ? "update"
         : "create";
+
+    // —— 分支 0：给靠谱评价点「有用 👍」 ——
+    if (action === "like") {
+      const recordId = String(body.recordId || "").trim();
+      if (!/^rec[A-Za-z0-9]+$/.test(recordId)) {
+        return jsonResponse({ ok: false, error: "无效的评价 ID" }, 400);
+      }
+      const rawCid = String(body.clientId || "")
+        .replace(/[^A-Za-z0-9_-]/g, "")
+        .slice(0, 40);
+      const voterKey = user?.openId
+        ? `oid:${user.openId}`
+        : rawCid
+        ? `cid:${rawCid}`
+        : "";
+      if (!voterKey) {
+        return jsonResponse({ ok: false, error: "缺少点赞标识" }, 400);
+      }
+
+      try {
+        const tenantToken = await getTenantAccessToken(cfg);
+        const extraSet = await ensureReviewExtraFields(cfg, tenantToken);
+        if (!extraSet.has("点赞记录")) {
+          return jsonResponse({ ok: false, error: "点赞字段尚未初始化" }, 500);
+        }
+        const recUrl = `${cfg.feishuBase}/open-apis/bitable/v1/apps/${encodeURIComponent(
+          cfg.bitableAppToken
+        )}/tables/${encodeURIComponent(cfg.reviewsTableId)}/records/${encodeURIComponent(recordId)}`;
+        const getResp = await fetch(recUrl, {
+          headers: { Authorization: `Bearer ${tenantToken}` },
+        });
+        const getData = await getResp.json();
+        if (getData.code !== 0 || !getData.data?.record) {
+          return jsonResponse({ ok: false, error: "未找到该评价" }, 404);
+        }
+        const curLikes = parseLikeKeys(getData.data.record.fields?.["点赞记录"]);
+        const idx = curLikes.indexOf(voterKey);
+        let liked = false;
+        if (idx >= 0) {
+          curLikes.splice(idx, 1);
+          liked = false;
+        } else {
+          curLikes.push(voterKey);
+          liked = true;
+        }
+        const putResp = await fetch(recUrl, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json; charset=utf-8",
+            Authorization: `Bearer ${tenantToken}`,
+          },
+          body: JSON.stringify({ fields: { 点赞记录: curLikes.join(",") } }),
+        });
+        const putData = await putResp.json();
+        if (putData.code !== 0) {
+          throw new Error(`点赞同步失败: ${putData.msg || JSON.stringify(putData)}`);
+        }
+        waitUntil(context, purgeReviewsCache(url.origin));
+        return jsonResponse({ ok: true, recordId, liked, likes: curLikes });
+      } catch (err) {
+        return jsonResponse({ ok: false, error: err.message || "点赞失败" }, 500);
+      }
+    }
 
     if (action === "delete" || action === "update") {
       const recordId = String(body.recordId || "").trim();
@@ -288,7 +430,9 @@ export async function onRequest(context) {
 
       try {
         const tenantToken = await getTenantAccessToken(cfg);
-        const recUrl = `${cfg.feishuBase}/open-apis/bitable/v1/apps/${encodeURIComponent(cfg.bitableAppToken)}/tables/${encodeURIComponent(cfg.reviewsTableId)}/records/${encodeURIComponent(recordId)}`;
+        const recUrl = `${cfg.feishuBase}/open-apis/bitable/v1/apps/${encodeURIComponent(
+          cfg.bitableAppToken
+        )}/tables/${encodeURIComponent(cfg.reviewsTableId)}/records/${encodeURIComponent(recordId)}`;
         const getResp = await fetch(recUrl, {
           headers: { Authorization: `Bearer ${tenantToken}` },
         });
@@ -326,18 +470,26 @@ export async function onRequest(context) {
         const again = Boolean(body.again);
         const text = String(body.text || "").trim();
         const rawPhotos = Array.isArray(body.photos) ? body.photos.slice(0, 3) : [];
+        const mustTry = parseDishTags(body.mustTry);
+        const avoidDish = parseDishTags(body.avoidDish);
+        const queue = cleanQueueTag(body.queue);
         if (!taste || !value || !speed || !envVal || text.length < 8) {
           return jsonResponse({ ok: false, error: "请打满四个维度且评语不少于 8 个字" }, 400);
         }
 
-        const resolvedTokens = await Promise.all(
-          rawPhotos.map(async (p, i) => {
-            const s = String(p || "").trim();
-            const existingMatch = /^\/api\/photo\?token=([A-Za-z0-9_-]{10,128})$/.exec(s);
-            if (existingMatch) return existingMatch[1];
-            return uploadBase64ImageToBitable(s, i + 1, cfg.bitableAppToken, tenantToken, cfg.feishuBase).catch(() => null);
-          })
-        );
+        const [resolvedTokens, extraSet] = await Promise.all([
+          Promise.all(
+            rawPhotos.map(async (p, i) => {
+              const s = String(p || "").trim();
+              const existingMatch = /^\/api\/photo\?token=([A-Za-z0-9_-]{10,128})$/.exec(s);
+              if (existingMatch) return existingMatch[1];
+              return uploadBase64ImageToBitable(s, i + 1, cfg.bitableAppToken, tenantToken, cfg.feishuBase).catch(
+                () => null
+              );
+            })
+          ),
+          ensureReviewExtraFields(cfg, tenantToken),
+        ]);
         const fileTokens = resolvedTokens.filter(Boolean);
         const avg = Math.round(((taste + value + speed + envVal) / 4) * 10) / 10;
         const now = Date.now();
@@ -354,6 +506,9 @@ export async function onRequest(context) {
           评价时间: now,
           实拍图: fileTokens.map((t) => ({ file_token: t })),
         };
+        if (extraSet.has("必点菜")) updateFields["必点菜"] = mustTry.join("、");
+        if (extraSet.has("慎点菜")) updateFields["慎点菜"] = avoidDish.join("、");
+        if (extraSet.has("排队情况")) updateFields["排队情况"] = queue;
 
         const putResp = await fetch(recUrl, {
           method: "PUT",
@@ -385,6 +540,10 @@ export async function onRequest(context) {
             openId: ownerOpenId,
             ts: now,
             photos: fileTokens.map((t) => `/api/photo?token=${encodeURIComponent(t)}`),
+            mustTry,
+            avoidDish,
+            queue,
+            likes: parseLikeKeys(existingFields["点赞记录"]),
           },
         });
       } catch (err) {
@@ -406,6 +565,9 @@ export async function onRequest(context) {
     const again = Boolean(body.again);
     const text = String(body.text || "").trim();
     const rawPhotos = Array.isArray(body.photos) ? body.photos.slice(0, 3) : [];
+    const mustTry = parseDishTags(body.mustTry);
+    const avoidDish = parseDishTags(body.avoidDish);
+    const queue = cleanQueueTag(body.queue);
 
     if (!shop || !taste || !value || !speed || !envVal || text.length < 8) {
       return jsonResponse({ ok: false, error: "请打满四个维度且评语不少于 8 个字" }, 400);
@@ -413,12 +575,14 @@ export async function onRequest(context) {
 
     try {
       const tenantToken = await getTenantAccessToken(cfg);
-      // 图片并行上传：带 3 张图时写入耗时从"三张相加"降为"最长一张"
-      const uploadResults = await Promise.all(
-        rawPhotos.map((p, i) =>
-          uploadBase64ImageToBitable(p, i + 1, cfg.bitableAppToken, tenantToken, cfg.feishuBase).catch(() => null)
-        )
-      );
+      const [uploadResults, extraSet] = await Promise.all([
+        Promise.all(
+          rawPhotos.map((p, i) =>
+            uploadBase64ImageToBitable(p, i + 1, cfg.bitableAppToken, tenantToken, cfg.feishuBase).catch(() => null)
+          )
+        ),
+        ensureReviewExtraFields(cfg, tenantToken),
+      ]);
       const fileTokens = uploadResults.filter(Boolean);
 
       const avg = Math.round(((taste + value + speed + envVal) / 4) * 10) / 10;
@@ -443,8 +607,13 @@ export async function onRequest(context) {
       if (fileTokens.length > 0) {
         fields["实拍图"] = fileTokens.map((t) => ({ file_token: t }));
       }
+      if (mustTry.length > 0 && extraSet.has("必点菜")) fields["必点菜"] = mustTry.join("、");
+      if (avoidDish.length > 0 && extraSet.has("慎点菜")) fields["慎点菜"] = avoidDish.join("、");
+      if (queue && extraSet.has("排队情况")) fields["排队情况"] = queue;
 
-      const createUrl = `${cfg.feishuBase}/open-apis/bitable/v1/apps/${encodeURIComponent(cfg.bitableAppToken)}/tables/${encodeURIComponent(cfg.reviewsTableId)}/records`;
+      const createUrl = `${cfg.feishuBase}/open-apis/bitable/v1/apps/${encodeURIComponent(
+        cfg.bitableAppToken
+      )}/tables/${encodeURIComponent(cfg.reviewsTableId)}/records`;
       const createResp = await fetch(createUrl, {
         method: "POST",
         headers: {
@@ -458,7 +627,6 @@ export async function onRequest(context) {
         throw new Error(`写入多维表格失败: ${createData.msg || JSON.stringify(createData)}`);
       }
 
-      // 提交成功后清除边缘缓存，让下一个打开的同事立刻看到这条新评价
       waitUntil(context, purgeReviewsCache(url.origin));
 
       const newRecordId = createData.data?.record?.record_id || String(now);
@@ -481,6 +649,10 @@ export async function onRequest(context) {
           openId: authorOpenId,
           ts: now,
           photos: fileTokens.map((t) => `/api/photo?token=${encodeURIComponent(t)}`),
+          mustTry,
+          avoidDish,
+          queue,
+          likes: [],
         },
       });
     } catch (err) {
